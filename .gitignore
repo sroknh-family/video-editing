@@ -1,0 +1,31 @@
+# Installed tools and models: rebuild them with SETUP.md
+node_modules/
+tools/venv/
+tools/khmer-asr/
+tools/voxcpm/
+tools/models/
+__pycache__/
+
+# Private or secret
+.env
+.env.*
+.claude/settings.local.json
+
+# Large media, and media that belongs to other people: share by Drive, not GitHub
+input/*
+output/*
+!input/.gitkeep
+!output/.gitkeep
+references/**/*
+!references/**/
+!references/**/*.md
+projects/**/drafts/
+voices/candidates/
+*.mp4
+*.mov
+*.webm
+
+.DS_Store
+
+# HyperFrames history: contains paths from this Mac
+.hyperframes/

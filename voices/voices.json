@@ -1,0 +1,20 @@
+{
+  "scary": {
+    "description": "An old Cambodian male storyteller, deep low voice, slow and mysterious, telling a scary folk tale at night",
+    "style": "slow, low and mysterious",
+    "sample": "កាលពីព្រេងនាយ មានរឿងមួយដែលគ្មាននរណាហ៊ាននិយាយឮ។",
+    "pause": 0.7
+  },
+  "funny-a": {
+    "description": "A middle-aged Cambodian man with a natural medium-low male voice, relaxed and playful, telling a funny village story to friends",
+    "style": "lively, playful and cheerful",
+    "sample": "ស្ដាប់ខ្ញុំសិន រឿងនេះគួរឱ្យអស់សំណើចណាស់!",
+    "pause": 0.3
+  },
+  "funny-b": {
+    "description": "A middle-aged Cambodian man with a natural medium-low male voice, relaxed and playful, telling a funny village story to friends",
+    "style": "lively, playful and cheerful",
+    "sample": "ស្ដាប់ខ្ញុំសិន រឿងនេះគួរឱ្យអស់សំណើចណាស់!",
+    "pause": 0.3
+  }
+}

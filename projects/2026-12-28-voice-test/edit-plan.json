@@ -1,0 +1,31 @@
+{
+  "size": "1080x1920",
+  "fps": 30,
+  "seconds": 23.6,
+  "scenes": [
+    {
+      "type": "graphic",
+      "look": "dawn",
+      "from": 0,
+      "to": 11.8
+    },
+    {
+      "type": "graphic",
+      "look": "night",
+      "from": 11.8,
+      "to": 23.6
+    }
+  ],
+  "voice": [
+    {
+      "file": "voice/sreymom-level.wav",
+      "at": 0
+    },
+    {
+      "file": "voice/piseth-level.wav",
+      "at": 11.8
+    }
+  ],
+  "subtitles": "subtitles.srt",
+  "source": "index.html"
+}

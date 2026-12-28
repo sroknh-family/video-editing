@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="km"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920">
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"KBat";src:url("assets/fonts/KhmerOSBattambang-Bold.ttf");font-weight:700}
+@font-face{font-family:"KMoul";src:url("assets/fonts/KhmerOSMoulLight.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#142238}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+.sky,.disc,.land,.stars{position:absolute}
+.sky{inset:0}
+#dawn{background:linear-gradient(#27466b 0%,#b5667a 38%,#f2a65e 62%,#f7cf8a 72%)}
+#night{background:linear-gradient(#0a1428 0%,#17294a 45%,#3a4a78 72%);opacity:0}
+.stars{inset:0;opacity:0} .stars i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff}
+#sun{left:360px;top:760px;width:360px;height:360px;border-radius:50%;background:#ffe3a1}
+#moon{left:710px;top:560px;width:170px;height:170px;border-radius:50%;background:#f3efdc;opacity:0}
+#temple{left:0;top:790px;width:1080px;height:465px;fill:#1a1a2c}
+#ground{left:0;top:1235px;width:1080px;height:685px;background:#1a1a2c}
+#title{position:absolute;left:60px;right:60px;top:210px;text-align:center;color:#fff;font:400 82px/1.9 "KMoul"}
+.label{position:absolute;left:0;width:1080px;top:400px;text-align:center}
+.label p{display:inline-block;padding:10px 40px;border-radius:60px;background:#1a1a2c;color:#ffe3a1;font:700 44px/1.8 "KBat"}
+.sub{position:absolute;left:60px;width:960px;top:1320px;text-align:center}
+.sub p{color:#fff;font:700 62px/1.75 "KBat"}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="23.6" data-width="1080" data-height="1920">
+<div class="sky" id="dawn"></div><div class="sky" id="night"></div><div class="stars" id="stars"><i style="left:20px;top:30px;opacity:0.35"></i><i style="left:399px;top:263px;opacity:0.53"></i><i style="left:778px;top:496px;opacity:0.71"></i><i style="left:117px;top:729px;opacity:0.89"></i><i style="left:496px;top:142px;opacity:0.35"></i><i style="left:875px;top:375px;opacity:0.53"></i><i style="left:214px;top:608px;opacity:0.71"></i><i style="left:593px;top:841px;opacity:0.89"></i><i style="left:972px;top:254px;opacity:0.35"></i><i style="left:311px;top:487px;opacity:0.53"></i><i style="left:690px;top:720px;opacity:0.71"></i><i style="left:29px;top:133px;opacity:0.89"></i><i style="left:408px;top:366px;opacity:0.35"></i><i style="left:787px;top:599px;opacity:0.53"></i><i style="left:126px;top:832px;opacity:0.71"></i><i style="left:505px;top:245px;opacity:0.89"></i><i style="left:884px;top:478px;opacity:0.35"></i><i style="left:223px;top:711px;opacity:0.53"></i><i style="left:602px;top:124px;opacity:0.71"></i><i style="left:981px;top:357px;opacity:0.89"></i><i style="left:320px;top:590px;opacity:0.35"></i><i style="left:699px;top:823px;opacity:0.53"></i><i style="left:38px;top:236px;opacity:0.71"></i><i style="left:417px;top:469px;opacity:0.89"></i><i style="left:796px;top:702px;opacity:0.35"></i><i style="left:135px;top:115px;opacity:0.53"></i><i style="left:514px;top:348px;opacity:0.71"></i><i style="left:893px;top:581px;opacity:0.89"></i><i style="left:232px;top:814px;opacity:0.35"></i><i style="left:611px;top:227px;opacity:0.53"></i><i style="left:990px;top:460px;opacity:0.71"></i><i style="left:329px;top:693px;opacity:0.89"></i><i style="left:708px;top:106px;opacity:0.35"></i><i style="left:47px;top:339px;opacity:0.53"></i></div>
+<div class="disc" id="sun"></div><div class="disc" id="moon"></div>
+<svg class="land" id="temple" viewBox="0 0 1080 465"><polygon points="455.0,420.0 460.9,368.6 458.1,368.6 463.8,317.1 465.1,317.1 470.3,265.7 475.1,265.7 479.7,214.3 487.8,214.3 491.5,162.9 503.0,162.9 505.6,111.4 520.4,111.4 521.8,60.0 540.0,34.0 558.2,60.0 559.6,111.4 574.4,111.4 577.0,162.9 588.5,162.9 592.2,214.3 600.3,214.3 604.9,265.7 609.7,265.7 614.9,317.1 616.2,317.1 621.9,368.6 619.0,368.6 625.0,420.0"/><polygon points="277.5,420.0 282.2,383.6 280.0,383.6 284.5,347.1 285.5,347.1 289.7,310.7 293.5,310.7 297.1,274.3 303.6,274.3 306.5,237.9 315.6,237.9 317.7,201.4 329.4,201.4 330.5,165.0 345.0,139.0 359.5,165.0 360.6,201.4 372.3,201.4 374.4,237.9 383.5,237.9 386.4,274.3 392.9,274.3 396.5,310.7 400.3,310.7 404.5,347.1 405.5,347.1 410.0,383.6 407.8,383.6 412.5,420.0"/><polygon points="667.5,420.0 672.2,383.6 670.0,383.6 674.5,347.1 675.5,347.1 679.7,310.7 683.5,310.7 687.1,274.3 693.6,274.3 696.5,237.9 705.6,237.9 707.7,201.4 719.4,201.4 720.5,165.0 735.0,139.0 749.5,165.0 750.6,201.4 762.3,201.4 764.4,237.9 773.5,237.9 776.4,274.3 782.9,274.3 786.5,310.7 790.3,310.7 794.5,347.1 795.5,347.1 800.0,383.6 797.8,383.6 802.5,420.0"/><polygon points="92.5,420.0 96.5,394.3 94.6,394.3 98.5,368.6 99.3,368.6 102.9,342.9 106.1,342.9 109.2,317.1 114.7,317.1 117.2,291.4 125.0,291.4 126.7,265.7 136.7,265.7 137.7,240.0 150.0,214.0 162.3,240.0 163.3,265.7 173.3,265.7 175.0,291.4 182.8,291.4 185.3,317.1 190.8,317.1 193.9,342.9 197.1,342.9 200.7,368.6 201.5,368.6 205.4,394.3 203.5,394.3 207.5,420.0"/><polygon points="872.5,420.0 876.5,394.3 874.6,394.3 878.5,368.6 879.3,368.6 882.9,342.9 886.1,342.9 889.2,317.1 894.7,317.1 897.2,291.4 905.0,291.4 906.7,265.7 916.7,265.7 917.7,240.0 930.0,214.0 942.3,240.0 943.3,265.7 953.3,265.7 955.0,291.4 962.8,291.4 965.3,317.1 970.8,317.1 973.9,342.9 977.1,342.9 980.7,368.6 981.5,368.6 985.4,394.3 983.5,394.3 987.5,420.0"/><rect x="0" y="385" width="1080" height="80"/><rect x="60" y="350" width="960" height="50"/></svg><div class="land" id="ground"></div>
+<h1 id="title">សាកល្បងសំឡេង</h1>
+<div class="clip label" id="l1" data-start="0" data-duration="11.8" data-track-index="4"><p id="lp1">សំឡេងស្រី</p></div>
+<div class="clip label" id="l2" data-start="11.8" data-duration="11.8" data-track-index="4"><p id="lp2">សំឡេងប្រុស</p></div>
+<div class="clip sub" id="sub0" data-start="0.1" data-duration="1.4" data-track-index="5"><p id="st0">សួស្តី!</p></div>
+<div class="clip sub" id="sub1" data-start="1.75" data-duration="2.85" data-track-index="5"><p id="st1">នេះជាវីដេអូសាកល្បង<br>ដំបូងរបស់យើង។</p></div>
+<div class="clip sub" id="sub2" data-start="5.0" data-duration="3.7" data-track-index="5"><p id="st2">យើងអាចកាត់តវីដេអូ<br>និងបង្កើតសំឡេងជាភាសាខ្មែរ។</p></div>
+<div class="clip sub" id="sub3" data-start="9.05" data-duration="2.55" data-track-index="5"><p id="st3">សូមអរគុណ<br>សម្រាប់ការទស្សនា។</p></div>
+<div class="clip sub" id="sub4" data-start="11.9" data-duration="1.4" data-track-index="5"><p id="st4">សួស្តី!</p></div>
+<div class="clip sub" id="sub5" data-start="13.53" data-duration="2.77" data-track-index="5"><p id="st5">នេះជាវីដេអូសាកល្បង<br>ដំបូងរបស់យើង។</p></div>
+<div class="clip sub" id="sub6" data-start="16.72" data-duration="3.68" data-track-index="5"><p id="st6">យើងអាចកាត់តវីដេអូ<br>និងបង្កើតសំឡេងជាភាសាខ្មែរ។</p></div>
+<div class="clip sub" id="sub7" data-start="20.75" data-duration="2.65" data-track-index="5"><p id="st7">សូមអរគុណ<br>សម្រាប់ការទស្សនា។</p></div>
+<audio id="a1" data-start="0" data-duration="11.7" data-track-index="8" src="voice/sreymom-level.wav"></audio>
+<audio id="a2" data-start="11.8" data-duration="11.58" data-track-index="8" src="voice/piseth-level.wav"></audio>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.from("#title",{opacity:0,y:40,duration:.7,ease:"power3.out"},0);
+tl.fromTo("#sun",{y:300},{y:-120,duration:11,ease:"sine.out"},0);
+tl.to("#night",{opacity:1,duration:.9},11.2);
+tl.to("#sun",{y:420,duration:.9,ease:"power2.in"},11.05);
+tl.to("#stars",{opacity:1,duration:.9},11.6);
+tl.fromTo("#moon",{opacity:0,y:160},{opacity:1,y:0,duration:1.6,ease:"power2.out"},11.8);
+tl.to("#moon",{y:-90,duration:10,ease:"none"},13.4);
+tl.from("#lp1",{opacity:0,y:20,duration:.5},.3);
+tl.from("#lp2",{opacity:0,y:20,duration:.5},11.8);
+tl.fromTo("#st0",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},0.1);
+tl.fromTo("#st1",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},1.75);
+tl.fromTo("#st2",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},5.0);
+tl.fromTo("#st3",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},9.05);
+tl.fromTo("#st4",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},11.9);
+tl.fromTo("#st5",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},13.53);
+tl.fromTo("#st6",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},16.72);
+tl.fromTo("#st7",{opacity:0,y:24},{opacity:1,y:0,duration:.25,ease:"power2.out"},20.75);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>
