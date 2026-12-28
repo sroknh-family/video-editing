@@ -7,7 +7,7 @@ Every agent reads this first and updates it after each finished step.
 
 ## Next step
 
-Ask the user which narrators they like, then start the first real video from `projects/_template/`.
+Get the user's approval of the brief and script for `projects/2026-12-28-uncle-mao-rooster/`. Do not make the voice before that.
 
 ## Working
 
@@ -25,18 +25,19 @@ Ask the user which narrators they like, then start the first real video from `pr
 | Name | Folder | Status | Next step |
 |---|---|---|---|
 | Voice test | `projects/2026-12-28-voice-test/` | Draft 1, old edge-tts voices | None, kept as a HyperFrames example |
-| Narrator voices | `projects/2026-12-28-narrator-voices/` | Samples made | User listens and chooses |
+| Narrator voices | `projects/2026-12-28-narrator-voices/` | Approved | None |
+| Uncle Mao and the rooster | `projects/2026-12-28-uncle-mao-rooster/` | Brief and script written | User checks the Khmer script |
 
 ## User decisions, 28 December 2026
 
 - Wants narrators like the two Facebook references: a scary storyteller and a funny one.
+- Approved all three narrators with no changes: `scary`, `funny-a`, `funny-b`. Do not redesign or replace their files in `voices/`.
 - Shares the work with a marketing team at `github.com/sroknh-family/video-editing` (private).
 - Agents must check Git and pull first.
 - Wants a clean folder and a clean workflow.
 
 ## Open questions
 
-- Which narrators to keep: `scary`, `funny-a`, `funny-b`?
 - What should be copied from the TikTok reference?
 - What is the first real video, and who will watch it?
 - Where will the team share large videos?
