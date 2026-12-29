@@ -2,12 +2,12 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 28 December 2026, by Claude Code
-**Stage:** tools and workflow ready, waiting for the first real video
+**Last updated:** 29 December 2026, by Antigravity
+**Stage:** Phnom Penh room-hunt comedy video (`sroknh.com`) pushed to GitHub, waiting for user review of v1
 
 ## Next step
 
-Get the user's approval of the brief and script for `projects/2026-12-28-uncle-mao-rooster/`. Do not make the voice before that.
+User watches and listens to `output/2026-12-29-phnom-penh-room-hunt-v1.mp4`, checks the Khmer wording in `projects/2026-12-29-phnom-penh-room-hunt/script.txt`, and confirms where the team shares exported `.mp4` videos.
 
 ## Working
 
@@ -17,7 +17,7 @@ Get the user's approval of the brief and script for `projects/2026-12-28-uncle-m
 - [x] Animated video with Khmer text: HyperFrames and Remotion
 - [x] Reference downloads: yt-dlp
 - [ ] Editing a real clip from the user: not tried yet
-- [ ] Final-quality export: not tried yet
+- [x] Final-quality export: tested and verified (`output/2026-12-29-phnom-penh-room-hunt-v1.mp4`, 1080x1920, 30 fps, 68.0s, -15.5 LUFS)
 - [ ] `tools/setup.sh` on a teammate's new Mac: not tried yet
 
 ## Videos
@@ -27,6 +27,7 @@ Get the user's approval of the brief and script for `projects/2026-12-28-uncle-m
 | Voice test | `projects/2026-12-28-voice-test/` | Draft 1, old edge-tts voices | None, kept as a HyperFrames example |
 | Narrator voices | `projects/2026-12-28-narrator-voices/` | Approved | None |
 | Uncle Mao and the rooster | `projects/2026-12-28-uncle-mao-rooster/` | Brief and script written | User checks the Khmer script |
+| Phnom Penh room hunt (`sroknh.com`) | `projects/2026-12-29-phnom-penh-room-hunt/` | Final v1 rendered (`output/2026-12-29-phnom-penh-room-hunt-v1.mp4`), FFprobe + loudness + visual QA passed | User listens to audio, checks Khmer wording, approves or asks for v2 |
 
 ## User decisions, 28 December 2026
 

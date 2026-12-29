@@ -1,0 +1,24 @@
+{
+  "size": "1080x1920",
+  "fps": 30,
+  "seconds": 68.0,
+  "narrator": "funny-b",
+  "scenes": [
+    { "id": "s1", "name": "Arrival in Phnom Penh", "asset": "assets/scenes/scene01_arrival.jpg", "from": 0.0, "to": 8.45 },
+    { "id": "s2", "name": "Tiny $50 Fridge Room", "asset": "assets/scenes/scene02_tiny_room.jpg", "from": 8.45, "to": 17.85 },
+    { "id": "s3", "name": "Facebook Hotel Expectation", "asset": "assets/scenes/scene03_fb_expectation.jpg", "from": 17.85, "to": 21.85 },
+    { "id": "s4", "name": "Reality Check + Tokay Gecko", "asset": "assets/scenes/scene04_reality_gecko.jpg", "from": 21.85, "to": 26.35 },
+    { "id": "s5", "name": "5th Floor No Elevator", "asset": "assets/scenes/scene05_stairs_exhausted.jpg", "from": 26.35, "to": 31.25 },
+    { "id": "s6", "name": "Strict Auntie Landlord Rules", "asset": "assets/scenes/scene06_strict_landlord.jpg", "from": 31.25, "to": 36.02 },
+    { "id": "s7", "name": "Sidewalk Despair + Friend Call", "asset": "assets/scenes/scene07_sidewalk_despair.jpg", "from": 36.02, "to": 43.52 },
+    { "id": "s8", "name": "Interactive sroknh.com Mobile Demo", "asset": "assets/sroknh-logo.webp", "from": 43.52, "to": 51.82 },
+    { "id": "s9", "name": "Dream Room Victory Composite", "asset": "assets/scenes/dara_happy_cutout.png", "from": 51.82, "to": 60.68 },
+    { "id": "s10", "name": "Official sroknh.com Brand Outro", "asset": "assets/sroknh-logo.webp", "from": 60.68, "to": 68.0 }
+  ],
+  "audio": [
+    { "file": "voice/voice-level.wav", "at": 0.0, "duration": 65.64, "volume": 1.0 },
+    { "file": "voice/music-sfx.wav", "at": 0.0, "duration": 68.0, "volume": 0.85 }
+  ],
+  "subtitles": "subtitles.srt",
+  "source": "index.html"
+}
