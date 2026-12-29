@@ -35,7 +35,7 @@ Pure Cambodian youth culture — not every episode mentions renting.
 
 | Date | Story | Main joke |
 |---|---|---|
-| 28 Dec 2026 | Uncle Mao and the rooster (script only) | He sells his noisy rooster, and it ends up closer to his window |
+| 28 Dec 2026 | Uncle Mao and the rooster (moving cartoon v2) | He sells his noisy rooster, and it ends up closer to his window |
 | 29 Dec 2026 | Phnom Penh room hunt (still-art v1 & moving puppet cartoon v1) | Tiny room, false photos + giant tokay gecko, fifth floor, strict landlord, then `sroknh.com` |
 | 29 Dec 2026 | Sroknh team mission — Built with care (`sroknh.com`) | 2 AM tiny-button hook, lonely grandma + homesick provincial student, Ah Songha stomach-growl gag, then direct connection on `sroknh.com` |
 | 29 Dec 2026 | Ep. 1: កូនអ្នកខេត្តចូលភ្នំពេញ — The Provincial Student | Dara packs 1 backpack for Phnom Penh → Mom packs 50 kg rice, dried fish, 5-bag prahok, stove, medicine & 3 months of food → room fills up, Meng asks price per kilo, video call punchline & Mom holds up one more bag |

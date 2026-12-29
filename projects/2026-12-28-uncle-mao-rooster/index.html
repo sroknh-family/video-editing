@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Uncle Mao and the rooster</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #101a4a; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+/* Captions stay above the TikTok and Reels buttons */
+#captions { position: absolute; left: 70px; right: 70px; top: 1480px; text-align: center; }
+#captions p { font: 700 62px/1.65 "KBat"; paint-order: stroke fill; -webkit-text-stroke: 12px #2a1a1f; }
+#logo { position: absolute; right: 48px; top: 120px; width: 132px; padding: 12px; border-radius: 22px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="37" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="captions" data-layout-ignore></div>
+  <img id="logo" src="assets/sroknh-logo.webp" alt="Sroknh">
+  <audio id="voice" data-start="0" data-duration="35.06" data-track-index="8" data-volume="1" src="voice/voice.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="37" data-track-index="9" data-volume="0.6" src="voice/beat.wav"></audio>
+</div>
+<script>
+const { Film, BG, PROPS, shape, INK } = Puppet;
+const film = new Film({ svg: "#stage", captions: "#captions", duration: 37, mouth: window.MOUTH });
+const TOLD = "#ffffff", MAO = "#b9f56b", RITH = "#7cecff";
+
+/* ---------- the two uncles ---------- */
+const mao = { skin: "#c98a5e", hair: "short", hairColor: "#8b8791", top: "#4f86c6", topShade: "#3b6ba3", bottom: "#6b4f3a", shoe: "#2f7d57", belly: 16, detail: "krama", lines: true };
+const rith = { skin: "#b97a50", hair: "bald", hairColor: "#33292f", top: "#f2a93b", topShade: "#d18a22", bottom: "#3d5a45", shoe: "#8a3b2a", belly: 38, detail: "jacket", lines: true };
+
+/* ---------- the rooster: faces left, feet on y = 0 ---------- */
+const birdBody = shape("M-24,-46 V-6 l-22,6 M-24,-6 l16,6 M30,-46 V-6 l-22,6 M30,-6 l16,6", "none", 10)
+  + shape("M78,-110 Q120,-260 210,-236 Q168,-206 172,-170 Q226,-190 240,-142 Q196,-140 180,-108 Q206,-96 200,-66 Q130,-50 78,-80Z", "#1f7a5a")
+  + shape("M96,-120 Q130,-200 176,-200 Q150,-160 158,-120 Q130,-96 100,-90Z", "#2c6fb5", 5)
+  + shape("M-84,-150 Q-100,-36 8,-34 Q110,-40 112,-130 Q60,-104 14,-146 L-6,-226 Q-44,-276 -88,-232Z", "#e8542f")
+  + shape("M-92,-226 Q-40,-262 -4,-222 L18,-140 Q-6,-160 -22,-132 Q-40,-156 -58,-130 Q-74,-152 -88,-136Z", "#ffb52e", 6)
+  + shape("M-14,-120 Q40,-134 84,-96 Q70,-54 26,-60 Q-8,-72 -14,-120Z", "#b83a1f", 6);
+const birdHead = beak => shape("M-84,-262 q-18,-44 10,-38 q4,-40 32,-16 q24,-28 26,14 q26,0 8,42Z", "#d6202f", 6)
+  + shape("M-96,-236 Q-92,-286 -44,-284 Q0,-280 -2,-228 Q-10,-196 -50,-198 Q-90,-200 -96,-236Z", "#ffb52e") + beak
+  + `<ellipse cx="-58" cy="-246" rx="15" ry="17" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
+const birdShut = birdBody + birdHead(shape("M-92,-250 l-50,18 l48,14Z", "#ffd23f", 6) + shape("M-84,-214 q-14,40 10,34 q18,-8 8,-36Z", "#d6202f", 5))
+  + `<circle cx="-62" cy="-244" r="7" fill="${INK}"/><path d="M-80,-268 L-42,-258" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+const birdOpen = birdBody + birdHead(shape("M-90,-256 l-62,-20 l24,34 l36,10Z", "#ffd23f", 6) + shape("M-92,-230 l-46,34 l56,-8Z", "#ffd23f", 6) + shape("M-94,-250 l-30,10 l30,18Z", "#7b1f2b", 4) + shape("M-80,-208 q-14,44 12,36 q18,-8 6,-38Z", "#d6202f", 5))
+  + `<path d="M-74,-244 Q-58,-258 -42,-244" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+/* crows: list of [from, to]. sx -1 makes it face right. */
+function bird(s, o, crows = [], depth = 1) {
+  const m = o.sx || 1, on = t => crows.some(([a, b]) => t >= a && t < b);
+  const move = t => on(t) ? { rotate: m * (17 + 4 * Math.sin(t * 60)), scale: .07 + .03 * Math.sin(t * 44) } : { rotate: m * 3 * Math.sin(t * 5), y: -5 * Math.abs(Math.sin(t * 5)) };
+  const a = s.prop(birdShut, { ...o, loop: t => ({ ...move(t), alpha: on(t) ? -1 : 0 }) }, depth);
+  const b = s.prop(birdOpen, { ...o, loop: t => ({ ...move(t), alpha: on(t) ? 0 : -1 }) }, depth);
+  const both = { set(...v) { a.set(...v); b.set(...v); return both; } }; return both;
+}
+/* Sound rings coming out of a beak */
+function rings(s, x, y, from, to, size = 1, depth = 1.04) {
+  for (let i = 0; i < 3; i++) s.prop(`<circle r="150" fill="none" stroke="#fff3a6" stroke-width="16"/>`, { x, y, scale: 0, loop: t => { const p = ((t - from) * 1.9 + i / 3) % 1; return t >= from && t < to ? { scale: .15 + p * 1.9 * size, alpha: -p } : { alpha: -1 }; } }, depth);
+}
+const label = (text, y, size, c = "#fff") => `<text y="${y}" text-anchor="middle" font-family="KBat, Arial, sans-serif" font-weight="700" font-size="${size}" fill="${c}" stroke="${INK}" stroke-width="10" paint-order="stroke">${text}</text>`;
+const tag = (text, c) => shape("M-150,-80 H110 L170,0 L110,80 H-150 Q-170,0 -150,-80Z", c, 9) + `<circle cx="118" r="13" fill="${INK}"/>` + label(text, 36, 104);
+const note5 = `<g transform="rotate(-8)">${shape("M-84,-42 h168 v84 h-168Z", "#59b86b", 7)}<circle r="28" fill="#c9f0c4" stroke="${INK}" stroke-width="5"/>${label("$5", 15, 42)}</g>`;
+const clockFace = `<circle r="118" fill="#fff" stroke="${INK}" stroke-width="12"/><circle r="100" fill="none" stroke="#d63c3c" stroke-width="9"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0,-88 v${i % 3 ? 8 : 18}" transform="rotate(${i * 30})" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`).join("")}`;
+const hourHand = `<path d="M0,0 H48" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>`, minuteHand = `<path d="M0,0 V-72" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><circle r="11" fill="#d63c3c"/>`;
+const clock = clockFace + hourHand + minuteHand;
+/* Bed seen from the front. Blanket and mattress go around the actor. */
+function bedBack(s) { s.prop(shape("M-370,560 V-120 Q-370,-250 -230,-250 H230 Q370,-250 370,-120 V560Z", "#8a552c", 10) + shape("M-320,560 V-60 H320 V560Z", "#fff6e2", 8) + shape("M-230,-130 Q0,-170 230,-130 Q262,-10 230,90 Q0,120 -230,90 Q-262,-10 -230,-130Z", "#ffffff", 8), { x: 540, y: 940 }, .99); }
+function blanket(s) { return s.prop(shape("M-345,0 Q-170,-46 0,-14 Q170,-46 345,0 V600 H-345Z", "#3f7fc4", 9) + `<path d="M-340,64 Q-170,18 0,50 Q170,18 340,64" fill="none" stroke="#fff" stroke-width="16"/><path d="M-330,170 H330 M-330,270 H330 M-200,50 V590 M0,60 V590 M200,50 V590" stroke="#fff" stroke-opacity=".28" stroke-width="12"/>`, { x: 540, y: 1150 }, 1.01); }
+const zed = `<path d="M-30,-34 H30 L-30,34 H30" fill="none" stroke="${INK}" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30,-34 H30 L-30,34 H30" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flash = (s, t) => s.prop(`<rect x="-600" y="-600" width="2300" height="3200" fill="#fff8c8"/>`, { alpha: 0 }, 1.5).set(t, .01, { alpha: .75 }).set(t + .04, .2, { alpha: 0 });
+
+/* 1. 0 to 2.15: he chases the rooster, then has had enough */
+const s1 = film.scene(0, 2.15);
+BG.street(s1);
+bird(s1, { x: 330, y: 1420, scale: 1.15, sx: -1 }, [[.1, .8]]).set(0, 1.15, { x: 1420 }, "linear");
+const m1 = s1.actor(mao, { x: -40, y: 1420, face: "angry", look: 1, pose: "beg" });
+m1.walk(0, 1.12, 560).set(0, .2, { lean: 10 }).set(1.1, .15, { lean: 0 }).pose(1.18, "scold").shake(1.25, .8, .5).set(1.3, .2, { nod: 8 });
+s1.shot(0, 540, 960, 1.02).shot(1.16, 560, 1010, 1.62, .12, 1).bump(1.18, .7);
+
+/* 2. 2.15 to 6.5: every night at three */
+const s2 = film.scene(2.15, 4.05);
+BG.street(s2, { night: true });
+s2.prop(shape("M-60,1500 V1130 H1140 V1500Z", "#8a5a38", 9) + Array.from({ length: 9 }, (_, i) => `<path d="M${60 + i * 130},1136 V1500" stroke="${INK}" stroke-width="6"/>`).join("") + shape("M-80,1104 H1160 V1150 H-80Z", "#a56b3c", 9), {}, 1);
+bird(s2, { x: 610, y: 1106, scale: 1.9 }, [[2.3, 3.95]]);
+rings(s2, 310, 640, 2.3, 3.95, 1.2);
+s2.prop(clock, { x: 240, y: 330, scale: .95, loop: t => ({ rotate: 5 * Math.sin(t * 40) }) }, .5).pop(2.35);
+s2.shot(2.15, 560, 900, 1).shot(3.15, 520, 760, 1.4, .15, 1).bump(2.3, .8).bump(3.15, .8);
+
+const s3 = film.scene(4.05, 6.5);
+BG.room(s3, { night: true });
+s3.prop(clock, { x: 790, y: 560, loop: t => ({ rotate: 4 * Math.sin(t * 45) }) }, .81);
+bedBack(s3);
+const m3 = s3.actor(mao, { x: 540, y: 1500, scale: 1.1, face: "worried", pose: "ears" });
+blanket(s3);
+m3.look(4.2, -1).look(4.7, 1).shake(4.05, 2.4, .45).set(4.4, .2, { nod: -9 }).set(4.8, .2, { nod: 9 }).face(5.15, "cry").set(5.15, .2, { nod: 0 }).set(5.7, .2, { nod: -8 });
+rings(s3, 270, 620, 4.05, 6.5, .8, .82);
+s3.shot(4.05, 540, 960, 1).shot(5.12, 540, 960, 1.55, .15, 1.4).bump(5.12, .6);
+
+/* 3. 6.5 to 10.5: sold for five dollars */
+const s4 = film.scene(6.5, 10.5);
+BG.street(s4);
+const r4 = s4.actor(rith, { x: 1300, y: 1420, face: "happy", look: -1 });
+const m4 = s4.actor(mao, { x: 290, y: 1420, face: "smug", look: 1, pose: "point" });
+r4.walk(6.6, 1.3, 800).pose(8.05, "wave").pose(8.9, "beg").face(9.3, "laugh").jump(9.6, 60).pose(9.55, "hips");
+m4.pose(7.9, "beg").face(8.0, "happy").pose(9.2, "cheer").face(9.25, "laugh").jump(9.3, 110);
+const b4 = bird(s4, { x: 400, y: 1180, scale: .8, sx: -1 }, [[7.35, 7.8]], 1.01);
+b4.set(8.55, .3, { x: 550, y: 960 }, "out").set(8.85, .3, { x: 660, y: 1310 }, "in");
+s4.prop(note5, { x: 760, y: 1150, alpha: 0 }, 1.02).set(8.9, .05, { alpha: 1 }).set(8.95, .35, { x: 430, y: 720 }, "out").set(9.3, .8, { y: 690 });
+s4.prop(tag("$5", "#2f9d54"), { x: 540, y: 480 }, 1.03).pop(9.35);
+s4.shot(6.5, 540, 960, 1).shot(7.95, 800, 1010, 1.5).shot(8.75, 540, 980, 1.12).bump(9.35, .5);
+
+/* 4. 10.5 to 15.5: sweet dreams */
+const s5 = film.scene(10.5, 12.95);
+BG.room(s5, { night: true });
+const m5 = s5.actor(mao, { x: 330, y: 1430, scale: 1.1, face: "laugh", pose: "cheer" });
+m5.jump(10.6, 130).walk(11.15, .7, 740).pose(11.9, "hips").jump(11.95, 90).turn(11.9, -1).pose(12.35, "cheer").jump(12.4, 110);
+for (let i = 0; i < 5; i++) s5.prop(PROPS.note, { x: 170 + i * 185, y: 900, scale: .9, loop: t => ({ y: -((t * 230 + i * 130) % 520), rotate: 18 * Math.sin(t * 6 + i) }) }, .9);
+s5.shot(10.5, 540, 960, 1).shot(11.9, 700, 1040, 1.4);
+
+const s6 = film.scene(12.95, 17.0);
+BG.room(s6, { night: true });
+const ring6 = t => ({ rotate: t > 15.5 ? 9 * Math.sin(t * 50) : 0 });
+s6.prop(clockFace, { x: 790, y: 560, loop: ring6 }, .81);
+s6.prop(hourHand, { x: 790, y: 560, rotate: -180, loop: ring6 }, .81).set(14.35, 1, { rotate: 0 });
+s6.prop(minuteHand, { x: 790, y: 560, rotate: -2160, loop: ring6 }, .81).set(14.35, 1, { rotate: 0 });
+bedBack(s6);
+const m6 = s6.actor(mao, { x: 540, y: 1500, scale: 1.1, face: "happy" });
+const cover = blanket(s6);
+m6.set(12.95, .01, { y: 1620 }).set(13, .35, { y: 1500 }, "back").face(13.9, "smug").face(14.5, "sleepy").set(14.4, .6, { nod: 9 });
+for (let i = 0; i < 3; i++) s6.prop(zed, { x: 700, y: 820, scale: .5, loop: t => { const p = ((t + i * .5) % 1.5) / 1.5; return t > 14.5 && t < 15.5 ? { x: p * 190, y: -p * 330, scale: p * .9, rotate: 14 * Math.sin(p * 8), alpha: p > .8 ? -.6 : 0 } : { alpha: -1 }; } }, 1.02);
+/* 5. three o'clock again */
+m6.face(15.5, "shock").set(15.5, .1, { nod: 0, y: 1390 }, "out").set(15.62, .3, { y: 1450 }, "in").shake(15.5, 1.45, .8).look(15.9, -1).look(16.2, 1).pose(16.3, "ears").face(16.35, "cry");
+cover.set(15.5, .1, { y: 1090 }, "out").set(15.62, .3, { y: 1160 }, "in");
+rings(s6, 270, 620, 15.5, 17, 1.3, 1.02);
+flash(s6, 15.5);
+s6.shot(12.95, 540, 960, 1.05).shot(14.02, 540, 960, 1.35, .18, 1.45).shot(15.5, 540, 960, 1, .02).shot(16.25, 540, 930, 1.6, .15, .8).bump(15.5, 2, .7).bump(16.25, .9);
+
+const s7 = film.scene(17.0, 18.7);
+s7.prop(`<rect x="-600" y="-600" width="2300" height="3200" fill="#d6312f"/>`, {}, 0);
+s7.prop(Array.from({ length: 14 }, (_, i) => `<path d="M0,0 L-130,-1900 H130Z" transform="rotate(${i * 360 / 14})" fill="#ffb52e"/>`).join(""), { x: 540, y: 900, loop: t => ({ rotate: t * 45 }) }, .3);
+bird(s7, { x: 610, y: 1400, scale: 2.7 }, [[17.05, 18.7]]);
+rings(s7, 230, 720, 17.05, 18.7, 1.7);
+s7.shot(17, 540, 960, .92, .2, 1.6).bump(17.05, 1.6, .6).bump(17.75, 1.8, .7);
+
+/* 6. 18.7 to 21.8: the coop is pressed against his window */
+const s8 = film.scene(18.7, 21.8);
+BG.street(s8, { night: true });
+s8.prop(`<rect x="60" y="560" width="440" height="520" fill="#6d5a86"/>`, {}, .99);
+const m8 = s8.actor(mao, { x: 275, y: 1325, scale: .95, face: "shock", look: 1 });
+s8.prop(`<path fill-rule="evenodd" d="M-700,1375 V430 H500 V1375Z M110,620 V1010 H440 V620Z" fill="#d9b27c" stroke="${INK}" stroke-width="9"/>${[520, 1100, 1190, 1280].map(y => `<path d="M-700,${y} H500" stroke="#000" stroke-opacity=".12" stroke-width="7"/>`).join("")}<path d="M96,606 H454 V1024 H96Z" fill="none" stroke="#7a4a2c" stroke-width="26"/>` + shape("M80,1016 H470 V1054 H80Z", "#a56b3c", 8) + shape("M-800,440 L-640,190 H440 L590,440Z", "#8a3b2a", 10), {}, 1.01);
+s8.prop(shape("M540,1010 V1290 M850,1010 V1290", "none", 26) + `<path d="M512,650 H880 V1010 H512Z" fill="#3b2a1c" fill-opacity=".45"/>`, {}, 1.01);
+bird(s8, { x: 715, y: 1002, scale: 1.05 }, [[18.75, 19.5], [20.1, 21.1]], 1.02);
+s8.prop(`<path d="M512,650 V1010 M602,650 V1010 M692,650 V1010 M782,650 V1010 M880,650 V1010" stroke="${INK}" stroke-width="20"/><path d="M512,650 V1010 M602,650 V1010 M692,650 V1010 M782,650 V1010 M880,650 V1010" stroke="#c08a4e" stroke-width="10"/>` + shape("M490,1000 H904 V1036 H490Z", "#a56b3c", 8) + shape("M484,656 L560,560 H834 L910,656Z", "#c9a24b", 9), {}, 1.03);
+rings(s8, 545, 760, 18.75, 19.5, .9, 1.04); rings(s8, 545, 760, 20.1, 21.1, .9, 1.04);
+m8.shake(18.75, .75, .6).face(19.6, "worried").set(19.7, .2, { nod: 8 }).look(19.65, .2).face(20.1, "cry").shake(20.1, 1, .7).look(20.1, 1).face(21.15, "angry").set(21.15, .2, { nod: 0 });
+s8.shot(18.7, 380, 830, 1.75, .02, .8).camera(19.5, .4, { x: 540, y: 960, zoom: 1.02 }).shot(20.6, 480, 830, 1.5, .1, 1.2).bump(18.75, 1).bump(20.1, .7);
+
+/* 7. 21.8 to 24.1: he runs to buy it back */
+const s9 = film.scene(21.8, 24.1);
+BG.street(s9);
+const r9 = s9.actor(rith, { x: 830, y: 1420, face: "normal", look: -1, pose: "hips" });
+bird(s9, { x: 1010, y: 1420, scale: .8 }, []);
+const m9 = s9.actor(mao, { x: -160, y: 1420, face: "worried", look: 1 });
+m9.set(21.8, .1, { lean: 14 }).walk(21.8, 1.2, 400).set(23, .15, { lean: 0 }).pose(23.02, "beg").face(23.05, "cry").jump(23.1, 40).set(23.5, .25, { lean: 12, nod: 10 });
+r9.face(23.1, "shock").set(23.1, .2, { lean: 7 }).face(23.6, "normal");
+s9.prop(note5, { x: 470, y: 1130, alpha: 0, loop: t => ({ rotate: 8 * Math.sin(t * 18) }) }, 1.02).set(23.1, .05, { alpha: 1 });
+s9.shot(21.8, 460, 960, 1.05).shot(23, 560, 1010, 1.35, .1, 1.2).bump(23, .6);
+
+/* 8 and 9. 24.1 to 29.2: yes, but ten dollars */
+const s10 = film.scene(24.1, 29.2);
+BG.street(s10);
+const r10 = s10.actor(rith, { x: 780, y: 1420, face: "normal", look: -1, pose: "think" });
+const m10 = s10.actor(mao, { x: 300, y: 1420, face: "worried", look: 1, pose: "beg" });
+bird(s10, { x: 1010, y: 1420, scale: .8 }, []);
+r10.face(24.4, "smug").pose(25.1, "hips").talk(25.15, 25.6).set(25.15, .12, { nod: 12 }).set(25.3, .15, { nod: 0 }).pose(25.95, "scold").talk(25.98, 26.97).face(26.95, "smug").pose(27.3, "hips");
+m10.face(25.25, "laugh").pose(25.25, "cheer").jump(25.28, 90).face(26.15, "shock").pose(26.15, "rest").jump(26.15, 70).pose(27.35, "shrug").face(27.4, "worried").talk(27.95, 29.02).face(28.5, "angry").pose(28.5, "scold");
+s10.prop(tag("$10", "#d63c3c"), { x: 540, y: 480 }, 1.03).pop(26.05).set(27.3, .15, { scale: 0 });
+s10.shot(24.1, 780, 1000, 1.7, .1, 1).shot(25.2, 540, 980, 1.1).shot(27.32, 310, 1000, 1.65, .12, 1.8).shot(28.5, 480, 985, 1.2).bump(26.05, .8);
+
+/* 10. 29.2 to 32.75: the bill */
+const s11 = film.scene(29.2, 33.05);
+BG.street(s11);
+const r11 = s11.actor(rith, { x: 780, y: 1420, face: "smug", look: -1, pose: "hips" });
+const m11 = s11.actor(mao, { x: 300, y: 1420, face: "angry", look: 1, pose: "hips" });
+bird(s11, { x: 1010, y: 1420, scale: .8 }, []);
+r11.set(29.5, .15, { nod: 8 }).set(29.8, .15, { nod: 0 }).pose(30.45, "point").turn(30.4, -1).talk(30.45, 32.4).pose(31.5, "scold").face(32.4, "sleepy").set(32.4, .3, { nod: 12 });
+m11.face(30.6, "normal").pose(30.6, "rest").pose(31.6, "think").face(31.6, "worried").look(32.4, 1).set(32.45, .25, { lean: 10 });
+s11.prop(tag("$5", "#2f9d54"), { x: 300, y: 440, scale: .95 }, 1.03).pop(30.5);
+bird(s11, { x: 300, y: 740, scale: 0 }, [], 1.03).set(30.6, .3, { scale: .6 }, "back");
+s11.prop(tag("$5", "#d63c3c"), { x: 700, y: 440, scale: .95 }, 1.03).pop(31.55);
+s11.prop(label("?", 60, 190, "#ffe14d"), { x: 690, y: 640, loop: t => ({ rotate: 9 * Math.sin(t * 7) }) }, 1.03).pop(31.8);
+s11.shot(29.2, 760, 1000, 1.55, .1, 1).shot(30.42, 540, 960, 1).shot(32.42, 560, 930, 1.13, .1, .65).bump(30.5, .4).bump(31.55, .4);
+
+/* The joke: he did not sleep either */
+const s12 = film.scene(33.05, 34.95);
+BG.room(s12, { night: true, wall: "#bfe3c8" });
+s12.prop(clock, { x: 790, y: 560, loop: t => ({ rotate: 7 * Math.sin(t * 48) }) }, .81);
+bedBack(s12);
+const r12 = s12.actor(rith, { x: 540, y: 1500, scale: 1.1, face: "cry", pose: "ears" });
+blanket(s12);
+r12.shake(33.05, 1.9, .8).talk(33.15, 34.72).set(33.4, .2, { nod: -9 }).set(33.9, .2, { nod: 9 }).set(34.3, .2, { nod: 0 });
+bird(s12, { x: 262, y: 806, scale: .66, sx: -1 }, [[33.05, 34.95]], .82);
+rings(s12, 370, 640, 33.05, 34.95, 1.2);
+flash(s12, 33.05);
+s12.shot(33.05, 540, 960, 1).shot(34.0, 540, 950, 1.42, .15, 1).bump(33.08, 1.8, .6).bump(34, .8);
+
+/* The last crow: 34.95 to 37 */
+const s13 = film.scene(34.95, 37);
+BG.street(s13);
+const m13 = s13.actor(mao, { x: 200, y: 1400, face: "shock", look: 1 });
+const r13 = s13.actor(rith, { x: 880, y: 1400, face: "shock", look: -1 });
+for (const [a, d] of [[m13, 0], [r13, .06]]) a.jump(35 + d, 150).pose(35.05 + d, "ears").face(35.45 + d, "cry").shake(35.05, 1.35, .9);
+bird(s13, { x: 560, y: 1430, scale: 1.45 }, [[35, 36.45]], 1.02);
+rings(s13, 350, 1040, 35, 36.45, 1.7);
+m13.face(36.5, "angry").pose(36.5, "hips"); r13.face(36.5, "angry").pose(36.5, "hips");
+s13.shot(34.95, 540, 960, 1).shot(36.48, 540, 1060, 1.22, .08, .5).bump(35, 2, 1).bump(35.7, 1.2, .6);
+
+/* ---------- captions: the approved script, unchanged ---------- */
+film
+  .caption(0, 2.15, "ពូម៉ៅខឹងមាន់ខ្លួនឯង<br>ដល់ថ្នាក់លក់វាចោល!", TOLD)
+  .caption(2.33, 5.08, "រាល់ព្រឹកម៉ោងបី<br>មាន់រងាវខ្លាំងណាស់", TOLD)
+  .caption(5.12, 6.5, "ពូម៉ៅគេងមិនបានសោះ។", TOLD)
+  .caption(6.63, 7.95, "គាត់ក៏លក់មាន់នោះ", TOLD)
+  .caption(7.98, 10.48, "ឱ្យពូរិទ្ធអ្នកជិតខាង<br>ថ្លៃប្រាំដុល្លារ។", TOLD)
+  .caption(10.62, 13.3, "យប់នោះ<br>ពូម៉ៅសប្បាយចិត្តណាស់", TOLD)
+  .caption(14.0, 15.48, "គិតថានឹងបានគេងស្រួលហើយ។", TOLD)
+  .caption(15.78, 17.1, "ដល់ម៉ោងបី<br>មាន់រងាវទៀត!", TOLD)
+  .caption(17.48, 18.65, "ហើយឮជាងមុនទៅទៀត!", TOLD)
+  .caption(18.73, 21.75, "ព្រោះទ្រុងមាន់ពូរិទ្ធ<br>នៅជាប់បង្អួចបន្ទប់គេងពូម៉ៅ។", TOLD)
+  .caption(21.93, 24.1, "ព្រឹកឡើង<br>ពូម៉ៅរត់ទៅសុំទិញមាន់វិញ។", TOLD)
+  .caption(24.3, 25.12, "ពូរិទ្ធញញឹម ហើយថា", TOLD)
+  .caption(25.14, 25.9, "បាន!", RITH)
+  .caption(25.96, 27.1, "តែថ្លៃដប់ដុល្លារ។", RITH)
+  .caption(27.32, 27.93, "ពូម៉ៅសួរថា", TOLD)
+  .caption(27.95, 29.15, "ម៉េចក៏ថ្លៃម្ល៉េះ?", MAO)
+  .caption(29.4, 30.4, "ពូរិទ្ធឆ្លើយថា", TOLD)
+  .caption(30.44, 32.7, "ប្រាំដុល្លារថ្លៃមាន់<br>ប្រាំដុល្លារទៀត", RITH)
+  .caption(33.12, 34.95, "ថ្លៃខ្ញុំមិនបានគេង<br>ពេញមួយយប់!", RITH);
+
+film.start();
+</script>
+</body>
+</html>

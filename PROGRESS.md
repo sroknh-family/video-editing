@@ -2,10 +2,12 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 29 December 2026, by Antigravity
-**Stage:** Sroknh Comedy Universe Ep. 2 final rendered (`output/2026-12-29-ep02-five-min-payday-v1.mp4`, 53.5s, -14.3 LUFS); all QA passed (not listened to)
+**Last updated:** 29 December 2026, by Claude Code
+**Stage:** Uncle Mao rooster story final rendered (`output/2026-12-28-uncle-mao-rooster-v2.mp4`, 37.0 s, -14.1 LUFS); checks passed, not listened to
 
 ## Next step
+
+Uncle Mao rooster story (Claude Code): user watches and listens to `output/2026-12-28-uncle-mao-rooster-v2.mp4`, then approves it or asks for v3. Its project files are on GitHub; the finished video is not.
 
 Login guide (Claude Code): finished and approved, `output/2026-12-29-sroknh-login-guide-v3.mp4`. The user posts it.
 
@@ -31,7 +33,7 @@ Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep
 |---|---|---|---|
 | Voice test | `projects/2026-12-28-voice-test/` | Draft 1, old edge-tts voices | None, kept as a HyperFrames example |
 | Narrator voices | `projects/2026-12-28-narrator-voices/` | Approved | None |
-| Uncle Mao and the rooster | `projects/2026-12-28-uncle-mao-rooster/` | Script approved 29 December. Voice made with `funny-a` (`voice/voice.wav`, 35.1 s, 10 lines, 5.7% character differences when Krama read it back, mostly the name ពូរិទ្ធ). Not listened to. | User listens, mainly to ពូរិទ្ធ, to ទ្រុង in line 6, and to the 1 s pause at 0:13. No video before the voice is approved. |
+| Uncle Mao and the rooster | `projects/2026-12-28-uncle-mao-rooster/` | Final v2 rendered (`output/2026-12-28-uncle-mao-rooster-v2.mp4`, 37.0 s, 1080x1920, 30 fps, -14.1 LUFS). Script and voice approved, voice file unchanged. Music and crows made by `build_audio.py`. HyperFrames check, FFprobe, black/silence checks, stills and caption text match passed. The 0.7 s quiet at 0:32 is on purpose, before the joke. Not listened to. | User watches and listens, approves or asks for v3. Do not post v1 (one caption colour was hard to read). |
 | Phnom Penh room hunt (`sroknh.com`) | `projects/2026-12-29-phnom-penh-room-hunt/` | Final v1 rendered (`output/2026-12-29-phnom-penh-room-hunt-v1.mp4`), pushed to GitHub | Kept as still-art v1; superseded by moving cartoon version |
 | Phnom Penh room hunt — Cartoon Motion (`sroknh.com`) | `projects/2026-12-29-phnom-penh-room-hunt-motion/` | Final v1 rendered (`output/2026-12-29-phnom-penh-room-hunt-motion-v1.mp4`, 59.7s, -16.0 LUFS), puppet kit + lip-sync + full visual/audio QA passed | User listens to audio, checks Khmer wording, approves or asks for v2 / push |
 | Sroknh Team Mission — Built With Care (`sroknh.com`) | `projects/2026-12-29-sroknh-team-mission/` | Final v2 rendered (`output/2026-12-29-sroknh-team-mission-v2.mp4`, 60.6 s, -15.3 LUFS). Same script and voice as v1, about 39 shots instead of 8, new insert scenes and sound effects. HyperFrames check, FFprobe, black/frozen/silence checks and stills passed. Not listened to. | User listens, checks the Khmer, approves or asks for v3. v1 source is only on this Mac in `drafts/v1-source/`. |

@@ -10,4 +10,4 @@
 - **Captions:** Khmer, white with a dark edge, low in the frame
 - **Must have:** the last line is the joke, so nothing on screen gives it away early
 - **Avoid:** jokes about real people, religion or politics
-- **Status:** script approved, voice waiting for approval
+- **Status:** script and voice approved, final v2 waiting for approval (`output/2026-12-28-uncle-mao-rooster-v2.mp4`)
