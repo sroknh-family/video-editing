@@ -11,6 +11,13 @@ __pycache__/
 .env.*
 .claude/settings.local.json
 
+# A real person's voice: never share without asking them
+voices/my-voice*
+projects/2026-12-29-sroknh-login-guide/voice/voice.wav
+projects/2026-12-29-sroknh-login-guide/voice/voice-timed.wav
+projects/2026-12-29-sroknh-login-guide/voice/line*.wav
+projects/2026-12-29-sroknh-login-guide/voice/step*.wav
+
 # Large media, and media that belongs to other people: share by Drive, not GitHub
 input/*
 output/*

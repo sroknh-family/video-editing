@@ -17,7 +17,9 @@ A studio for editing videos, generating designed videos, and making Khmer voice-
 ## Approval
 
 - `PROGRESS.md` records what the user has approved. Ask before installing more tools or building more than that.
-- For each video, follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step, and update the status in `brief.md`.
+- When the user says "make me a video", or for any daily video, follow `.agents/skills/daily-video/SKILL.md`. It needs two approvals: the idea and the Khmer script.
+- For any other video, follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step.
+- Update the status in `brief.md` after each step.
 - Ask before using a paid service or uploading the user's media anywhere.
 
 ## Git and the team
@@ -53,7 +55,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 - To change a video, change its source (`index.html`, script or `edit-plan.json`) and make it again. Do not edit an exported video to fix it.
 - The folder path contains spaces. Always put paths in quotes.
 - Work only inside this folder. The folders beside it are other projects.
-- Keep the main folder clean. Guides go in `docs/`, scripts in `tools/`, and test files are deleted when the test ends.
+- Keep the main folder clean. Guides go in `docs/`, scripts in `tools/`, agent skills in `.agents/skills/`, and test files are deleted when the test ends.
 - Never write passwords or API keys in any file here.
 
 ## Technical decisions
@@ -62,6 +64,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 |---|---|
 | Cutting, joining, sound, export | FFmpeg |
 | Titles, animation, all Khmer text | HyperFrames by default. Use Remotion if the user asks. One per video. |
+| Moving characters | The puppet kit in `projects/_motion-template/`. Do not make story videos from still pictures with only a zoom. |
 | Speech to text, English | whisper.cpp. It fails on Khmer. |
 | Speech to text, Khmer | `tools/khmer_transcribe.py` (Krama v3). See `docs/MODELS.md`. |
 | Reference downloads | yt-dlp, only for links the user gives |

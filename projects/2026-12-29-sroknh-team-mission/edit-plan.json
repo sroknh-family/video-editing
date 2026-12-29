@@ -1,0 +1,106 @@
+{
+  "size": "1080x1920",
+  "fps": 30,
+  "seconds": 60.6,
+  "style": "jointed-svg-puppet-cartoon",
+  "voices": {
+    "songha": "funny-a",
+    "narrator_warm": "funny-a",
+    "teammate": "funny-b",
+    "narrator_student": "funny-b"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "2 AM Sroknh Office Hook",
+      "from": 0.0,
+      "to": 8.2
+    },
+    {
+      "id": "s2",
+      "name": "Elderly Grandma Waiting Alone",
+      "from": 8.2,
+      "to": 17.2
+    },
+    {
+      "id": "s3",
+      "name": "Homesick Provincial Student in Phnom Penh",
+      "from": 17.2,
+      "to": 26.8
+    },
+    {
+      "id": "s4",
+      "name": "Sroknh Team Care + Stomach Growl Gag",
+      "from": 26.8,
+      "to": 40.15
+    },
+    {
+      "id": "s5a",
+      "name": "Grandma Posts Easily on sroknh.com",
+      "from": 40.15,
+      "to": 44.6
+    },
+    {
+      "id": "s5b",
+      "name": "Student Finds Room Directly on sroknh.com",
+      "from": 44.6,
+      "to": 49.4
+    },
+    {
+      "id": "s6",
+      "name": "Warm Home Golden Key Handover",
+      "from": 49.4,
+      "to": 53.35
+    },
+    {
+      "id": "s7",
+      "name": "Whole Cast Mission Outro",
+      "from": 53.35,
+      "to": 60.6
+    }
+  ],
+  "audio": [
+    {
+      "file": "voice/voice-timed.wav",
+      "at": 0.0,
+      "duration": 60.59,
+      "volume": 1.0
+    },
+    {
+      "file": "voice/beat.wav",
+      "at": 0.0,
+      "duration": 60.59,
+      "volume": 0.78
+    }
+  ],
+  "mouth": "voice/mouth.js",
+  "source": "index.html",
+  "version": "v2",
+  "inserts": [
+    {
+      "name": "Tiny button and big finger",
+      "from": 5.85,
+      "to": 7.35
+    },
+    {
+      "name": "Memory of mother",
+      "from": 20.58,
+      "to": 21.75
+    },
+    {
+      "name": "Hot day walk",
+      "from": 23.05,
+      "to": 24.9
+    },
+    {
+      "name": "Photo and real room",
+      "from": 24.9,
+      "to": 26.8
+    },
+    {
+      "name": "Phone call",
+      "from": 47.35,
+      "to": 49.4
+    }
+  ]
+}

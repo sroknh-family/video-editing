@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>ភាគទី ១ · កូនអ្នកខេត្តចូលភ្នំពេញ — Sroknh Comedy Universe</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); font-weight: 400; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b163d; font-family: "KBat", sans-serif; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+/* Color-coded Khmer captions positioned safely above TikTok/Reels buttons */
+#captions {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 1495px;
+  text-align: center;
+  z-index: 60;
+  pointer-events: none;
+}
+#captions p {
+  font: 700 50px/1.66 "KBat", sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 13px #23151a;
+  text-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+  display: none;
+}
+
+/* Subtle persistent Sroknh watermark pill (pure youth culture) */
+#logo {
+  position: absolute;
+  right: 44px;
+  top: 104px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #2a1a1f;
+  box-shadow: 0 7px 0 rgba(42, 26, 31, 0.25);
+}
+#logo img { height: 32px; width: auto; display: block; }
+#logo span {
+  font: 800 28px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+
+/* Deterministic HTML HUD overlay */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.hud-item {
+  position: absolute;
+  display: none;
+  transform-origin: center center;
+}
+
+.top-pill-wrap {
+  top: 295px;
+  left: 90px;
+  right: 120px;
+  text-align: center;
+}
+.comic-pill {
+  display: inline-block;
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 5px solid #2a1a1f;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 9px 0 #2a1a1f;
+}
+.pill-navy { background: #062175; color: #ffffff; }
+.pill-orange { background: #c2410c; color: #ffffff; }
+.pill-yellow { background: #ffe14d; color: #2a1a1f; }
+.pill-green { background: #047857; color: #ffffff; }
+.pill-pink { background: #be185d; color: #ffffff; }
+
+.stamp-big {
+  top: 295px;
+  left: 90px;
+  right: 120px;
+  text-align: center;
+}
+.stamp-box {
+  display: inline-block;
+  background: #c2410c;
+  color: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 30px;
+  padding: 14px 40px;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 56px;
+  line-height: 1.48;
+  box-shadow: 0 12px 0 #2a1a1f;
+  transform: rotate(-3deg);
+}
+
+.market-sign {
+  top: 295px;
+  left: 90px;
+  right: 120px;
+  text-align: center;
+}
+.market-board {
+  display: inline-block;
+  background: #ffe14d;
+  color: #2a1a1f;
+  border: 7px solid #2a1a1f;
+  border-radius: 26px;
+  padding: 12px 34px;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 46px;
+  line-height: 1.5;
+  box-shadow: 0 11px 0 #2a1a1f;
+}
+
+.vcall-badge {
+  top: 295px;
+  left: 96px;
+  background: #047857;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.4;
+  box-shadow: 0 7px 0 #2a1a1f;
+}
+
+.mom-bubble {
+  top: 390px;
+  right: 136px;
+  width: 440px;
+  background: #ffffff;
+  color: #2a1a1f;
+  border: 6px solid #2a1a1f;
+  border-radius: 34px;
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 11px 0 #2a1a1f;
+}
+
+/* Clean Youth-Culture End Card */
+#hudOutro {
+  top: 295px;
+  left: 96px;
+  right: 96px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+.outro-card {
+  width: 100%;
+  background: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 42px;
+  padding: 36px 34px 32px;
+  box-shadow: 0 16px 0 #2a1a1f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.outro-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.outro-logo-row img { height: 68px; width: auto; display: block; }
+.outro-brand {
+  font: 900 48px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+.outro-sub {
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 46px;
+  line-height: 1.45;
+  color: #062175;
+}
+.outro-ep {
+  background: #ffe14d;
+  color: #2a1a1f;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.outro-follow {
+  background: #c2410c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 38px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 8px 0 #2a1a1f;
+}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="49.5" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div id="hud">
+    <div id="hudEpBadge" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-navy">ភាគទី ១ · កូនអ្នកខេត្តចូលភ្នំពេញ</div>
+    </div>
+
+    <div id="hudRiceDrop" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-orange">អង្ករ ៥០ គីឡូ ពីម៉ែ!</div>
+    </div>
+
+    <div id="hudDriedFish" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-yellow">ត្រីងៀតស្រុកស្រែ!</div>
+    </div>
+
+    <div id="hudPrahok" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-pink">ប្រហុកចងថង់ ៥ ជាន់!</div>
+    </div>
+
+    <div id="hudKitchen" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-navy">ឆ្នាំង · ចង្ក្រាន · ថ្នាំពេទ្យ!</div>
+    </div>
+
+    <div id="hud3Months" class="hud-item stamp-big">
+      <div class="stamp-box">ម្ហូបសម្រាប់ ៣ ខែ!</div>
+    </div>
+
+    <div id="hudTukTuk" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-yellow">ប៊ីបៗ! ឡើងភ្នំពេញ!</div>
+    </div>
+
+    <div id="hudMarketSign" class="hud-item market-sign">
+      <div class="market-board">តូបលក់ឥវ៉ាន់ ថៅកែតារា</div>
+    </div>
+
+    <div id="hudVCall" class="hud-item vcall-badge">● កំពុងខលវីដេអូ · ម៉ែ</div>
+
+    <div id="hudMomBonus" class="hud-item mom-bubble">អាទិត្យក្រោយ ម៉ែផ្ញើថែម!</div>
+
+    <div id="hudOutro" class="hud-item">
+      <div class="outro-card">
+        <div class="outro-logo-row">
+          <img src="assets/sroknh-logo.webp" alt="Sroknh">
+          <div class="outro-brand">Sroknh</div>
+        </div>
+        <div class="outro-sub">រឿងកំប្លែងយុវវ័យកម្ពុជា</div>
+        <div class="outro-ep">ភាគ ១ · កូនអ្នកខេត្ត</div>
+        <div id="outroFollow" class="outro-follow">តាមដានភាគបន្ទាប់!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="captions" data-layout-ignore></div>
+
+  <div id="logo" data-layout-allow-safe-zone>
+    <img src="assets/sroknh-logo.webp" alt="Sroknh">
+    <span data-layout-allow-safe-zone>Sroknh</span>
+  </div>
+
+  <audio id="voice" data-start="0" data-duration="49.5" data-track-index="8" data-volume="1" src="voice/voice-timed.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="49.5" data-track-index="9" data-volume="0.58" src="voice/beat.wav"></audio>
+</div>
+
+<script>
+const { Film, BG, PROPS, shape, INK } = Puppet;
+const DUR = 49.5;
+const film = new Film({ svg: "#stage", captions: "#captions", duration: DUR, mouth: window.MOUTH });
+
+// Universe caption colours (docs/UNIVERSE.md)
+const C_DARA = "#ffe14d";
+const C_NARR = "#fff7ed";
+const C_MENG = "#6ee7b7";
+
+/* =========================================================================
+   CUSTOM THICK-OUTLINE SVG PROPS FOR EPISODE 1
+   ========================================================================= */
+const BACKPACK = `
+  ${shape("M-48,-108 Q0,-138 48,-108 L58,18 Q0,34 -58,18Z", "#2563eb", 7)}
+  ${shape("M-36,-46 H36 V14 H-36Z", "#f4772a", 6)}
+  <path d="M-24,-120 Q0,-152 24,-120" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+  <path d="M-30,-46 H30" stroke="#ffe14d" stroke-width="8" stroke-linecap="round"/>`;
+
+const RICE_50KG = `
+  ${shape("M-112,-182 Q0,-212 112,-182 L134,12 Q0,40 -134,12Z", "#f5e6c8", 9)}
+  <path d="M-66,-194 L0,-234 L66,-194" fill="#f5e6c8" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M-74,-186 Q0,-166 74,-186" fill="none" stroke="#c2410c" stroke-width="12" stroke-linecap="round"/>
+  <rect x="-78" y="-122" width="156" height="72" rx="14" fill="#dc2626" stroke="${INK}" stroke-width="6"/>
+  <text data-layout-ignore x="0" y="-73" text-anchor="middle" font-family="KBat" font-weight="700" font-size="34" fill="#ffe14d">៥០ គីឡូ</text>
+  <path d="M-86,-22 Q0,-4 86,-22" fill="none" stroke="#16a34a" stroke-width="10" stroke-linecap="round"/>`;
+
+const DRIED_FISH = `
+  <g transform="rotate(-14)">
+    ${shape("M-108,0 Q-40,-58 68,-16 L112,-46 L94,0 L112,46 L68,16 Q-40,58 -108,0Z", "#d97706", 7)}
+    <circle cx="-68" cy="-10" r="8" fill="${INK}"/>
+    <path d="M-28,-22 L-16,22 M4,-24 L14,24 M36,-18 L44,18" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(24,48) rotate(8)">
+    ${shape("M-98,0 Q-36,-50 62,-14 L102,-40 L84,0 L102,40 L62,14 Q-36,50 -98,0Z", "#b45309", 7)}
+    <circle cx="-62" cy="-8" r="7" fill="${INK}"/>
+    <path d="M-24,-18 L-14,18 M8,-20 L16,20" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path d="M-12,-48 Q16,24 -4,94" fill="none" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>`;
+
+const PRAHOK_5BAGS = `
+  <!-- 5 concentric knotted colorful plastic bags around the prahok jar! -->
+  ${shape("M-108,-68 Q-128,46 -84,104 Q0,130 84,104 Q128,46 108,-68 Q40,-96 -40,-96Z", "#38bdf8", 7)}
+  ${shape("M-94,-58 Q-110,40 -72,90 Q0,112 72,90 Q110,40 94,-58 Q36,-82 -36,-82Z", "#f472b6", 6)}
+  ${shape("M-80,-46 Q-92,34 -60,76 Q0,96 60,76 Q92,34 80,-46 Q30,-68 -30,-68Z", "#facc15", 6)}
+  ${shape("M-66,-36 Q-74,28 -48,62 Q0,78 48,62 Q74,28 66,-36 Q24,-54 -24,-54Z", "#4ade80", 6)}
+  <!-- Top plastic bag knot ears -->
+  ${shape("M-32,-88 L-68,-154 L-12,-128 L0,-168 L18,-126 L68,-152 L34,-88Z", "#f472b6", 7)}
+  ${shape("M-46,-90 H46 V-72 H-46Z", "#dc2626", 5)}
+  <!-- Inner jar visible through translucent layer -->
+  ${shape("M-48,-24 H48 V52 Q0,66 -48,52Z", "#a16207", 6)}
+  ${shape("M-52,-42 H52 V-22 H-52Z", "#dc2626", 6)}
+  <rect x="-36" y="-4" width="72" height="36" rx="6" fill="#fef3c7" stroke="${INK}" stroke-width="4"/>
+  <text data-layout-ignore x="0" y="23" text-anchor="middle" font-family="KBat" font-weight="700" font-size="26" fill="#7c2d12">ប្រហុក</text>`;
+
+const STINK_WAVE = `<path d="M0,0 Q-22,-26 0,-54 Q22,-82 0,-112" fill="none" stroke="#65a30d" stroke-width="11" stroke-linecap="round" opacity=".88"/>`;
+
+const COOKING_SET = `
+  <!-- Portable blue gas stove -->
+  ${shape("M-128,-12 H128 V68 H-128Z", "#2563eb", 7)}
+  ${shape("M-108,-26 H62 V-10 H-108Z", "#334155", 6)}
+  <circle cx="96" cy="28" r="16" fill="#ef4444" stroke="${INK}" stroke-width="5"/>
+  <!-- Silver Cambodian rice pot on top -->
+  ${shape("M-94,-118 H50 V-22 Q-22,-6 -94,-22Z", "#e2e8f0", 7)}
+  ${shape("M-106,-132 Q-22,-162 62,-132 V-116 H-106Z", "#cbd5e1", 7)}
+  <circle cx="-22" cy="-152" r="14" fill="#334155" stroke="${INK}" stroke-width="5"/>
+  <!-- Handle & frying wok leaning -->
+  <path d="M58,-90 L132,-146" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+  ${shape("M-126,-92 h26 v18 h-26Z", "#334155", 5)}`;
+
+const MED_BOX = `
+  ${shape("M-96,-84 H96 V64 H-96Z", "#ffffff", 8)}
+  <path d="M-36,-84 V-112 H36 V-84" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M-16,-54 H16 V-24 H46 V8 H16 V38 H-16 V8 H-46 V-24 H-16Z" fill="#16a34a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Green wind oil bottle beside box -->
+  <g transform="translate(112,8)">
+    ${shape("M-26,-52 H26 V56 H-26Z", "#22c55e", 6)}
+    ${shape("M-16,-74 H16 V-52 H-16Z", "#ffffff", 5)}
+    <rect x="-18" y="-22" width="36" height="44" rx="4" fill="#fef08a" stroke="${INK}" stroke-width="3"/>
+  </g>`;
+
+const DUST_PUFF = `
+  ${shape("M-90,10 Q-110,-36 -60,-42 Q-42,-82 8,-58 Q56,-84 78,-34 Q116,-24 92,16 Z", "#ffffff", 6)}`;
+
+const STAR = `<path d="M0,-36 L10,-12 L36,-10 L16,8 L22,34 L0,20 L-22,34 L-16,8 L-36,-10 L-10,-12Z" fill="#ffe14d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+const HEART = `<path d="M0,26 C-42,-4 -46,-42 -20,-46 C-4,-48 0,-32 0,-32 C0,-32 4,-48 20,-46 C46,-42 42,-4 0,26Z" fill="#ff4d79" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+
+const EXTRA_BAG = `
+  ${shape("M-86,-96 H86 L102,48 Q0,70 -102,48Z", "#f97316", 8)}
+  <path d="M-42,-96 Q0,-164 42,-96" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+  <!-- Mangos & jar peeking out of Mom's bonus bag -->
+  <ellipse cx="-38" cy="-102" rx="34" ry="26" fill="#84cc16" stroke="${INK}" stroke-width="6"/>
+  <ellipse cx="32" cy="-106" rx="36" ry="28" fill="#facc15" stroke="${INK}" stroke-width="6"/>
+  ${shape("M-24,-138 H24 V-94 H-24Z", "#a16207", 5)}
+  ${shape("M-28,-148 H28 V-136 H-28Z", "#dc2626", 5)}
+  <rect x="-68" y="-44" width="136" height="46" rx="10" fill="#fff7ed" stroke="${INK}" stroke-width="5"/>
+  <text data-layout-ignore x="0" y="-12" text-anchor="middle" font-family="KBat" font-weight="700" font-size="25" fill="#c2410c">ថែមទៀត!</text>`;
+
+const SPEED_LINES = `<g opacity=".28">${Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2;
+  const x1 = Math.round(Math.cos(a) * 260), y1 = Math.round(Math.sin(a) * 260);
+  const x2 = Math.round(Math.cos(a) * 980), y2 = Math.round(Math.sin(a) * 980);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="${i % 2 ? 12 : 6}" stroke-linecap="round"/>`;
+}).join("")}</g>`;
+
+/* =========================================================================
+   SCENE 1 (0.00 - 15.40): Provincial Yard — Packing Light vs. Mom's Rice Sack!
+   ========================================================================= */
+const s1 = film.scene(0, 15.40);
+BG.street(s1);
+
+// Dara struts proudly with just ONE neat backpack
+const dara1 = s1.actor("dara", { x: 220, y: 1418, scale: 1.02, face: "happy", look: 1, pose: "rest" });
+dara1.hold(`<g transform="translate(18,74) scale(.62)">${BACKPACK}</g>`, "L");
+dara1
+  .walk(0.05, 1.35, 560)
+  .talk(0.600, 3.827)
+  .jump(1.45, 70)
+  .pose(1.45, "point")
+  .face(2.35, "smug")
+  .pose(2.35, "hips")
+  .walk(3.95, 1.15, 700)
+  .pose(5.15, "hips")
+  // SURPRISE! Giant 50kg rice sack drops behind him at 6.18!
+  .look(6.20, -1)
+  .take(6.24, "shock")
+  .pose(6.28, "shrug")
+  .turn(6.30, -1)
+  .face(9.60, "worried")
+  .pose(9.65, "ears")
+  // Mom drops the 50kg sack straight onto Dara at 11.55!
+  .set(11.55, 0.14, { squash: 0.28, lean: 14 }, "out")
+  .face(11.60, "cry")
+  .pose(11.60, "beg")
+  .shake(11.60, 3.7, 0.85)
+  .talk(12.264, 15.286)
+  .set(13.8, 0.4, { lean: -10 })
+  .set(14.5, 0.4, { lean: 12 });
+
+// Mom (ម៉ែ) enters proudly behind the giant rice sack!
+const mae1 = s1.actor("mae", { x: -240, y: 1415, scale: 1.02, face: "happy", look: 1, pose: "hips" });
+mae1
+  .walk(6.18, 0.62, 210)
+  .pose(6.85, "point")
+  .face(7.0, "laugh")
+  .walk(8.25, 1.15, 345)
+  .pose(8.40, "scold")
+  .face(9.5, "happy")
+  .pose(10.6, "cheer")
+  .jump(11.40, 65)
+  .pose(11.55, "hips")
+  .face(11.65, "laugh")
+  .pose(13.8, "wave");
+
+// Giant 50kg rice sack slams down from sky at 6.18, slides to Dara, hops into his arms!
+const rice1 = s1.prop(RICE_50KG, { x: 430, y: -260, scale: 1.18, rotate: -6 }, 1.04);
+rice1
+  .set(6.10, 0.12, { y: 1410, rotate: 0 }, "in")
+  .set(6.22, 0.10, { scale: 1.26 }, "out")
+  .set(6.32, 0.14, { scale: 1.18 }, "back")
+  .set(8.30, 1.20, { x: 520 }, "inOut")
+  .set(11.35, 0.22, { x: 660, y: 1368, scale: 0.90, rotate: 6 }, "out")
+  .set(11.60, 0.30, { y: 1388, rotate: -5 })
+  .set(12.6, 0.5, { rotate: 7 })
+  .set(13.6, 0.5, { rotate: -6 })
+  .set(14.6, 0.5, { rotate: 5 });
+
+// Cartoon dust puffs on giant sack landing at 6.18!
+s1.prop(DUST_PUFF, { x: 330, y: 1415, scale: 0, alpha: 0.9 }, 1.06)
+  .set(6.18, 0.16, { scale: 1.05, x: 265 }, "out")
+  .set(6.55, 0.35, { scale: 1.3, alpha: 0 });
+s1.prop(DUST_PUFF, { x: 525, y: 1415, scale: 0, alpha: 0.9 }, 1.06)
+  .set(6.18, 0.16, { scale: 1.05, x: 590 }, "out")
+  .set(6.55, 0.35, { scale: 1.3, alpha: 0 });
+
+// Rapid shots every ~1.8-2.4s (wide -> close -> surprise -> reaction!)
+s1.shot(0.00, 540, 960, 1.02, 0.06, 2.2)
+  .shot(2.25, 560, 1020, 1.46, 0.07, 1.7)
+  .shot(3.95, 560, 965, 1.02, 0.05, 2.2)
+  .shot(6.16, 520, 985, 1.18, 0.08, 1.2).bump(6.18, 1.35)
+  .shot(7.25, 290, 995, 1.56, 0.07, 1.2)
+  .shot(8.35, 520, 975, 1.06, 0.06, 1.6)
+  .shot(9.95, 700, 995, 1.62, 0.07, 1.5)
+  .shot(11.45, 540, 980, 1.08, 0.06, 1.1).bump(11.55, 1.15)
+  .shot(12.40, 665, 1005, 1.52, 0.08, 1.7)
+  .shot(14.10, 480, 975, 1.14, 0.06, 1.3);
+
+film.caption(0.600, 2.520, "ថ្ងៃនេះខ្ញុំឡើងភ្នំពេញ<br>រៀនសាកលវិទ្យាល័យហើយ!", C_DARA);
+film.caption(2.520, 3.850, "យកតែកាបូបមួយបានហើយ!", C_DARA);
+film.caption(4.627, 7.880, "តារាគិតថាខ្លួនឯងឡូយ<br>តែភ្លេចថាមានម៉ែនៅពីក្រោយ!", C_NARR);
+film.caption(8.180, 11.414, "ម៉ែរៀបអង្ករមួយបាវឱ្យ<br>ខ្លាចកូនអត់បាយនៅភ្នំពេញ។", C_NARR);
+film.caption(12.264, 15.286, "ម៉ែ! អង្ករមួយបាវហ្នឹង<br>ធ្ងន់ជាងខ្ញុំទៀត!", C_DARA);
+
+/* =========================================================================
+   SCENE 2 (15.40 - 23.50): Rapid Pop-Art Packing Montage!
+   ========================================================================= */
+const s2 = film.scene(15.40, 23.50);
+s2.prop(`<defs><radialGradient id="popBg" cx=".5" cy=".42" r=".72"><stop offset="0%" stop-color="#fff8dc"/><stop offset="100%" stop-color="#fed7aa"/></radialGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#popBg)"/>
+  <rect x="-300" y="1365" width="1680" height="800" fill="#f59e0b" opacity=".25"/>
+  <path d="M-300,1365 H1400" stroke="${INK}" stroke-width="7"/>`, {}, 0);
+s2.prop(SPEED_LINES, { x: 540, y: 820, loop: t => ({ rotate: t * 14 }) }, 0.2);
+
+// Mom enthusiastically tossing supplies from left, Dara buried on right!
+const mae2 = s2.actor("mae", { x: 205, y: 1410, scale: 0.94, face: "happy", look: 1, pose: "cheer" });
+mae2
+  .jump(16.40, 55)
+  .pose(17.35, "point").face(17.35, "smug")
+  .pose(19.75, "cheer").face(19.75, "laugh").jump(19.75, 65)
+  .pose(20.60, "wave").jump(20.60, 55)
+  .pose(21.75, "hips").face(21.75, "laugh");
+
+const dara2 = s2.actor("dara", { x: 875, y: 1410, scale: 0.94, face: "shock", look: -1, pose: "shrug", flip: -1 });
+dara2
+  .take(16.45, "shock")
+  .face(17.40, "worried").pose(17.40, "ears").shake(17.45, 1.8, 0.65)
+  .take(19.80, "shock").pose(19.85, "shrug")
+  .face(20.65, "cry").pose(20.65, "beg")
+  .shake(21.70, 1.7, 0.9);
+
+// 1) Dried fish pops huge (16.40 - 17.35)
+s2.prop(DRIED_FISH, { x: 540, y: 920, scale: 0, loop: t => ({ rotate: 7 * Math.sin(t * 9), y: 10 * Math.sin(t * 6) }) }, 1.06)
+  .set(16.40, 0.28, { scale: 1.65 }, "back")
+  .set(17.25, 0.18, { x: 380, y: 1270, scale: 0.95 }, "inOut");
+
+// 2) 5-Bag Prahok jar pops huge + wavy stink lines (17.35 - 19.50)
+s2.prop(PRAHOK_5BAGS, { x: 540, y: 900, scale: 0, loop: t => ({ rotate: 5 * Math.sin(t * 7) }) }, 1.08)
+  .set(17.35, 0.28, { scale: 1.55 }, "back")
+  .set(19.45, 0.22, { x: 560, y: 1265, scale: 0.88 }, "inOut");
+
+for (let i = 0; i < 3; i++) {
+  s2.prop(STINK_WAVE, {
+    x: 470 + i * 70, y: 740, alpha: 0,
+    loop: t => {
+      const p = ((t * 0.95 + i * 0.33) % 1);
+      return { y: -p * 170, x: 14 * Math.sin(t * 8 + i), alpha: p > 0.78 ? -0.9 : 0 };
+    }
+  }, 1.10).set(17.45, 0.15, { alpha: 0.9 }).set(19.40, 0.15, { alpha: 0 });
+}
+
+// 3) Cooking set (pot + stove) clangs in at 19.75
+s2.prop(COOKING_SET, { x: 470, y: 910, scale: 0, loop: t => ({ rotate: 4 * Math.sin(t * 8) }) }, 1.07)
+  .set(19.75, 0.26, { scale: 1.38 }, "back")
+  .set(21.45, 0.22, { x: 430, y: 1120, scale: 0.92 }, "inOut");
+
+// 4) Medicine box + wind oil pops at 20.60
+s2.prop(MED_BOX, { x: 650, y: 890, scale: 0, loop: t => ({ rotate: -5 * Math.sin(t * 8) }) }, 1.09)
+  .set(20.60, 0.26, { scale: 1.25 }, "back")
+  .set(21.55, 0.22, { x: 640, y: 1110, scale: 0.85 }, "inOut");
+
+// 5) Towering 3-month rice & supply mountain stacks up at 21.65!
+s2.prop(RICE_50KG, { x: 525, y: 1410, scale: 0 }, 1.02).set(21.55, 0.25, { scale: 1.15 }, "back");
+s2.prop(RICE_50KG, { x: 675, y: 1380, scale: 0, rotate: 9 }, 1.01).set(21.68, 0.25, { scale: 1.02 }, "back");
+s2.prop(PROPS.noodles, { x: 540, y: 960, scale: 0 }, 1.12).set(21.82, 0.26, { scale: 1.28 }, "back");
+
+s2.shot(15.40, 540, 960, 1.02, 0.06, 1.9)
+  .shot(17.30, 540, 930, 1.16, 0.08, 2.1).bump(17.35, 0.85)
+  .shot(19.45, 540, 950, 1.06, 0.06, 2.0).bump(19.75, 0.75).bump(20.60, 0.55)
+  .shot(21.55, 540, 950, 0.96, 0.07, 1.95).bump(21.70, 0.95);
+
+film.caption(15.586, 19.281, "នៅមិនទាន់អស់ទេ! មានត្រីងៀត<br>និងប្រហុកចងថង់ប្រាំជាន់ទៀត។", C_NARR);
+film.caption(19.581, 23.396, "ថែមឆ្នាំង ចង្ក្រាន ថ្នាំពេទ្យ<br>ហើយម្ហូបល្មមញ៉ាំបានបីខែ!", C_NARR);
+
+/* =========================================================================
+   SCENE 3 (23.50 - 24.75): Overloaded Tuk-Tuk Zooms to Phnom Penh!
+   ========================================================================= */
+const s3 = film.scene(23.50, 24.75);
+BG.street(s3);
+// Overloaded tuk-tuk racing right-to-left with giant supply skyscraper on back!
+const TUKTUK_LOADED = `
+  <g transform="rotate(6)">
+    ${PROPS.tuktuk}
+    <g transform="translate(115,-248) scale(.78)">${RICE_50KG}</g>
+    <g transform="translate(195,-265) scale(.62) rotate(12)">${PRAHOK_5BAGS}</g>
+    <g transform="translate(85,-420) scale(.64) rotate(-8)">${COOKING_SET}</g>
+    <g transform="translate(205,-410) scale(.62) rotate(18)">${DRIED_FISH}</g>
+    <g transform="translate(135,-530) scale(.56)">${MED_BOX}</g>
+  </g>`;
+s3.prop(TUKTUK_LOADED, {
+  x: 1380, y: 1370, scale: 1.22,
+  loop: t => ({ y: 9 * Math.sin(t * 42), rotate: 2.5 * Math.sin(t * 28) })
+}, 1.05).set(23.50, 1.25, { x: -340 }, "linear");
+
+// Dust trails behind tuk-tuk
+for (let i = 0; i < 3; i++) {
+  s3.prop(DUST_PUFF, {
+    x: 1180 - i * 320, y: 1375, scale: 0.55 + i * 0.12, alpha: 0.8,
+    loop: t => ({ x: 90 * ((t - 23.5) % 0.6), alpha: -0.4 * ((t - 23.5) % 0.6) })
+  }, 1.02);
+}
+s3.shot(23.50, 540, 1020, 1.08, 0.06, 1.25).bump(23.85, 0.55);
+
+/* =========================================================================
+   SCENE 4 (24.75 - 32.90): Phnom Penh Rental Room Arrival — Enter Meng!
+   ========================================================================= */
+const s4 = film.scene(24.75, 32.90);
+BG.room(s4, { wall: "#fde8c8" });
+s4.prop(PROPS.bed, { x: 840, y: 1345, scale: 1.22 }, 0.92);
+
+// First giant rice sack dragged in through left door
+const rice4 = s4.prop(RICE_50KG, { x: -80, y: 1412, scale: 1.12 }, 1.02);
+rice4.set(24.75, 1.25, { x: 255 }, "out");
+s4.prop(PRAHOK_5BAGS, { x: -160, y: 1350, scale: 0.72 }, 1.01).set(26.9, 0.65, { x: 145 }, "back");
+s4.prop(COOKING_SET, { x: -180, y: 1210, scale: 0.78 }, 1.03).set(27.3, 0.65, { x: 265 }, "back");
+
+const dara4 = s4.actor("dara", { x: 120, y: 1418, scale: 1.0, face: "worried", look: 1, pose: "rest" });
+dara4
+  .walk(24.75, 1.20, 445)
+  .talk(24.796, 28.761)
+  .face(25.95, "happy")
+  .pose(26.15, "wave")
+  .jump(26.30, 55)
+  .pose(27.60, "point")
+  .face(29.30, "worried")
+  .pose(31.20, "shrug");
+
+const meng4 = s4.actor("meng", { x: 1260, y: 1418, scale: 1.0, face: "smug", look: -1, pose: "hips", flip: -1 });
+meng4
+  .walk(26.85, 1.05, 795)
+  .pose(27.95, "hips")
+  .take(29.05, "shock")
+  .pose(29.10, "shrug")
+  .talk(29.061, 32.868)
+  .pose(31.15, "point")
+  .face(31.15, "laugh")
+  .jump(31.70, 55);
+
+s4.shot(24.75, 540, 965, 1.02, 0.06, 2.0)
+  .shot(26.80, 620, 985, 1.24, 0.06, 2.0)
+  .shot(28.85, 760, 1005, 1.58, 0.08, 2.2).bump(29.05, 0.75)
+  .shot(31.10, 540, 975, 1.05, 0.06, 1.8);
+
+film.caption(24.796, 28.761, "មកដល់បន្ទប់ជួលភ្នំពេញហើយ!<br>អេ ម៉េង ជួយលើកឥវ៉ាន់បន្តិចមក!", C_DARA);
+film.caption(29.061, 32.868, "អូហូ! ឯងជួលបន្ទប់ស្នាក់នៅ<br>ឬជួលឃ្លាំងស្តុកអង្ករហ្នឹង?", C_MENG);
+
+/* =========================================================================
+   SCENE 5 (32.90 - 41.75): Room Stacked Wall-to-Wall & Meng's Market Tease!
+   ========================================================================= */
+const s5 = film.scene(32.90, 41.75);
+BG.room(s5, { wall: "#fde8c8" });
+s5.prop(PROPS.bed, { x: 830, y: 1345, scale: 1.22 }, 0.90);
+
+// Dara squeezed right onto a tiny perch behind/atop the giant rice sacks!
+const dara5 = s5.actor("dara", { x: 400, y: 1330, scale: 0.96, face: "cry", look: 1, pose: "shrug" });
+dara5
+  .take(33.36, "shock")
+  .talk(33.718, 37.066)
+  .face(33.75, "cry")
+  .look(33.9, -1)
+  .look(34.7, 1)
+  .pose(35.60, "ears")
+  .shake(35.65, 1.4, 0.65)
+  .look(37.4, 1)
+  .face(38.0, "worried")
+  .face(40.75, "angry")
+  .pose(41.10, "phone");
+
+// Phone pops into Dara's hand right when he snaps to call Mom!
+s5.prop(PROPS.phone, { x: 525, y: 955, scale: 0, rotate: -14, loop: t => ({ rotate: 8 * Math.sin(t * 48) }) }, 1.12)
+  .set(41.05, 0.16, { scale: 1.25 }, "back");
+
+// Meng standing beside the doorway holding dried fish to tease Dara!
+const meng5 = s5.actor("meng", { x: 840, y: 1418, scale: 1.0, face: "smug", look: -1, pose: "hips", flip: -1 });
+meng5.hold(`<g transform="translate(12,30) scale(.58)">${DRIED_FISH}</g>`, "R");
+meng5
+  .face(34.2, "laugh")
+  .talk(37.366, 41.623)
+  .pose(37.35, "point")
+  .face(37.35, "smug")
+  .face(39.65, "laugh")
+  .pose(39.65, "wave")
+  .jump(39.80, 65);
+
+// Slapstick stack-up THUD-THUD-THUD filling every corner of the room!
+s5.prop(RICE_50KG, { x: 185, y: -220, scale: 1.15 }, 1.03).set(32.90, 0.14, { y: 1415 }, "in");
+s5.prop(RICE_50KG, { x: 410, y: -220, scale: 1.10, rotate: -4 }, 1.04).set(32.95, 0.14, { y: 1425 }, "in");
+s5.prop(COOKING_SET, { x: 180, y: -220, scale: 0.96 }, 1.05).set(33.12, 0.14, { y: 1185 }, "in");
+s5.prop(PRAHOK_5BAGS, { x: 585, y: -220, scale: 0.88 }, 1.06).set(33.16, 0.14, { y: 1320 }, "in");
+s5.prop(MED_BOX, { x: 640, y: -220, scale: 0.80 }, 1.05).set(33.32, 0.14, { y: 1140 }, "in");
+s5.prop(DRIED_FISH, { x: 180, y: -200, scale: 0.96 }, 1.07).set(33.36, 0.14, { y: 985 }, "in");
+s5.prop(PROPS.noodles, { x: 565, y: -180, scale: 1.05 }, 1.07).set(33.38, 0.14, { y: 1005 }, "in");
+
+// Subtle stink wave drifting off the prahok jar beside Dara
+s5.prop(STINK_WAVE, {
+  x: 585, y: 1170, alpha: 0.75,
+  loop: t => {
+    const p = (t * 0.8) % 1;
+    return { y: -p * 130, x: 12 * Math.sin(t * 7), alpha: p > 0.75 ? -0.75 : 0 };
+  }
+}, 1.08);
+
+s5.shot(32.90, 540, 970, 1.02, 0.05, 0.85).bump(32.92, 0.9).bump(33.14, 0.9).bump(33.36, 1.05)
+  .shot(33.75, 520, 965, 1.06, 0.06, 1.85)
+  .shot(35.60, 415, 875, 1.46, 0.08, 1.65)
+  .shot(37.25, 790, 1005, 1.54, 0.07, 2.35)
+  .shot(39.65, 540, 970, 1.06, 0.06, 2.1);
+
+film.caption(33.718, 37.066, "ដាក់អង្ករ ដាក់ឆ្នាំង ដាក់ប្រហុករួច<br>ស្ទើរតែអត់កន្លែងខ្ញុំឈរផង!", C_DARA);
+film.caption(37.366, 41.623, "អញ្ចឹងល្អហើយ! ត្រីងៀតមួយគីឡូ<br>លក់ប៉ុន្មាន ថៅកែតារា?", C_MENG);
+
+/* =========================================================================
+   SCENE 6 (41.75 - 47.65): Split-Screen Video Call — THE MIC-DROP PUNCHLINE!
+   ========================================================================= */
+const s6 = film.scene(41.75, 47.65);
+// Vibrant diagonal split-screen: Left = Dara in crowded room, Right = Mom on video call!
+s6.prop(`<rect x="-300" y="-300" width="1680" height="2520" fill="#fde047"/>
+  <path d="M585,-300 H1480 V2320 H475Z" fill="#f9a8d4"/>
+  <path d="M585,-300 L475,2320" stroke="#ffffff" stroke-width="24"/>
+  <path d="M585,-300 L475,2320" stroke="${INK}" stroke-width="8"/>`, {}, 0);
+s6.prop(SPEED_LINES, { x: 280, y: 980, loop: t => ({ rotate: t * 22 }) }, 0.25);
+
+// Supply pile framing Dara cleanly above the caption band
+s6.prop(RICE_50KG, { x: 112, y: 1395, scale: 0.78, rotate: -6 }, 0.92);
+s6.prop(PRAHOK_5BAGS, { x: 432, y: 1365, scale: 0.54, rotate: 8 }, 1.05);
+
+// Dara shouting the iconic punchline!
+const dara6 = s6.actor("dara", { x: 295, y: 1438, scale: 1.14, face: "angry", look: 1, pose: "shrug" });
+dara6.hold(`<g transform="translate(8,26) scale(.46)">${DRIED_FISH}</g>`, "L");
+dara6
+  .talk(42.623, 45.793)
+  .pose(42.62, "cheer")
+  .face(42.62, "cry")
+  .shake(42.65, 3.1, 0.72)
+  .jump(44.32, 65)
+  // Visual punch-button: Mom holds up ONE MORE BAG -> Dara collapses dizzy!
+  .face(46.30, "shock")
+  .pose(46.30, "ears")
+  .set(46.78, 0.35, { lean: -12, nod: -10 }, "out")
+  .face(46.78, "cry")
+  .shake(46.78, 0.82, 1.0);
+
+// Mom smiling sweetly on the right side of the video call, then pops ONE MORE BAG!
+const mae6 = s6.actor("mae", { x: 785, y: 1438, scale: 1.14, face: "happy", look: -1, pose: "wave", flip: -1 });
+mae6
+  .set(43.4, 0.25, { nod: 10 }).set(43.75, 0.25, { nod: 0 })
+  .face(45.85, "laugh")
+  .pose(46.10, "cheer")
+  .jump(46.15, 65);
+
+// Mom's surprise bonus bag pops up at 46.15!
+s6.prop(EXTRA_BAG, { x: 765, y: 1215, scale: 0, loop: t => ({ rotate: 6 * Math.sin(t * 11) }) }, 1.08)
+  .set(46.15, 0.28, { scale: 1.08 }, "back");
+
+// Cute sparkles cleanly ABOVE Mom's head (never over her face!)
+for (let i = 0; i < 3; i++) {
+  s6.prop(i === 1 ? HEART : STAR, {
+    x: 655 + i * 125, y: 650 - (i % 2) * 55, scale: 0,
+    loop: t => ({ rotate: t * 80 + i * 40, y: 12 * Math.sin(t * 5 + i) })
+  }, 1.10).set(46.20 + i * 0.08, 0.24, { scale: 0.72 }, "back");
+}
+
+// Dizzy stars orbiting Dara's head as he faints (46.78 - 47.65)
+for (let i = 0; i < 3; i++) {
+  s6.prop(STAR, {
+    x: 275, y: 745, scale: 0,
+    loop: t => ({ x: 92 * Math.cos(t * 9 + i * 2.1), y: 24 * Math.sin(t * 9 + i * 2.1), rotate: t * 180 })
+  }, 1.12).set(46.78, 0.16, { scale: 0.62 }, "back");
+}
+
+s6.shot(41.75, 540, 960, 1.02, 0.05, 0.85).bump(41.78, 0.5)
+  .shot(42.60, 325, 970, 1.44, 0.10, 1.7)
+  .shot(44.30, 540, 960, 1.04, 0.06, 1.55).bump(44.32, 0.7)
+  .shot(45.85, 760, 980, 1.38, 0.07, 0.90).bump(46.15, 0.55)
+  .shot(46.75, 540, 965, 1.02, 0.05, 0.90).bump(46.78, 0.8);
+
+film.caption(42.623, 45.793, "ម៉ែ! ខ្ញុំមករៀន<br>មិនមែនមកបើកតូបលក់ឥវ៉ាន់ទេ!", C_DARA);
+
+/* =========================================================================
+   SCENE 7 (47.65 - 49.50): Clean Youth-Culture Sroknh Comedy Universe Outro
+   ========================================================================= */
+const s7 = film.scene(47.65, DUR);
+s7.prop(`<defs><linearGradient id="outBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#041447"/><stop offset="60%" stop-color="#062175"/><stop offset="100%" stop-color="#c2410c"/></linearGradient></defs>
+  <rect x="-200" y="-200" width="1480" height="2320" fill="url(#outBg)"/>
+  <rect x="-200" y="1435" width="1480" height="650" fill="#f2c078" stroke="${INK}" stroke-width="8"/>`, {}, 0);
+
+for (let i = 0; i < 6; i++) {
+  s7.prop(i % 2 ? STAR : HEART, {
+    x: 115 + i * 170, y: 170 + (i % 2) * 90, scale: 0.58,
+    loop: t => ({ rotate: t * 75 + i * 45, y: 10 * Math.sin(t * 4 + i) })
+  }, 0.5);
+}
+
+// Dara, Mom, and Meng waving together at bottom — pure recurring cast warmth!
+const dOut = s7.actor("dara", { x: 245, y: 1475, scale: 0.86, face: "laugh", look: 1, pose: "wave" });
+const mOut = s7.actor("mae", { x: 540, y: 1475, scale: 0.86, face: "laugh", look: 0, pose: "cheer" });
+const mgOut = s7.actor("meng", { x: 835, y: 1475, scale: 0.86, face: "laugh", look: -1, pose: "wave", flip: -1 });
+[dOut, mOut, mgOut].forEach((a, i) => {
+  const y = a.c.y.start;
+  a.c.y.start = 2250;
+  a.set(47.74 + i * 0.06, 0.34, { y }, "back").jump(48.32, 55);
+});
+s7.shot(47.65, 540, 960, 1.0, 0.04, 1.85);
+
+/* =========================================================================
+   DIAGONAL SROKNH COLOUR WIPES + SUBTLE VIGNETTE OVERLAY
+   ========================================================================= */
+const topFx = film.scene(0, DUR);
+topFx.prop(`<defs><radialGradient id="vig" cx=".5" cy=".45" r=".78"><stop offset=".64" stop-color="#1a0d1c" stop-opacity="0"/><stop offset="1" stop-color="#1a0d1c" stop-opacity=".22"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#vig)"/>`, {}, 0);
+[15.40, 23.50, 24.75, 32.90, 41.75, 47.65].forEach(t => {
+  [["#062175", 0], ["#f4772a", 0.05]].forEach(([c, d]) => {
+    topFx.prop(`<path d="M-900,-100 H700 L900,2020 H-700Z" fill="${c}"/>`, { x: -1500 }, 0)
+      .set(t - 0.18 + d, 0.42, { x: 2700 }, "linear");
+  });
+});
+
+/* =========================================================================
+   DETERMINISTIC HUD SYNC
+   ========================================================================= */
+const el = id => document.getElementById(id);
+const showPop = (node, t, a, b) => {
+  const on = t >= a && t < b;
+  node.style.display = on ? "block" : "none";
+  if (on) {
+    const p = Math.min(1, (t - a) / 0.22);
+    const sc = 0.74 + 0.26 * (1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2));
+    node.style.transform = `scale(${sc.toFixed(3)})`;
+  }
+};
+
+const origDraw = film.draw.bind(film);
+film.draw = function (t) {
+  origDraw(t);
+  // Hide top-right small watermark during end card so logo isn't duplicated
+  el("logo").style.display = t < 47.65 ? "flex" : "none";
+
+  showPop(el("hudEpBadge"), t, 0.05, 2.55);
+  showPop(el("hudRiceDrop"), t, 6.22, 8.15);
+  showPop(el("hudDriedFish"), t, 16.40, 17.30);
+  showPop(el("hudPrahok"), t, 17.35, 19.45);
+  showPop(el("hudKitchen"), t, 19.75, 21.50);
+  showPop(el("hud3Months"), t, 21.65, 23.45);
+  showPop(el("hudTukTuk"), t, 23.58, 24.70);
+  showPop(el("hudMarketSign"), t, 39.70, 41.65);
+  showPop(el("hudVCall"), t, 41.80, 47.60);
+  showPop(el("hudMomBonus"), t, 46.15, 47.60);
+
+  const outroOn = t >= 47.82 && t <= DUR;
+  el("hudOutro").style.display = outroOn ? "flex" : "none";
+  if (outroOn) {
+    const p = Math.min(1, (t - 47.82) / 0.25);
+    el("hudOutro").style.transform = `scale(${(0.84 + 0.16 * p).toFixed(3)})`;
+    const pulse = 1 + 0.04 * Math.sin(((t - 47.65) / 0.6) * Math.PI);
+    el("outroFollow").style.transform = `scale(${pulse.toFixed(3)})`;
+  }
+};
+
+film.start();
+</script>
+</body>
+</html>

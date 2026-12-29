@@ -10,4 +10,4 @@
 - **Captions:** Khmer, white with a dark edge, low in the frame
 - **Must have:** the last line is the joke, so nothing on screen gives it away early
 - **Avoid:** jokes about real people, religion or politics
-- **Status:** brief and script, waiting for approval
+- **Status:** script approved, voice waiting for approval

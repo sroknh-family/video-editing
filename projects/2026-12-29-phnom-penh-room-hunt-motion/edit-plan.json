@@ -1,0 +1,30 @@
+{
+  "size": "1080x1920",
+  "fps": 30,
+  "seconds": 59.7,
+  "style": "jointed-svg-puppet-cartoon",
+  "voices": {
+    "dara": "funny-b",
+    "uncle": "funny-a",
+    "friend": "funny-a"
+  },
+  "scenes": [
+    { "id": "s1", "name": "Arrival in Phnom Penh", "from": 0.0, "to": 6.45 },
+    { "id": "s2", "name": "Uncle Landlord $50 Pitch", "from": 6.45, "to": 10.50 },
+    { "id": "s3", "name": "Tiny Fridge-Sized Room", "from": 10.50, "to": 15.45 },
+    { "id": "s4", "name": "Facebook Hotel Listing", "from": 15.45, "to": 19.05 },
+    { "id": "s5", "name": "Flickering Bulb + Giant Tokay Gecko", "from": 19.05, "to": 23.10 },
+    { "id": "s6", "name": "5th Floor No Elevator Stairs", "from": 23.10, "to": 27.95 },
+    { "id": "s7", "name": "Strict Landlord Rules", "from": 27.95, "to": 31.65 },
+    { "id": "s8a", "name": "Night Tree Despair + Friend Rescue", "from": 31.65, "to": 39.65 },
+    { "id": "s8b", "name": "Interactive sroknh.com Phone Demo", "from": 39.65, "to": 44.35 },
+    { "id": "s9a", "name": "Dream Student Room Victory", "from": 44.35, "to": 52.95 },
+    { "id": "s9b", "name": "Official sroknh.com Cartoon Outro", "from": 52.95, "to": 59.70 }
+  ],
+  "audio": [
+    { "file": "voice/voice-timed.wav", "at": 0.0, "duration": 59.67, "volume": 1.0 },
+    { "file": "voice/beat.wav", "at": 0.0, "duration": 59.67, "volume": 0.72 }
+  ],
+  "mouth": "voice/mouth.js",
+  "source": "index.html"
+}

@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>ក្រុមការងារ ស្រុកខ្ញុំ — បង្កើតឡើងដោយក្ដីស្រឡាញ់ (sroknh.com)</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); font-weight: 400; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b163d; font-family: "KBat", sans-serif; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+/* Color-coded cartoon captions safely above TikTok/Reels/Shorts buttons */
+#captions {
+  position: absolute;
+  left: 68px;
+  right: 68px;
+  top: 1475px;
+  text-align: center;
+  z-index: 60;
+  pointer-events: none;
+}
+#captions p {
+  font: 700 54px/1.68 "KBat", sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 13px #23151a;
+  text-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+  display: none;
+}
+
+/* Top-right persistent Sroknh logo pill */
+#logo {
+  position: absolute;
+  right: 48px;
+  top: 108px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #2a1a1f;
+  box-shadow: 0 8px 0 rgba(42, 26, 31, 0.25);
+}
+#logo img { height: 34px; width: auto; display: block; }
+#logo span {
+  font: 800 24px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+
+/* HTML HUD layer synced deterministically to film.draw(t) */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.hud-item {
+  position: absolute;
+  display: none;
+  transform-origin: center center;
+}
+
+.pill-top {
+  top: 205px; left: 80px; right: 80px;
+  text-align: center;
+}
+.pill-box {
+  display: inline-block;
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: 5px solid #2a1a1f;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.55;
+  box-shadow: 0 9px 0 #2a1a1f;
+}
+.pill-night { background: #1e293b; color: #ffd166; }
+.pill-orange { background: #c2410c; color: #ffffff; }
+.pill-sad { background: #334155; color: #f8fafc; }
+.pill-navy { background: #062175; color: #ffffff; }
+.pill-green { background: #047857; color: #ffffff; }
+
+.hook-sub {
+  margin-top: 12px;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 62px;
+  line-height: 1.55;
+  color: #ffffff;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 11px #062175;
+  text-shadow: 0 7px 0 #2a1a1f;
+}
+
+/* Scene 2 faded gate paper sign & calendar */
+.sad-card {
+  top: 235px; left: 120px; right: 120px;
+  text-align: center;
+}
+
+/* Scene 3 homesick thought bubble */
+.home-thought {
+  top: 245px; left: 150px; right: 150px;
+  text-align: center;
+}
+.home-bubble {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.94);
+  border: 5px solid #2a1a1f;
+  border-radius: 38px;
+  padding: 14px 34px;
+  color: #1e293b;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.55;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Scene 4 stomach growl comic gag (single crisp line, well above whiteboard) */
+.growl-tag {
+  top: 205px; left: 130px; right: 130px;
+  background: #ffe14d;
+  border: 6px solid #2a1a1f;
+  border-radius: 30px;
+  padding: 14px 24px;
+  color: #2a1a1f;
+  text-align: center;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 10px 0 #2a1a1f;
+}
+
+/* Scene 5A Grandma Easy-Post Card */
+.grandma-card {
+  top: 245px;
+  right: 72px;
+  width: 530px;
+  background: #ffffff;
+  border: 6px solid #2a1a1f;
+  border-radius: 34px;
+  padding: 20px 24px;
+  box-shadow: 0 14px 0 rgba(42, 26, 31, 0.28);
+}
+.gc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.gc-head img { height: 42px; width: auto; }
+.gc-url { font: 800 28px/1.3 -apple-system, sans-serif; color: #062175; }
+.gc-bigbtn {
+  background: #c2410c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 22px;
+  padding: 16px 18px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 7px 0 #2a1a1f;
+}
+.gc-done {
+  margin-top: 14px;
+  background: #047857;
+  color: #ffffff;
+  border: 4px solid #2a1a1f;
+  border-radius: 18px;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Scene 5B Interactive sroknh.com Smartphone */
+.phone-stage {
+  top: 155px;
+  left: 115px;
+  width: 850px;
+}
+.phone-chips {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.phone-chip {
+  background: #ffffff;
+  color: #062175;
+  border: 4px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 6px 0 #2a1a1f;
+  white-space: nowrap;
+}
+.phone-body {
+  background: #1b2236;
+  border: 8px solid #2a1a1f;
+  border-radius: 54px;
+  padding: 16px;
+  box-shadow: 0 20px 0 rgba(0, 0, 0, 0.35);
+}
+.phone-screen {
+  background: #f4f7fc;
+  border-radius: 40px;
+  overflow: hidden;
+  padding-bottom: 20px;
+}
+.p-bar {
+  background: #ffffff;
+  padding: 14px 22px 12px;
+  border-bottom: 3px solid #dce4ec;
+}
+.p-url {
+  background: #edf1f5;
+  border-radius: 999px;
+  padding: 6px 16px;
+  text-align: center;
+  font: 800 28px/1.4 -apple-system, sans-serif;
+  color: #062175;
+  margin-bottom: 10px;
+}
+.p-nav { display: flex; align-items: center; justify-content: space-between; }
+.p-nav img { height: 44px; width: auto; }
+.p-loc-tag {
+  background: #fff3e0;
+  color: #9a3412;
+  border: 2px solid #f4772a;
+  border-radius: 999px;
+  padding: 4px 18px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.p-card {
+  margin: 16px 20px 0;
+  background: #ffffff;
+  border: 5px solid #f4772a;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.p-card-art {
+  position: relative;
+  height: 200px;
+  background: #fff4d9;
+}
+.p-verified {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: #047857;
+  color: #ffffff;
+  border: 3px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.p-price {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: #c2410c;
+  color: #ffffff;
+  border: 3px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 4px 18px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.p-card-body { padding: 14px 20px 16px; }
+.p-card-title { font-size: 30px; font-weight: 700; color: #1c293a; line-height: 1.5; }
+.p-card-sub { font-size: 28px; color: #475569; line-height: 1.45; margin: 4px 0 12px; }
+.p-contact {
+  background: #062175;
+  color: #ffffff;
+  border: 4px solid #2a1a1f;
+  border-radius: 18px;
+  padding: 12px 18px;
+  text-align: center;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.p-booked {
+  margin: 14px 20px 0;
+  background: #047857;
+  color: #ffffff;
+  border: 4px solid #2a1a1f;
+  border-radius: 20px;
+  padding: 12px 18px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Scene 7 Official Brand Mission Outro */
+.outro-hud {
+  top: 190px; left: 76px; right: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+.outro-logo {
+  background: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 38px;
+  padding: 24px 54px;
+  box-shadow: 0 14px 0 #2a1a1f;
+}
+.outro-logo img { height: 112px; width: auto; display: block; }
+.outro-tag {
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.55;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 8px #041447;
+}
+.outro-cta {
+  width: 100%;
+  max-width: 700px;
+  background: #ffffff;
+  border: 6px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 14px 12px 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 0 #2a1a1f;
+}
+.outro-url { font: 900 56px/1.2 -apple-system, sans-serif; color: #062175; }
+.outro-go {
+  width: 78px; height: 78px;
+  border-radius: 50%;
+  background: #c2410c;
+  border: 5px solid #2a1a1f;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.outro-chips { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.outro-chip {
+  background: #062175;
+  color: #ffffff;
+  border: 4px solid #ffffff;
+  border-radius: 999px;
+  padding: 8px 22px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="60.6" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div id="hud">
+    <!-- Scene 1: 2 AM Hook & Button Compare -->
+    <div class="hud-item pill-top" id="hudS1Hook">
+      <div class="pill-box pill-night">🕑 ម៉ោង ២ យប់ — ក្រុមការងារ ស្រុកខ្ញុំ</div>
+      <div class="hook-sub">ហេតុអ្វីពួកគាត់មិនព្រមដេក?</div>
+    </div>
+
+    <!-- Scene 2: Grandma waiting 1 month -->
+    <div class="hud-item sad-card" id="hudS2Wait">
+      <div class="pill-box pill-sad">📅 ចាំអស់ ១ ខែ... គ្មានអ្នកហៅសួរទេ</div>
+    </div>
+
+    <!-- Scene 3: Homesick provincial student -->
+    <div class="hud-item home-thought" id="hudS3Home">
+      <div class="home-bubble">🏠 នឹកផ្ទះ... នឹកម៉ែនៅខេត្ត...</div>
+    </div>
+    <div class="hud-item pill-top" id="hudS3Sun">
+      <div class="pill-box pill-orange">🥵 ដើររកបន្ទប់ហាលថ្ងៃ • ខ្លាចប៉ះតម្លៃថ្លៃ</div>
+    </div>
+
+    <!-- Scene 4: Sroknh team & stomach growl -->
+    <div class="hud-item pill-top" id="hudS4Team">
+      <div class="pill-box pill-navy">💻 ក្រុមការងារ ស្រុកខ្ញុំ • ធ្វើដោយយកចិត្តទុកដាក់</div>
+    </div>
+    <div class="hud-item growl-tag" id="hudS4Growl">🍚 ពោះកូរៗៗ!! ភ្លេចបាយល្ងាច! 😅</div>
+
+    <!-- Scene 5A: Grandma easy post card -->
+    <div class="hud-item grandma-card" id="hudS5Grandma">
+      <div class="gc-head">
+        <img src="assets/sroknh-logo.webp" alt="ស្រុកខ្ញុំ">
+        <div class="gc-url">sroknh.com</div>
+      </div>
+      <div class="gc-bigbtn" id="gcBigBtn">+ ដាក់ប្រកាសបន្ទប់ជួល</div>
+      <div class="gc-done" id="gcDone" style="opacity:0">✅ ប្រកាសជោគជ័យ! ($60/ខែ)</div>
+    </div>
+
+    <!-- Scene 5B: Student interactive phone -->
+    <div class="hud-item phone-stage" id="hudS5Phone">
+      <div class="phone-chips">
+        <div class="phone-chip">✓ រូបភាពពិត</div>
+        <div class="phone-chip">✓ តម្លៃសមរម្យ</div>
+        <div class="phone-chip">✓ ទាក់ទងផ្ទាល់</div>
+      </div>
+      <div class="phone-body">
+        <div class="phone-screen">
+          <div class="p-bar">
+            <div class="p-url">🔒 sroknh.com</div>
+            <div class="p-nav">
+              <img src="assets/sroknh-logo.webp" alt="ស្រុកខ្ញុំ">
+              <div class="p-loc-tag">ភ្នំពេញ</div>
+            </div>
+          </div>
+          <div class="p-card">
+            <div class="p-card-art">
+              <svg viewBox="0 0 760 200" width="100%" height="100%">
+                <rect x="0" y="0" width="760" height="135" fill="#fff4d9"/>
+                <rect x="0" y="135" width="760" height="65" fill="#d99b5e"/>
+                <line x1="0" y1="135" x2="760" y2="135" stroke="#2a1a1f" stroke-width="5"/>
+                <rect x="395" y="14" width="195" height="108" rx="6" fill="#8fdcff" stroke="#2a1a1f" stroke-width="5"/>
+                <circle cx="535" cy="48" r="22" fill="#ffe27a"/>
+                <line x1="492" y1="14" x2="492" y2="122" stroke="#fff" stroke-width="8"/>
+                <line x1="395" y1="68" x2="590" y2="68" stroke="#fff" stroke-width="8"/>
+                <rect x="225" y="18" width="138" height="40" rx="10" fill="#ffffff" stroke="#2a1a1f" stroke-width="5"/>
+                <line x1="244" y1="46" x2="344" y2="46" stroke="#062175" stroke-width="5"/>
+                <rect x="70" y="106" width="240" height="58" rx="12" fill="#062175" stroke="#2a1a1f" stroke-width="5"/>
+                <rect x="82" y="90" width="84" height="30" rx="10" fill="#ffffff" stroke="#2a1a1f" stroke-width="4"/>
+                <rect x="172" y="106" width="138" height="44" rx="8" fill="#f4772a" stroke="#2a1a1f" stroke-width="4"/>
+                <rect x="635" y="118" width="52" height="50" rx="8" fill="#c2410c" stroke="#2a1a1f" stroke-width="5"/>
+                <circle cx="661" cy="96" r="25" fill="#2f9d54" stroke="#2a1a1f" stroke-width="5"/>
+              </svg>
+              <div class="p-verified">✓ រូបភាពពិត</div>
+              <div class="p-price">$60 / ខែ</div>
+            </div>
+            <div class="p-card-body">
+              <div class="p-card-title">បន្ទប់ជួលលោកយាយ • ស្អាត កក់ក្ដៅ</div>
+              <div class="p-card-sub">📍 ភ្នំពេញ • ជិតសាលា • សុវត្ថិភាពខ្ពស់</div>
+              <div class="p-contact" id="pContactBtn">📞 ទាក់ទងលោកយាយផ្ទាល់</div>
+            </div>
+          </div>
+          <div class="p-booked" id="pBooked" style="opacity:0">✅ ណាត់ជួបលោកយាយរួចរាល់!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 6: Heartwarming Climax -->
+    <div class="hud-item pill-top" id="hudS6Warm">
+      <div class="pill-box pill-green">❤️ លោកយាយមានចំណូល • សិស្សមានផ្ទះកក់ក្ដៅ</div>
+    </div>
+
+    <!-- Scene 7: Whole Cast Mission Outro -->
+    <div class="hud-item outro-hud" id="hudOutro">
+      <div class="outro-logo"><img src="assets/sroknh-logo.webp" alt="ស្រុកខ្ញុំ Sroknh"></div>
+      <div class="outro-tag">បង្កើតឡើងដោយក្ដីស្រឡាញ់ ដើម្បីជួយប្រជាជនខ្មែរ</div>
+      <div class="outro-cta" id="outroCta">
+        <div class="outro-url">sroknh.com</div>
+        <div class="outro-go">🔍</div>
+      </div>
+      <div class="outro-chips">
+        <div class="outro-chip">✓ ជួយលោកយាយម្ចាស់ផ្ទះ</div>
+        <div class="outro-chip">✓ ជួយសិស្សមកពីខេត្ត</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="captions" data-layout-ignore></div>
+  <div id="logo" data-layout-ignore data-layout-allow-safe-zone>
+    <img src="assets/sroknh-logo.webp" alt="Sroknh">
+    <span>sroknh.com</span>
+  </div>
+
+  <audio id="voice" data-start="0" data-duration="60.59" data-track-index="8" data-volume="1.0" src="voice/voice-timed.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="60.59" data-track-index="9" data-volume="0.78" src="voice/beat.wav"></audio>
+</div>
+
+<script>
+const { Film, BG, PROPS, LOOKS, shape, INK } = Puppet;
+
+// Add Sroknh team member look (distinct navy Sroknh polo shirt so clearly separate from student Dara!)
+LOOKS.teammate = {
+  skin: "#d89c6e", hair: "short", hairColor: "#1d1a24",
+  top: "#062175", topShade: "#041650", bottom: "#374151", shoe: "#ffffff", belly: 0, detail: "none"
+};
+
+// ===== CUSTOM CARTOON SVG PROPS =====
+const RICE_COOKER = `<g transform="translate(0,18) scale(.75)">
+  ${shape("M-64,-78 C-64,-128 64,-128 64,-78Z", "#e2e8f0", 8)}
+  ${shape("M-26,-116 h52 v16 h-52Z", "#f4772a", 6)}
+  ${shape("M-70,-78 h140 v92 q0,24 -26,24 h-88 q-26,0 -26,-24Z", "#ffffff", 8)}
+  ${shape("M-70,-22 h140 v36 q0,24 -26,24 h-88 q-26,0 -26,-24Z", "#f4772a", 8)}
+  <rect x="-22" y="-56" width="44" height="24" rx="6" fill="#2a1a1f"/>
+  <circle cx="0" cy="-44" r="6" fill="#ffd166"/>
+</g>`;
+
+const LAPTOP = `<g>
+  ${shape("M-92,-96 h184 v116 h-184Z", "#334155", 7)}
+  <rect x="-78" y="-82" width="156" height="88" rx="6" fill="#38bdf8"/>
+  <rect x="-62" y="-66" width="124" height="24" rx="5" fill="#ffffff"/>
+  <rect x="-62" y="-32" width="76" height="24" rx="6" fill="#f4772a"/>
+  ${shape("M-114,20 h228 l-16,24 h-196Z", "#94a3b8", 7)}
+</g>`;
+
+const COFFEE_CUP = `<g>
+  ${shape("M-24,-58 h48 l-8,76 h-32Z", "#ffffff", 6)}
+  ${shape("M-20,-34 h40 l-3,30 h-34Z", "#c2410c", 4)}
+  ${shape("M-28,-66 h56 v12 h-56Z", "#e2e8f0", 5)}
+  <line x1="8" y1="-66" x2="18" y2="-96" stroke="#16a34a" stroke-width="7" stroke-linecap="round"/>
+</g>`;
+
+const CLOCK_2AM = `<g>
+  <circle cx="0" cy="0" r="68" fill="#ffffff" stroke="${INK}" stroke-width="8"/>
+  <circle cx="0" cy="0" r="54" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="0" y1="0" x2="0" y2="-40" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <line x1="0" y1="0" x2="32" y2="-16" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="0" cy="0" r="7" fill="${INK}"/>
+</g>`;
+
+const PAPER_SIGN = `<g>
+  ${shape("M-125,-95 h250 v175 h-250Z", "#f5e6c8", 8)}
+  <rect x="-26" y="-110" width="52" height="24" rx="4" fill="#eab308" opacity=".8" stroke="${INK}" stroke-width="4"/>
+  <text x="0" y="-12" text-anchor="middle" font-family="KBat, sans-serif" font-size="44" font-weight="700" fill="#991b1b">ផ្ទះជួល</text>
+  <line x1="-82" y1="26" x2="82" y2="26" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+  <line x1="-60" y1="52" x2="60" y2="52" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+</g>`;
+
+const GOLDEN_KEY = `<g transform="rotate(-25)">
+  ${shape("M-30,-48 a38,38 0 1 0 60,0 a38,38 0 1 0 -60,0Z", "#ffd166", 7)}
+  <circle cx="0" cy="-48" r="14" fill="#fff4d9" stroke="${INK}" stroke-width="5"/>
+  ${shape("M-10,-12 h20 v102 h22 v18 h-22 v18 h28 v18 h-48Z", "#ffd166", 7)}
+</g>`;
+
+const HEART = `<path d="M0,26 C-38,-6 -48,-36 -24,-46 C-8,-52 0,-36 0,-26 C0,-36 8,-52 24,-46 C48,-36 38,-6 0,26Z" fill="#ef4444" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+const STAR = `<path d="M0,-30 L8,-8 L30,0 L8,8 L0,30 L-8,8 L-30,0 L-8,-8Z" fill="#ffd166" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+const LEAF = `<path d="M-22,0 Q0,-24 24,0 Q0,18 -22,0Z" fill="#d97706" stroke="${INK}" stroke-width="4"/>`;
+const GROWL_WAVE = `<path d="M-90,0 Q-60,-24 -30,0 T30,0 T90,0" fill="none" stroke="#f4772a" stroke-width="11" stroke-linecap="round"/>`;
+const ZZZ = `<text x="0" y="0" font-family="sans-serif" font-size="54" font-weight="900" fill="#93c5fd" stroke="${INK}" stroke-width="4">Z</text>`;
+
+function drawOfficeBG(s, night) {
+  s.prop(`<rect x="-400" y="-400" width="1880" height="1900" fill="${night ? "#1a254d" : "#eef4ff"}"/>`, {}, .7);
+  // Office window
+  s.prop(`<g transform="translate(215,590)">${shape("M-145,-170 h290 v340 h-290Z", night ? "#0b132b" : "#8fdcff", 9)}${night ? '<circle cx="55" cy="-78" r="36" fill="#fef08a"/><circle cx="-70" cy="-95" r="5" fill="#fff"/><circle cx="-25" cy="-35" r="4" fill="#fff"/>' : '<circle cx="65" cy="-82" r="36" fill="#ffe27a"/>'}<path d="M0,-170 v340 M-145,0 h290" stroke="#ffffff" stroke-width="14"/></g>`, {}, .78);
+  // Whiteboard showing sroknh.com wireframe (lowered slightly so top stickers never overlap)
+  s.prop(`<g transform="translate(765,655)">
+    ${shape("M-215,-145 h430 v290 h-430Z", "#ffffff", 9)}
+    <rect x="-185" y="-115" width="370" height="44" rx="10" fill="#062175"/>
+    <text data-layout-ignore x="0" y="-85" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="900" fill="#ffffff">sroknh.com</text>
+    <rect x="-185" y="-52" width="170" height="90" rx="12" fill="#e2e8f0" stroke="${INK}" stroke-width="4"/>
+    <rect x="8" y="-52" width="177" height="90" rx="12" fill="#fff3e0" stroke="#f4772a" stroke-width="5"/>
+    <rect x="-140" y="58" width="280" height="58" rx="29" fill="#c2410c" stroke="${INK}" stroke-width="5"/>
+    <text data-layout-ignore x="0" y="96" text-anchor="middle" font-family="KBat, sans-serif" font-size="28" font-weight="700" fill="#ffffff">+ ដាក់ប្រកាស</text>
+  </g>`, {}, .78);
+  // Floor
+  s.prop(`<rect x="-500" y="1245" width="2080" height="1100" fill="${night ? "#473b4f" : "#c98a55"}" stroke="${INK}" stroke-width="8"/>`, {}, 1);
+}
+
+// ===== BUILD FILM (60.60 seconds) =====
+const film = new Film({ svg: "#stage", captions: "#captions", duration: 60.6, mouth: window.MOUTH });
+const C_SONGHA = "#ffb067";
+const C_TEAM = "#7ce8ff";
+const C_WARM = "#fff4cc";
+const C_STU = "#ffe14d";
+const C_BRAND = "#ffffff";
+
+/* =========================================================================
+   SCENE 1 (0.00 - 8.20): 2:00 AM Sroknh Office — Funny Hook!
+   ========================================================================= */
+// Dara's mother, seen in his memory
+LOOKS.mum = { ...LOOKS.auntie, hair: "long", top: "#7cc47f", topShade: "#5aa35d", bottom: "#b5522f" };
+
+const s1 = film.scene(0, 8.20);
+drawOfficeBG(s1, true);
+s1.prop(CLOCK_2AM, { x: 465, y: 500, loop: t => ({ rotate: 4 * Math.sin(t * 6) }) }, .82);
+
+// Wooden office desk + glowing laptop + stacked iced coffee cups in front of Ah Songha!
+const deskS1 = `<g transform="translate(720,1275)">
+  ${shape("M-260,-150 h520 v36 h-520Z", "#b07342", 8)}
+  ${shape("M-220,-114 h36 v270 h-36Z M184,-114 h36 v270 h-36Z", "#8a552c", 8)}
+</g>`;
+s1.prop(deskS1, {}, 1.05);
+s1.prop(LAPTOP, { x: 640, y: 1098, scale: .8 }, 1.08);
+s1.prop(COFFEE_CUP, { x: 870, y: 1110, scale: .92 }, 1.08);
+s1.prop(COFFEE_CUP, { x: 935, y: 1110, scale: .85 }, 1.08);
+s1.prop(COFFEE_CUP, { x: 520, y: 1110, scale: .85 }, 1.08);
+
+// Teammate walks in from left catching sleepy Ah Songha!
+const team1 = s1.actor("teammate", { x: -120, y: 1415, scale: 1.0, face: "worried", look: 1, pose: "rest" });
+team1.walk(0, .65, 290)
+  .pose(.55, "point")
+  .talk(0.550, 3.470)
+  .pose(2.0, "shrug")
+  .face(3.85, "shock")
+  .jump(3.90, 55)
+  .face(5.5, "laugh")
+  .pose(5.6, "hips");
+
+// Ah Songha nods off sleeping -> springs wide awake passionately!
+const songha1 = s1.actor("songha", { x: 710, y: 1415, scale: 1.02, face: "sleepy", look: -1, pose: "rest" });
+songha1.set(0, .5, { lean: 10, nod: 22 })
+  .set(3.72, .12, { lean: 0, nod: 0 })
+  .take(3.75, "shock")
+  .pose(4.15, "scold")
+  .face(4.15, "angry")
+  .talk(4.170, 7.962)
+  .pose(5.8, "point")
+  .turn(5.8, -1)
+  .face(6.0, "happy")
+  .jump(6.2, 65);
+
+// Floating Zzz drifting up while Ah Songha is asleep (vanishes when he jumps awake!)
+for (let i = 0; i < 3; i++) {
+  s1.prop(ZZZ, {
+    x: 815 + i * 26, y: 840 - i * 48, scale: .65 + i * .15,
+    loop: t => ({ y: -((t * 40 + i * 25) % 90), alpha: t < 3.72 ? 0 : -1 })
+  }, 1.15);
+}
+
+s1.prop(`<defs><radialGradient id="glow"><stop offset="0" stop-color="#7ce8ff" stop-opacity=".26"/><stop offset="1" stop-color="#7ce8ff" stop-opacity="0"/></radialGradient></defs><circle r="330" fill="url(#glow)"/>`, { x: 640, y: 1060, loop: t => ({ scale: .04 * Math.sin(t * 5) }) }, 1.1);
+s1.shot(0, 540, 960, 1.02).shot(1.55, 720, 1000, 1.6).shot(2.5, 520, 1010, 1.22)
+  .shot(3.72, 700, 1000, 1.85, .1, .5).bump(3.76, 1).shot(4.3, 540, 1000, 1.12).shot(5.05, 690, 1000, 1.5).shot(7.35, 520, 1000, 1.15);
+
+/* Insert: a big finger cannot hit a tiny button, so the button grows */
+const s1b = film.scene(5.85, 7.35);
+s1b.prop(`<rect x="-300" y="-300" width="1700" height="2600" fill="#f4772a"/>${Array.from({ length: 12 }, (_, i) => `<path d="M540,900 L${540 + 2000 * Math.cos(i * Math.PI / 6)},${900 + 2000 * Math.sin(i * Math.PI / 6)} L${540 + 2000 * Math.cos(i * Math.PI / 6 + .24)},${900 + 2000 * Math.sin(i * Math.PI / 6 + .24)}Z" fill="#ff9a4d"/>`).join("")}`, { x: 0, y: 0 }, 0);
+s1b.prop(`${shape("M-330,-560 Q-330,-620 -270,-620 H270 Q330,-620 330,-560 V460 Q330,520 270,520 H-270 Q-330,520 -330,460Z", "#1b2236", 10)}<rect x="-296" y="-580" width="592" height="1060" rx="34" fill="#f4f7fc"/><path d="M-296,-546 q0,-34 34,-34 h524 q34,0 34,34 v76 h-592Z" fill="#062175"/><text x="0" y="-504" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="900" fill="#fff">sroknh.com</text><rect x="-250" y="-420" width="500" height="250" rx="22" fill="#ffe1b3" stroke="${INK}" stroke-width="6"/><g transform="translate(0,-190) scale(.9)">${PROPS.bed}</g><path d="M-250,-120 h380 M-250,-70 h260" stroke="#cbd5e1" stroke-width="24" stroke-linecap="round"/>`, { x: 540, y: 800, scale: 1 });
+s1b.prop(`<rect x="-240" y="-66" width="480" height="132" rx="40" fill="#c2410c" stroke="${INK}" stroke-width="9"/><text x="0" y="17" text-anchor="middle" font-family="KBat" font-weight="700" font-size="52" fill="#fff">+ ដាក់ប្រកាស</text>`, { x: 540, y: 980, scale: .2 }).set(6.72, .3, { scale: 1.08 }, "back");
+s1b.prop(`<g transform="rotate(-38)">${shape("M-62,30 Q-66,-52 0,-54 Q66,-52 62,30 V900 H-62Z", "#c98d64", 10)}${shape("M-36,-6 Q-34,-40 0,-40 Q34,-40 36,-6 Q0,14 -36,-6Z", "#f3cdb0", 5)}<path d="M-34,120 q34,16 68,0 M-34,146 q34,16 68,0" fill="none" stroke="${INK}" stroke-width="6"/></g>`, { x: 860, y: 1230 })
+  .set(5.9, .2, { x: 420, y: 1050 }).set(6.12, .14, { x: 520, y: 1130 }).set(6.28, .16, { x: 690, y: 1000 }).set(6.48, .18, { x: 760, y: 1140 }).set(7.0, .14, { x: 600, y: 1010 }, "out");
+s1b.camera(6.72, .2, { zoom: 1.08 }).bump(7.12, .4);
+
+film.caption(0.550, 3.470, "ម៉ោង ២ យប់ហើយ អាសង្ហា!<br>នៅមិនទាន់ដេកទៀតហ្អេស?", C_TEAM);
+film.caption(4.170, 7.962, "កុំទាន់ដេកអី! ប៊ូតុងនេះតូចពេក<br>ខ្លាចលោកយាយចុចមិនចំ!", C_SONGHA);
+
+/* =========================================================================
+   SCENE 2 (8.20 - 17.20): Quiet Dusk — Elderly Grandma Waiting Alone (Sad)
+   ========================================================================= */
+const s2 = film.scene(8.20, 17.20);
+BG.street(s2, { sky: "#ffb877" });
+// Soft warm late-afternoon amber tint for touching mood
+s2.prop(`<rect x="-500" y="-400" width="2080" height="2720" fill="#b45309" opacity=".16"/>`, {}, 1.25);
+
+// Faded cardboard "ផ្ទះជួល" sign taped to a wooden gate post on the left
+s2.prop(`<g transform="translate(260,1245)">${shape("M-16,0 V-360 H16 V0Z", "#7c4a2d", 7)}</g>`, {}, .95);
+s2.prop(PAPER_SIGN, { x: 260, y: 970, rotate: -4, loop: t => ({ rotate: 2 * Math.sin(t * 2.2) }) }, .98).set(15.9, .5, { rotate: 24, y: 1000 }, "back");
+
+// Gentle drifting dry leaves
+for (let i = 0; i < 5; i++) {
+  s2.prop(LEAF, {
+    x: -100, y: 520 + i * 140,
+    loop: t => {
+      const p = ((t * .22 + i * .21) % 1);
+      return { x: p * 1300, y: 45 * Math.sin(t * 3 + i), rotate: t * 90 + i * 50 };
+    }
+  }, 1.15);
+}
+
+// A tuk-tuk and a neighbour both go past. Grandma hopes, then nobody stops.
+s2.prop(PROPS.tuktuk, { x: 1500, y: 1330, scale: 1.05, loop: t => ({ y: 5 * Math.sin(t * 34) }) }, .97).set(8.2, 1.7, { x: -500 }, "linear");
+const uncle2 = s2.actor("uncle", { x: 1230, y: 1385, scale: .94, flip: -1, face: "smug", pose: "phone" });
+uncle2.hold(PROPS.phone, "R").walk(9.2, 3, -260);
+const grandma2 = s2.actor("grandma", { x: 640, y: 1430, scale: 1.04, face: "sad", look: 1 });
+grandma2.face(9.0, "happy").pose(9.15, "wave").look(10.2, 0).look(10.9, -1).face(11.25, "worried").pose(11.35, "rest")
+  .face(11.9, "sad").set(12.0, .6, { nod: 12, lean: 4 }).look(14.9, -1).set(14.9, 0, { nod: 0, lean: 0 }).pose(15.2, "shrug").face(16.0, "shock").jump(16.0, 24, .24).face(16.5, "sad").pose(16.45, "rest").set(16.5, .4, { nod: 14 });
+// One month passes at the sign: day and night flash by
+s2.prop(`<rect x="-900" y="-600" width="2900" height="3200" fill="#0b1440"/>`, { alpha: 0, loop: t => ({ alpha: t > 12.9 && t < 14.9 ? .62 * Math.max(0, Math.sin((t - 12.9) * Math.PI * 4)) : 0 }) }, 1.3);
+s2.shot(8.2, 540, 960, 1.0, .06).shot(11.25, 640, 1000, 1.7, .12, 2).shot(12.88, 300, 1010, 1.75, .12, 2).shot(14.92, 520, 1010, 1.22, .1, 2.2);
+
+film.caption(8.912, 12.649, "លោកយាយចាស់ៗខ្លះ មានបន្ទប់ជួលស្អាត<br>តែមិនដឹងប្រកាសតាមណាទេ។", C_WARM);
+film.caption(12.899, 16.957, "សរសេរក្រដាសបិទមុខផ្ទះ<br>ចាំ ១ ខែហើយ ក៏គ្មានអ្នកឃើញដែរ។", C_WARM);
+
+/* =========================================================================
+   SCENE 3 (17.20 - 26.80): Homesick Provincial Student in Phnom Penh (Sad)
+   ========================================================================= */
+const s3 = film.scene(17.20, 23.05);
+BG.street(s3, { night: true });
+// Animated falling evening rain streaks!
+for (let i = 0; i < 12; i++) {
+  s3.prop(`<line x1="0" y1="0" x2="-14" y2="54" stroke="#93c5fd" stroke-width="5" stroke-linecap="round" opacity=".55"/>`, {
+    x: 80 + (i * 92) % 980, y: -60,
+    loop: t => {
+      const p = ((t * 1.15 + i * .17) % 1);
+      return { y: p * 1820, x: -p * 120 };
+    }
+  }, 1.18);
+}
+
+// Dara arrives far from province with suitcase & rice cooker, lonely & stressed!
+const dara3 = s3.actor("dara", { x: 960, y: 1420, scale: 1.03, face: "sad", look: -1, pose: "rest" });
+dara3.walk(17.20, 1.1, 540)
+  .set(18.5, .4, { nod: 14, lean: 6 })
+  .pose(19.0, "phone")
+  .hold(PROPS.phone, "R")
+  .face(20.1, "cry");
+
+s3.prop(PROPS.suitcase, { x: 1130, y: 1430, scale: .86 }, 1.02).set(17.20, 1.1, { x: 765 }, "linear");
+s3.prop(RICE_COOKER, { x: 815, y: 1420, scale: .88 }, 1.03).set(17.20, 1.1, { x: 345 }, "linear");
+
+s3.shot(17.2, 540, 960, 1.0, .05).shot(19.0, 540, 1000, 1.4, .08, 2).shot(21.75, 540, 985, 1.95, .12, 1.4);
+
+/* Insert: he remembers his mother waving at home */
+const s3m = film.scene(20.58, 21.75);
+BG.street(s3m, { sky: "#ffd9a0" });
+s3m.actor("mum", { x: 420, y: 1420, face: "happy", pose: "wave", look: 1 }).jump(20.9, 30, .3);
+s3m.prop(PROPS.rooster, { x: 800, y: 1400, scale: .95, loop: t => ({ rotate: 8 * Math.sin(t * 9) }) });
+const s3f = film.scene(20.58, 21.75);
+s3f.prop(`<path d="M-200,-200 H1280 V2120 H-200Z M540,170 C-60,170 -60,1450 540,1450 C1140,1450 1140,170 540,170Z" fill="#fff" fill-rule="evenodd" opacity=".86"/>`, {}, 0);
+s3m.shot(20.58, 480, 960, 1.25, .1, 1.2);
+
+/* Hot day: this is what the voice describes */
+const s3b = film.scene(23.05, 24.9);
+BG.street(s3b, { sky: "#ffcf6b" });
+s3b.prop(`<circle r="190" fill="#ff9a2e" stroke="${INK}" stroke-width="8"/>${Array.from({ length: 12 }, (_, i) => `<path d="M-22,-220 L0,-300 L22,-220Z" transform="rotate(${i * 30})" fill="#ff9a2e" stroke="${INK}" stroke-width="7"/>`).join("")}`, { x: 850, y: 420, loop: t => ({ rotate: t * 40, scale: .05 * Math.sin(t * 8) }) }, .1);
+s3b.prop(PROPS.tuktuk, { x: 1450, y: 1310, scale: .9 }, .9).set(23.05, 1.8, { x: -100 }, "linear");
+const dara3b = s3b.actor("dara", { x: 180, y: 1430, scale: 1.05, face: "worried", look: 1 });
+dara3b.hold('<g transform="translate(0,215) scale(.8)">' + PROPS.suitcase + "</g>", "L").set(23.05, 0, { lean: 9, nod: 8 }).walk(23.05, 1.8, 700).set(23.05, 0, { walk: .8 });
+s3b.camera(23.05, 1.8, { zoom: 1.12, x: 600 }, "linear");
+
+/* Insert: the photo, then the real room */
+const s3c = film.scene(24.9, 26.8);
+const FRAME = (art, mark, col) => `${shape("M-400,-240 H400 V240 H-400Z", "#fff", 9)}<g transform="translate(0,-4)">${art}</g><g transform="translate(330,-190)"><circle r="58" fill="${col}" stroke="${INK}" stroke-width="8"/><path d="${mark}" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const NICE = `<rect x="-370" y="-210" width="740" height="300" fill="#ffe9c4"/><rect x="-370" y="90" width="740" height="124" fill="#d99b5e"/>${shape("M-320,-170 h190 v170 h-190Z", "#8fdcff")}<g transform="translate(110,170) scale(.95)">${PROPS.bed}</g>`;
+const BAD = `<rect x="-370" y="-210" width="740" height="300" fill="#8b937c"/><rect x="-370" y="90" width="740" height="124" fill="#5e5348"/><path d="M-300,-210 l40,80 l-30,50 l44,70 M120,-210 l-30,60 l36,60" fill="none" stroke="${INK}" stroke-width="6"/><ellipse cx="250" cy="-90" rx="80" ry="56" fill="#6c7560"/>${shape("M-190,160 L150,120 L160,160 L-180,204Z", "#a89a84")}<path d="M-20,-210 V-120" stroke="${INK}" stroke-width="7"/><circle cx="-20" cy="-98" r="24" fill="#ffe27a" stroke="${INK}" stroke-width="6"/><g fill="#5a3320" stroke="${INK}" stroke-width="5"><ellipse cx="200" cy="150" rx="26" ry="15"/><ellipse cx="-280" cy="130" rx="24" ry="14"/></g>`;
+s3c.prop(`<rect x="-300" y="-300" width="1700" height="2600" fill="#7c2d12"/><circle cx="540" cy="860" r="640" fill="#9a3f1c"/>`, {}, 0);
+s3c.prop(FRAME(NICE, "M-26,2 L-6,24 L28,-20", "#047857"), { x: 540, y: 560, rotate: -4 }).pop(24.9, .28);
+s3c.prop(FRAME(BAD, "M-20,-20 L20,20 M20,-20 L-20,20", "#d6202f"), { x: 540, y: 1130, rotate: 5, loop: t => ({ rotate: t > 25.75 && t < 26.2 ? 3 * Math.sin(t * 60) : 0 }) }).pop(25.7, .28);
+s3c.bump(25.8, .9);
+
+film.caption(17.857, 20.55, "ចំណែកសិស្សមកពីខេត្តឆ្ងាយផ្ទះ...", C_STU);
+film.caption(20.58, 22.849, "ឡើងមកភ្នំពេញ ទាំងភ័យផង នឹកផ្ទះផង។", C_STU);
+film.caption(23.099, 26.537, "ដើររកបន្ទប់ហាលថ្ងៃ<br>ខ្លាចប៉ះបន្ទប់ថ្លៃ ឬខុសពីរូបភាពទៀត។", C_STU);
+
+/* =========================================================================
+   SCENE 4 (26.80 - 40.15): Sroknh Team Building Carefully + Stomach Growl!
+   ========================================================================= */
+const s4 = film.scene(26.80, 40.15);
+drawOfficeBG(s4, false);
+
+// Work table behind the team
+s4.prop(`${shape("M-60,1130 H1140 V1168 H-60Z", "#b07342", 8)}${shape("M10,1168 h34 v170 h-34Z M1036,1168 h34 v170 h-34Z", "#8a552c", 8)}<g transform="translate(385,1088)">${LAPTOP}</g><g transform="translate(700,1088)">${LAPTOP}</g><g transform="translate(60,1112)">${COFFEE_CUP}</g><g transform="translate(1010,1112)">${COFFEE_CUP}</g>`, {}, .95);
+
+// Sophea (left), Ah Songha (center), Teammate (right) working joyfully together!
+const sophea4 = s4.actor("sophea", { x: 225, y: 1415, scale: .96, face: "happy", look: 1, pose: "wave" });
+sophea4.pose(28.5, "cheer")
+  .jump(29.0, 65)
+  .face(32.5, "laugh")
+  .pose(32.5, "point")
+  .face(35.6, "shock")
+  .face(36.4, "laugh")
+  .pose(36.5, "cheer")
+  .jump(37.2, 65);
+
+const songha4 = s4.actor("songha", { x: 540, y: 1420, scale: 1.04, face: "happy", look: 0, pose: "hips" });
+songha4.talk(27.437, 31.907)
+  .pose(27.5, "cheer")
+  .jump(27.8, 70)
+  .pose(29.8, "point")
+  .face(32.2, "smug")
+  // STOMACH GROWL COMEDY GAG at 35.55!
+  .take(35.58, "shock")
+  .pose(35.60, "beg")
+  .shake(35.60, 1.4, .75)
+  .talk(36.267, 39.928)
+  .face(36.6, "worried")
+  .pose(37.4, "shrug")
+  .face(38.0, "laugh")
+  .jump(38.2, 65);
+
+const team4 = s4.actor("teammate", { x: 855, y: 1415, scale: .96, face: "happy", look: -1, pose: "hips", flip: -1 });
+team4.pose(28.5, "cheer")
+  .pose(32.15, "point")
+  .face(32.15, "laugh")
+  .talk(32.157, 35.237)
+  .jump(33.6, 60)
+  .face(35.65, "shock")
+  .face(36.4, "laugh")
+  .pose(36.6, "cheer")
+  .jump(37.4, 70);
+
+// Animated cartoon rumble waves right over Ah Songha's stomach during growl!
+for (let i = 0; i < 2; i++) {
+  s4.prop(GROWL_WAVE, {
+    x: 540, y: 1125 + i * 32, scale: 0,
+    loop: t => ({ x: 10 * Math.sin(t * 45 + i), rotate: 5 * Math.sin(t * 35) })
+  }, 1.15).set(35.55, .1, { scale: 1.05 }).set(37.5, .2, { scale: 0 });
+}
+
+// Big, clear Khmer letters, as the line says
+["ក", "ខ", "គ"].forEach((c, i) => s4.prop(`<text text-anchor="middle" font-family="KKoulen" font-size="250" fill="${["#f4772a", "#ffe14d", "#2fb7ff"][i]}" stroke="${INK}" stroke-width="16" paint-order="stroke">${c}</text>`, { x: 250 + i * 290, y: 740, loop: t => ({ rotate: 7 * Math.sin(t * 7 + i), y: 12 * Math.sin(t * 6 + i) }) }, 1.1).pop(32.25 + i * .22).set(33.75, .2, { alpha: 0 }));
+// Friends bring rice
+s4.prop(PROPS.bowl, { x: 540, y: 1560, scale: 1.25, alpha: 0 }, 1.2).set(38.2, .02, { alpha: 1 }).set(38.2, .35, { y: 1210 }, "back");
+s4.shot(26.8, 540, 960, 1.0, .04, 2).shot(28.6, 300, 1000, 1.6).shot(29.75, 560, 1000, 1.6, .08, 2).shot(31.0, 540, 980, 1.06)
+  .shot(32.15, 540, 960, 1.02, .06, 2).shot(33.8, 800, 1000, 1.65, .08, 2).shot(34.75, 540, 990, 1.85, .1, 1)
+  .shot(35.55, 540, 1170, 2.5, .15, .7).bump(35.58, 1.1).shot(36.24, 540, 990, 1.8, .1, 1.5).shot(37.55, 540, 980, 1.05).shot(38.95, 540, 1010, 1.3, .1, 1.4);
+
+film.caption(27.437, 31.907, "អ៊ីចឹងហើយ ទើបក្រុមការងារ ស្រុកខ្ញុំ<br>ខំធ្វើវេបសាយនេះដោយយកចិត្តទុកដាក់!", C_SONGHA);
+film.caption(32.157, 35.237, "អក្សរខ្មែរធំៗ ងាយស្រួលប្រើ<br>ដល់ថ្នាក់អាសង្ហាភ្លេចញ៉ាំបាយល្ងាច!", C_TEAM);
+film.caption(36.267, 39.928, "អូយ! ថាភ្លេចមែន<br>កំពុងតែឃ្លានពោះកូរហើយនេះ!", C_SONGHA);
+
+/* =========================================================================
+   SCENE 5A (40.15 - 44.60): Grandma Easily Posts Her Room on sroknh.com!
+   ========================================================================= */
+const s5a = film.scene(40.15, 44.60);
+BG.street(s5a);
+const grandma5 = s5a.actor("grandma", { x: 275, y: 1415, scale: 1.04, face: "happy", look: 1, pose: "phone" });
+grandma5.hold(PROPS.phone, "R");
+grandma5.pose(42.2, "cheer")
+  .face(42.2, "laugh")
+  .jump(42.3, 65)
+  .pose(43.3, "wave");
+
+for (let i = 0; i < 4; i++) {
+  s5a.prop(STAR, {
+    x: 470 + i * 165, y: 740 + (i % 2) * 120, scale: 0,
+    loop: t => ({ rotate: t * 110 + i * 45, y: 14 * Math.sin(t * 4 + i) })
+  }, 1.1).set(42.25 + i * .1, .28, { scale: .9 }, "back");
+}
+s5a.shot(40.15, 540, 960, 1.0, .05, 2).shot(41.7, 400, 1000, 1.3, .06, 2).bump(42.3, .5).shot(43.35, 540, 960, 1.04, .05, 2);
+s5a.prop(PROPS.tuktuk, { x: 1500, y: 1290, scale: .8 }, .9).set(42.9, 1.7, { x: 560 }, "out");
+
+film.caption(40.778, 44.461, "ឥឡូវ លោកយាយដាក់ប្រកាសបន្ទប់ជួល<br>បានងាយៗ នៅលើ <span style='color:#ffd166'>sroknh.com</span>!", C_WARM);
+
+/* =========================================================================
+   SCENE 5B (44.60 - 49.40): Student Finds Room & Contacts Grandma Directly!
+   ========================================================================= */
+const s5b = film.scene(44.60, 49.40);
+s5b.prop(`<rect x="-200" y="-200" width="1480" height="2320" fill="#062175"/>
+  <circle cx="540" cy="700" r="560" fill="#f4772a" opacity=".28"/>`, {}, 0);
+for (let i = 0; i < 6; i++) {
+  s5b.prop(STAR, {
+    x: 110 + (i * 175) % 900, y: 240 + (i % 3) * 320, scale: .6,
+    loop: t => ({ rotate: t * 80 + i * 50, y: 12 * Math.sin(t * 3 + i) })
+  }, .4);
+}
+const grandma5b = s5b.actor("grandma", { x: 245, y: 1445, scale: .56, face: "happy", look: 1, pose: "wave" });
+grandma5b.jump(46.7, 50).face(46.8, "laugh");
+const dara5b = s5b.actor("dara", { x: 835, y: 1445, scale: .56, face: "happy", look: -1, pose: "cheer" });
+dara5b.jump(46.6, 55).face(46.7, "laugh");
+
+/* Grandma and Dara talk directly */
+const s5c = film.scene(47.35, 49.40);
+s5c.prop(`<rect x="-300" y="-300" width="1700" height="2600" fill="#ffd45e"/><path d="M620,-300 H1500 V2300 H460Z" fill="#2fa7e0"/><path d="M620,-300 L460,2300" stroke="#fff" stroke-width="26"/>`, {}, 0);
+const gCall = s5c.actor("grandma", { x: 270, y: 1560, scale: 1.35, face: "happy", look: 1, pose: "phone", flip: -1 });
+gCall.hold(PROPS.phone, "R").look(47.35, -1, 0).face(48.3, "laugh").set(47.9, .2, { nod: 9 }).set(48.15, .2, { nod: 0 });
+const dCall = s5c.actor("dara", { x: 815, y: 1560, scale: 1.35, face: "happy", look: -1, pose: "phone" });
+dCall.hold(PROPS.phone, "R").face(47.8, "laugh").set(48.5, .18, { nod: 12 }).set(48.75, .18, { nod: 0 });
+s5c.shot(47.35, 540, 960, 1.0, .06, 2).bump(47.36, .4);
+film.caption(44.711, 49.107, "សិស្សមកពីខេត្ត រកបានបន្ទប់ស្អាត<br>តម្លៃសមរម្យ ទាក់ទងលោកយាយផ្ទាល់!", C_STU);
+
+/* =========================================================================
+   SCENE 6 (49.40 - 53.35): Warm Sunlit Room — Grandma Hands Key to Dara!
+   ========================================================================= */
+const s6 = film.scene(49.40, 53.35);
+BG.room(s6, { wall: "#fff3d6" });
+// Soft golden sunlit glow + clean cozy bed + suitcase & rice cooker!
+s6.prop(`<circle cx="540" cy="760" r="650" fill="#fef08a" opacity=".20"/>`, {}, .82);
+s6.prop(PROPS.bed, { x: 860, y: 1335, scale: 1.35 });
+s6.prop(PROPS.suitcase, { x: 960, y: 1420, scale: .85 }, .96);
+s6.prop(RICE_COOKER, { x: 545, y: 1418, scale: .88 }, 1.02);
+
+const grandma6 = s6.actor("grandma", { x: 335, y: 1415, scale: 1.02, face: "happy", look: 1, pose: "point" });
+grandma6.hold(GOLDEN_KEY, "R");
+grandma6.face(50.6, "laugh").pose(51.2, "wave").jump(51.3, 55);
+
+const dara6 = s6.actor("dara", { x: 745, y: 1420, scale: 1.02, face: "happy", look: -1, pose: "beg" });
+dara6.set(49.8, .28, { nod: 16 }).set(50.3, .22, { nod: 0 })
+  .face(50.5, "laugh")
+  .pose(50.55, "cheer")
+  .jump(50.65, 95)
+  .jump(52.0, 75);
+
+// Warm floating hearts & sparkles drifting gently upward!
+for (let i = 0; i < 6; i++) {
+  s6.prop(i % 2 ? HEART : STAR, {
+    x: [70, 190, 520, 560, 940, 1020][i], y: 1180, scale: .65,
+    loop: t => {
+      const p = ((t * .38 + i * .22) % 1);
+      return { y: -p * 780, x: 24 * Math.sin(t * 3 + i), alpha: p > .8 ? -.8 : 0 };
+    }
+  }, 1.15);
+}
+
+s6.shot(49.4, 540, 960, 1.04, .05, 2).shot(50.55, 700, 1000, 1.65, .08, 1.5).shot(51.5, 380, 1000, 1.55, .08, 1.5).shot(52.35, 540, 970, 1.08, .08, 1.2);
+
+film.caption(49.957, 53.112, "លោកយាយក៏មានចំណូល សិស្សក៏មាន<br>កន្លែងស្នាក់នៅកក់ក្ដៅដូចផ្ទះខ្លួនឯង!", C_STU);
+
+/* =========================================================================
+   SCENE 7 (53.35 - 60.60): Whole Cast Mission Outro — sroknh.com!
+   ========================================================================= */
+const s7 = film.scene(53.35, 60.60);
+s7.prop(`<defs><linearGradient id="outG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#041447"/><stop offset="55%" stop-color="#062175"/><stop offset="100%" stop-color="#c25517"/></linearGradient></defs>
+  <rect x="-200" y="-200" width="1480" height="2320" fill="url(#outG)"/>
+  <rect x="-200" y="1385" width="1480" height="700" fill="#f2c078" stroke="${INK}" stroke-width="8"/>`, {}, 0);
+for (let i = 0; i < 6; i++) {
+  s7.prop(i % 2 ? STAR : HEART, {
+    x: 100 + i * 175, y: 185 + (i % 2) * 140, scale: .55,
+    loop: t => ({ rotate: t * 65 + i * 50, y: 12 * Math.sin(t * 3 + i) })
+  }, .5);
+}
+
+// All four characters waving warmly together (clean spacing + clear key)!
+const gOut = s7.actor("grandma", { x: 155, y: 1415, scale: .78, face: "happy", look: 1, pose: "wave" });
+gOut.face(56.0, "laugh").jump(58.0, 55);
+
+const dOut = s7.actor("dara", { x: 400, y: 1415, scale: .78, face: "laugh", look: 1, pose: "cheer" });
+dOut.hold(GOLDEN_KEY, "L");
+dOut.jump(54.2, 65).pose(56.2, "wave").jump(58.1, 70);
+
+const sOut = s7.actor("songha", { x: 675, y: 1415, scale: .80, face: "happy", look: -1, pose: "wave" });
+sOut.talk(53.912, 58.140).pose(55.8, "cheer").face(56.0, "laugh").jump(58.2, 75);
+
+const spOut = s7.actor("sophea", { x: 920, y: 1415, scale: .78, face: "laugh", look: -1, pose: "cheer" });
+spOut.pose(56.0, "wave").jump(58.3, 65);
+
+[gOut, sOut, dOut, spOut].forEach((a, i) => { const y = a.c.y.start; a.c.y.start = 2300; a.set(53.4 + i * .13, .42, { y }, "back"); });
+for (let i = 0; i < 26; i++) s7.prop(`<rect x="-11" y="-17" width="22" height="34" rx="4" fill="${["#f4772a", "#ffe14d", "#7ce8ff", "#ff7eb6"][i % 4]}"/>`, { x: (i * 211) % 1080, y: -80, loop: t => { const p = ((t - 53.35) * .27 + i * .137) % 1; return { y: p * 1500, x: 40 * Math.sin(t * 2 + i), rotate: t * 150 + i * 40, alpha: p > .85 ? -(p - .85) * 6 : 0 }; } }, .6);
+film.caption(53.912, 56.10, "<span style='color:#ffd166'>sroknh.com</span><br>បង្កើតឡើងដោយក្ដីស្រឡាញ់", C_BRAND);
+
+/* Colour wipes between the big parts, and a soft dark edge on every picture */
+const top1 = film.scene(0, 60.6);
+top1.prop(`<defs><radialGradient id="vig" cx=".5" cy=".45" r=".78"><stop offset=".62" stop-color="#1a0d1c" stop-opacity="0"/><stop offset="1" stop-color="#1a0d1c" stop-opacity=".26"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#vig)"/>`, {}, 0);
+[26.8, 40.15, 49.4, 53.35].forEach(t => [["#062175", 0], ["#f4772a", .05]].forEach(([c, d]) => top1.prop(`<path d="M-900,-100 H700 L900,2020 H-700Z" fill="${c}"/>`, { x: -1500 }, 0).set(t - .22 + d, .5, { x: 2700 }, "linear")));
+[8.2, 17.2].forEach(t => top1.prop(`<rect width="1080" height="1920" fill="#0b132b"/>`, { alpha: 0 }, 0).set(t - .2, .2, { alpha: 1 }, "linear").set(t, .35, { alpha: 0 }, "linear"));
+film.caption(56.14, 59.30, "ដើម្បីជួយប្រជាជនខ្មែរយើង!", C_BRAND);
+
+/* =========================================================================
+   DETERMINISTIC HUD SYNC
+   ========================================================================= */
+const el = id => document.getElementById(id);
+const showPop = (node, t, a, b) => {
+  const on = t >= a && t < b;
+  node.style.display = on ? "block" : "none";
+  if (on) {
+    const p = Math.min(1, (t - a) / 0.25);
+    const sc = 0.74 + 0.26 * (1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2));
+    node.style.transform = `scale(${sc.toFixed(3)})`;
+  }
+};
+
+const origDraw = film.draw.bind(film);
+film.draw = function (t) {
+  origDraw(t);
+  el("logo").style.display = t < 44.60 || (t >= 49.40 && t < 53.35) ? "flex" : "none";
+
+  showPop(el("hudS1Hook"), t, 0, 1.55);
+  showPop(el("hudS2Wait"), t, 12.90, 14.90);
+  showPop(el("hudS3Home"), t, 18.20, 20.50);
+  showPop(el("hudS3Sun"), t, 23.10, 24.85);
+  showPop(el("hudS4Team"), t, 27.10, 28.60);
+  showPop(el("hudS4Growl"), t, 36.24, 37.55);
+
+  // Scene 5A Grandma easy post card
+  const gcOn = t >= 40.25 && t < 44.58;
+  el("hudS5Grandma").style.display = gcOn ? "block" : "none";
+  if (gcOn) {
+    const p = Math.min(1, (t - 40.25) / 0.3);
+    el("hudS5Grandma").style.transform = `scale(${(0.82 + 0.18 * p).toFixed(3)})`;
+    const tap = t >= 42.10 && t < 42.32;
+    el("gcBigBtn").style.transform = tap ? "scale(0.92)" : "scale(1)";
+    const dP = Math.max(0, Math.min(1, (t - 42.32) / 0.25));
+    el("gcDone").style.opacity = dP.toFixed(3);
+  }
+
+  // Scene 5B Interactive student phone
+  const phOn = t >= 44.60 && t < 47.35;
+  el("hudS5Phone").style.display = phOn ? "block" : "none";
+  if (phOn) {
+    const pIn = Math.min(1, (t - 44.60) / 0.35);
+    el("hudS5Phone").style.transform = `translateY(${((1 - pIn) * 110).toFixed(1)}px) scale(${(1 + .1 * Math.min(1, Math.max(0, (t - 45.9) / .35))).toFixed(3)})`;
+    const cTap = t >= 46.40 && t < 46.62;
+    el("pContactBtn").style.transform = cTap ? "scale(0.93)" : "scale(1)";
+    const bP = Math.max(0, Math.min(1, (t - 46.62) / 0.25));
+    el("pBooked").style.opacity = bP.toFixed(3);
+  }
+
+  showPop(el("hudS6Warm"), t, 49.65, 53.30);
+
+  const outroOn = t >= 53.35 && t <= 60.65;
+  el("hudOutro").style.display = outroOn ? "flex" : "none";
+  if (outroOn) {
+    const p = Math.min(1, (t - 53.35) / 0.35);
+    el("hudOutro").style.transform = `scale(${(0.84 + 0.16 * p).toFixed(3)})`;
+    const pulse = (t >= 54.0 && t < 54.9) ? (1 + 0.06 * Math.sin(((t - 54.0) / 0.9) * Math.PI)) : 1;
+    el("outroCta").style.transform = `scale(${pulse.toFixed(3)})`;
+  }
+};
+
+film.start();
+</script>
+</body>
+</html>

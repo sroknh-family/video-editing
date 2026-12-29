@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>របៀបចូលគណនី ស្រុកខ្ញុំ</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="voice/timing.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #fff3dc; font-family: "KBat"; font-weight: 700; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#captions { position: absolute; left: 50px; right: 50px; top: 1475px; text-align: center; }
+#captions p { font: 700 72px/1.6 "KBat", -apple-system, "Helvetica Neue", sans-serif; paint-order: stroke fill; -webkit-text-stroke: 14px #2a1a1f; }
+#guide { position: absolute; inset: 0; background: #fff3dc; }
+#head { position: absolute; left: 60px; right: 60px; top: 120px; height: 200px; display: flex; align-items: center; gap: 34px; }
+#num { width: 190px; height: 190px; border-radius: 50%; background: #f4772a; color: #fff; border: 9px solid #2a1a1f; font-size: 122px; line-height: 172px; text-align: center; flex: none; }
+#dots { display: flex; gap: 18px; }
+#dots i { width: 92px; height: 34px; border-radius: 20px; border: 6px solid #2a1a1f; background: #fff; }
+#dots i.on { background: #047857; }
+#win { position: absolute; left: 50px; top: 350px; width: 980px; height: 1100px; overflow: hidden; border-radius: 50px; border: 10px solid #2a1a1f; background: #ffd9a6; }
+#phone { position: absolute; left: 0; top: 0; width: 412px; height: 780px; transform-origin: 0 0; border-radius: 14px; box-shadow: 0 0 0 9px #1b2236; }
+#phone img { position: absolute; left: 0; top: 0; width: 412px; height: 780px; border-radius: 14px; }
+#clip { position: absolute; inset: 0; overflow: hidden; border-radius: 14px; }
+#ring { position: absolute; border: 6px solid #f4772a; border-radius: 16px; box-shadow: 0 0 0 1600px rgba(6, 20, 60, .5); }
+#finger { position: absolute; left: 0; top: 0; width: 190px; height: 300px; overflow: visible; transform-origin: 0 0; }
+#bar { position: absolute; left: 60px; right: 60px; top: 380px; padding: 40px 30px; border: 9px solid #2a1a1f; border-radius: 60px; background: #fff; text-align: center; font: 800 108px/1.2 -apple-system, "Helvetica Neue", sans-serif; color: #062175; }
+#recap { position: absolute; inset: 0; background: #062175; padding: 130px 60px 0; }
+#recap h1 { color: #fff; font-size: 74px; line-height: 1.6; text-align: center; margin-bottom: 26px; }
+.row { display: flex; align-items: center; gap: 30px; height: 180px; margin-bottom: 22px; padding: 0 30px; border: 7px solid #2a1a1f; border-radius: 40px; background: #fff; color: #062175; font-family: "KBat", -apple-system, "Helvetica Neue", sans-serif; font-size: 60px; line-height: 1.5; }
+.row b { width: 128px; height: 128px; flex: none; border-radius: 50%; background: #f4772a; border: 6px solid #2a1a1f; color: #fff; font-size: 82px; line-height: 114px; text-align: center; }
+#recap .end { display: flex; justify-content: center; align-items: center; gap: 34px; margin-top: 34px; color: #fff; font: 800 72px/1.2 -apple-system, sans-serif; }
+#recap .end img { height: 120px; padding: 14px 22px; background: #fff; border-radius: 26px; }
+#logo { position: absolute; right: 48px; top: 50px; width: 150px; padding: 12px; border-radius: 22px; background: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="75.5" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="guide" data-layout-ignore>
+    <div id="head"><div id="num">១</div><div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div id="win"><div id="phone"><div id="clip">
+      <img data-s="home" src="assets/screens/home.png" alt=""><img data-s="profile" src="assets/screens/profile.png" alt=""><img data-s="login" src="assets/screens/login.png" alt=""><img data-s="telegram" src="assets/screens/telegram.png" alt="">
+      <div id="ring"></div></div>
+      <svg id="finger" viewBox="0 0 190 300"></svg>
+    </div></div>
+    <div id="bar">sroknh.com</div>
+  </div>
+  <div id="captions" data-layout-ignore></div>
+  <div id="recap" data-layout-ignore>
+    <h1>ចូលគណនី ស្រុកខ្ញុំ</h1>
+    <div class="row"><b>១</b>ចុច ប្រវត្តិរូប</div><div class="row"><b>២</b>ចុច ចូលគណនី</div><div class="row"><b>៣</b>ចុច Telegram</div><div class="row"><b>៤</b>ចុចប៊ូតុងពណ៌ខៀវ</div><div class="row"><b>៥</b>ចុច យល់ព្រម</div><div class="row"><b>៦</b>ត្រឡប់ទៅ sroknh.com វិញ</div>
+    <div class="end"><img src="assets/sroknh-logo.webp" alt="ស្រុកខ្ញុំ"><span>sroknh.com</span></div>
+  </div>
+  <img id="logo" src="assets/sroknh-logo.webp" alt="Sroknh">
+  <audio id="voice" data-start="0" data-duration="75.5" data-track-index="8" data-volume="1" src="voice/voice-timed.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="75.5" data-track-index="9" data-volume="0.8" src="voice/beat.wav"></audio>
+</div>
+<script>
+const { Film, BG, PROPS, shape, INK } = Puppet, L = TIMING.lines, T = TIMING.total;
+const film = new Film({ svg: "#stage", captions: "#captions", duration: T, mouth: window.MOUTH });
+const say = (i, a, b, text) => film.caption(L[i][0] + a, b === null ? (L[i + 1] ? L[i + 1][0] - .32 : T - 7) : L[i][0] + b, text, "#fff");
+const el = id => document.getElementById(id), clamp = p => Math.max(0, Math.min(1, p)), soft = p => { p = clamp(p); return p * p * (3 - 2 * p); };
+
+/* Hello: the two characters */
+const s1 = film.scene(0, L[1][0] - .3); BG.room(s1);
+const a1 = s1.actor("songha", { x: 320, y: 1420, scale: 1.12, face: "happy", look: 1 }).talk(...L[0]);
+a1.pose(.4, "wave").pose(3.2, "point").jump(5.6, 40);
+const g1 = s1.actor("grandma", { x: 770, y: 1420, scale: 1.05, face: "worried", look: -1, pose: "phone", flip: -1 }).hold(PROPS.phone, "R");
+g1.look(0, 1, 0).face(3.4, "happy").set(3.6, .3, { nod: 12 }).set(4, .3, { nod: 0 });
+s1.shot(0, 540, 960, 1, .06, 7);
+say(0, 0, 2.9, "ជម្រាបសួរ លោកតា លោកយាយ!"); say(0, 2.9, null, "ចូលគណនី ស្រុកខ្ញុំ<br>ដោយ Telegram ងាយៗ!");
+
+/* Step 5 is a cartoon on purpose: nobody has seen the real Telegram screen yet. Put a real picture here when there is one. */
+const DONE = L[7][1] - 1.15, ACCEPT = L[6][1] - .2, ASK = L[6][1] - 1.4;
+const PLANE = `<circle r="120" fill="#2aa5e0" stroke="${INK}" stroke-width="10"/><path d="M-66,4 L66,-50 L42,60 L4,32 L-16,54 L-20,18 Z" fill="#fff"/><path d="M-20,18 L44,-30 L4,32" fill="#cfe8f6"/>`;
+const s6 = film.scene(L[6][0] - .3, L[7][0] - .3); BG.room(s6);
+s6.actor("grandma", { x: 540, y: 1430, scale: .84, face: "happy", pose: "phone" }).hold(PROPS.phone, "R");
+s6.prop(PLANE, { x: 540, y: 520, loop: t => ({ rotate: 4 * Math.sin(t * 3) }) }, 1.15).pop(L[6][0] + .7);
+s6.prop(`<rect x="-330" y="-85" width="660" height="170" rx="85" fill="#2aa5e0" stroke="${INK}" stroke-width="10"/><text y="28" text-anchor="middle" font-family="KBat" font-weight="700" font-size="82" fill="#fff">យល់ព្រម</text>`, { x: 540, y: 775 }, 1.02).pop(ASK).set(ACCEPT - .12, .12, { scale: .92 }).set(ACCEPT, .15, { scale: 1.02 });
+
+/* Step 6: Telegram does not send people back, so they return to the page by themselves */
+const s7 = film.scene(L[7][0] - .3, DONE); BG.room(s7);
+s7.actor("grandma", { x: 540, y: 1430, scale: .84, face: "happy", pose: "phone" }).hold(PROPS.phone, "R");
+s7.prop(PLANE, { x: 200, y: 600 }, .95).pop(s7.from + .1);
+s7.prop(`<path d="M-85,0 H50 M10,-52 L66,0 L10,52" fill="none" stroke="${INK}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/><path d="M-85,0 H50 M10,-52 L66,0 L10,52" fill="none" stroke="#f4772a" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`, { x: 435, y: 600, loop: t => ({ x: 12 * Math.sin(t * 5) }) }, 1).pop(L[7][0] + .8);
+s7.prop(`<rect x="-225" y="-150" width="450" height="300" rx="40" fill="#fff" stroke="${INK}" stroke-width="10"/><path d="M-220,-70 V-110 Q-220,-145 -185,-145 H185 Q220,-145 220,-110 V-70Z" fill="#062175"/><circle cx="-170" cy="-107" r="14" fill="#f4772a"/><circle cx="-125" cy="-107" r="14" fill="#ffe14d"/><text y="62" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-weight="800" font-size="64" fill="#062175">sroknh.com</text>`, { x: 790, y: 600 }, 1).pop(L[7][0] + 1.3).set(L[7][1] - 1.62, .12, { scale: .9 }).set(L[7][1] - 1.5, .15, { scale: 1.06 });
+
+/* Done, no password, safety and the joke */
+const s8 = film.scene(DONE, L[8][0] - .3); BG.room(s8);
+s8.prop(PROPS.burst, { x: 540, y: 600, scale: 0, loop: t => ({ rotate: 5 * Math.sin(t * 4) }) }, .9).set(s8.from, .35, { scale: 1.9 }, "back");
+s8.prop(`<path d="M-90,0 L-25,65 L100,-70" fill="none" stroke="${INK}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><path d="M-90,0 L-25,65 L100,-70" fill="none" stroke="#047857" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>`, { x: 540, y: 560, scale: 0 }).set(s8.from + .1, .35, { scale: 1.2 }, "back");
+s8.actor("grandma", { x: 540, y: 1430, scale: 1, face: "laugh", pose: "cheer" }).hold(PROPS.phone, "R").jump(s8.from + .3, 60).jump(s8.from + 1.3, 60);
+const box = inside => `<rect x="-330" y="-95" width="660" height="190" rx="50" fill="#fff" stroke="${INK}" stroke-width="10"/>${inside}`;
+const cross = (s, t) => s.prop(`<circle r="92" fill="#d6202f" stroke="${INK}" stroke-width="10"/><path d="M-36,-36 L36,36 M36,-36 L-36,36" stroke="#fff" stroke-width="26" stroke-linecap="round"/>`, { x: 860, y: 430 }, 1.05).pop(t);
+const s9 = film.scene(L[8][0] - .3, L[9][0] - .3); BG.room(s9);
+s9.actor("songha", { x: 540, y: 1430, scale: 1.12, face: "happy" }).talk(...L[8]).pose(s9.from, "shrug");
+s9.prop(box([-200, -100, 0, 100, 200].map(x => `<circle cx="${x}" r="27" fill="#062175"/>`).join("")), { x: 540, y: 520 }, 1.05).pop(s9.from + .1); cross(s9, L[8][0] + .5);
+const s10 = film.scene(L[9][0] - .3, L[10][0] - .3); BG.room(s10, { wall: "#ffd3c4" });
+s10.actor("songha", { x: 540, y: 1430, scale: 1.12, face: "worried" }).talk(...L[9]).pose(s10.from, "scold").face(L[9][0] + 1.3, "angry");
+s10.prop(box(`<g transform="translate(-215,0) scale(.58)">${PLANE}</g><text x="40" y="34" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-weight="800" font-size="96" letter-spacing="4" fill="#062175">12345</text>`), { x: 540, y: 520 }, 1.05).pop(L[9][0] + .3); cross(s10, L[9][0] + 1.5);
+say(8, 0, null, "មិនបាច់វាយ<br><span style='color:#ffe14d'>ពាក្យសម្ងាត់</span> ទេ!"); say(9, 0, null, "កុំប្រាប់ <span style='color:#ffe14d'>លេខកូដ</span> Telegram<br>ទៅអ្នកណាឱ្យសោះ!");
+const s11 = film.scene(L[10][0] - .3, T - 7); BG.room(s11);
+s11.actor("songha", { x: 310, y: 1420, scale: 1.1, face: "normal", look: 1, pose: "phone" }).hold(PROPS.phone, "R").take(s11.from + .25).talk(...L[10]).pose(L[10][0] + .5, "shrug").face(L[10][1], "cry");
+s11.actor("grandma", { x: 770, y: 1420, scale: 1.05, face: "smug", look: -1, pose: "cheer" }).hold(PROPS.phone, "R").jump(s11.from + .3, 70).face(L[10][0] + 1.4, "laugh").pose(L[10][0] + 1.4, "hips");
+s11.bump(s11.from + .35, .5).shot(s11.from, 540, 960, 1.05, .1, 4);
+say(10, 0, null, "លោកយាយចូលបាន<br>លឿនជាងខ្ញុំទៀត!");
+
+/* Real website. box = the button in phone pixels, tap = when the finger presses, next = the screen after the tap */
+const steps = [
+  { i: 2, n: 1, s: "home", box: [309, 728, 97, 50], tap: L[2][1] - .2, next: "profile", see: 2.0 },
+  { i: 3, n: 2, s: "profile", box: [88, 394, 112, 54], tap: L[3][1] - .2, next: "login", see: .5 },
+  { i: 4, n: 3, s: "login", box: [16, 537, 380, 58], tap: L[4][1] - .2, next: "telegram", see: .6 },
+  { i: 5, n: 4, s: "telegram", box: [66, 637, 280, 60], tap: L[5][1] - .2, next: "telegram", see: .5, stay: true }
+].map(s => ({ ...s, from: L[s.i][0] - .3, to: L[s.i + 1][0] - .3 }));
+say(1, 0, null, "បើក <span style='color:#ffe14d'>sroknh.com</span>");
+say(2, 0, 2.9, "មើលខាងក្រោម ខាងស្ដាំ"); say(2, 2.9, null, "ចុច <span style='color:#ffe14d'>ប្រវត្តិរូប</span>");
+say(3, 0, null, "ចុចប៊ូតុងពណ៌ខៀវ<br><span style='color:#ffe14d'>ចូលគណនី</span>");
+say(4, 0, null, "ចុច ចូលគណនីជាមួយ<br><span style='color:#ffe14d'>Telegram</span>");
+say(5, 0, null, "ចុច <span style='color:#ffe14d'>ប៊ូតុងពណ៌ខៀវ</span><br>នៅខាងក្រោម");
+film.caption(L[6][0], ASK, "<span style='color:#ffe14d'>Telegram</span> នឹងបើកឡើង", "#fff"); film.caption(ASK, L[7][0] - .32, "ចុច <span style='color:#ffe14d'>យល់ព្រម</span>", "#fff"); film.caption(L[7][0], DONE, "ត្រឡប់ទៅទំព័រ<br><span style='color:#ffe14d'>sroknh.com</span> វិញ", "#fff"); film.caption(DONE, s8.to, "រួចរាល់ហើយ!", "#ffe14d");
+
+el("finger").innerHTML = `<g transform="rotate(-24)">${shape("M-31,34 Q-34,-6 0,-7 Q34,-6 31,34 V420 H-31Z", "#d99a6c", 6)}${shape("M-18,16 Q-17,-1 0,-1 Q17,-1 18,16 Q0,27 -18,16Z", "#f7dcc6", 3)}<path d="M-17,82 q17,8 34,0 M-17,96 q17,8 34,0" fill="none" stroke="${INK}" stroke-width="3.5"/></g>`;
+const imgs = [...document.querySelectorAll("#clip img")], dots = [...document.querySelectorAll("#dots i")], KH = ["", "១", "២", "៣", "៤", "៥", "៦"];
+const IW = 960, IH = 1080, FIT = 1.33;
+function view(s, t) {                                              // whole phone first, then closer to the button
+  const [x, y, w, h] = s.box, small = w < 130 && !s.round, z1 = small ? 2.5 : 2.28, p = soft((t - s.from - s.see) / .9), k = s.stay ? 1 : p;
+  let z = FIT + (z1 - FIT) * k, cx = 206 + ((small ? Math.min(Math.max(x + w / 2, IW / z1 / 2 - 14), 426 - IW / z1 / 2) : 206) - 206) * k, cy = 390 + (Math.min(y + h / 2 + 40, 794 - IH / z1 / 2) - 390) * k;
+  return [cx, cy, z];
+}
+const base = film.draw.bind(film);
+film.draw = t => {
+  base(t);
+  const open = t >= s1.to && t < steps[0].from, s = steps.find(q => t >= q.from && t < q.to), toon = t >= s6.from && t < DONE, six = t >= s7.from, on = open || !!s || toon;
+  el("guide").style.display = on ? "block" : "none";
+  el("recap").style.display = t >= T - 7 ? "block" : "none"; el("logo").style.display = t >= T - 7 ? "none" : "block";
+  document.querySelectorAll(".row").forEach((r, i) => r.style.transform = `translateX(${((1 - soft((t - T + 7 - i * .22) / .3)) * 1100).toFixed(1)}px)`);
+  if (!on) return;
+  el("guide").style.background = toon ? "none" : "#fff3dc"; el("win").style.display = toon ? "none" : "block";
+  if (toon) { el("bar").style.display = "none"; el("head").style.display = "flex"; el("num").textContent = KH[six ? 6 : 5]; el("num").style.transform = `scale(${(1 + .35 * (1 - soft((t - (six ? s7 : s6).from) / .4))).toFixed(3)})`; dots.forEach((d, i) => d.className = i < 4 || (i === 4 && t >= ACCEPT) || t >= L[7][1] - 1.5 ? "on" : ""); return; }
+  el("bar").style.display = open ? "block" : "none";
+  el("head").style.display = s && s.n ? "flex" : "none";
+  let shown = "home", v = [206, 390, FIT];
+  if (s) {
+    const after = t >= s.tap + (s.delay || .25); shown = after ? s.next : s.s;
+    el("num").textContent = KH[s.n]; el("num").style.transform = `scale(${(1 + .35 * (1 - soft((t - s.from) / .4))).toFixed(3)})`;
+    dots.forEach((d, i) => d.className = i < s.n - 1 || (i === s.n - 1 && after) ? "on" : "");
+    v = view(s, t); if (!s.stay && after) { const q = soft((t - s.tap - .25) / .5); v = [v[0] + (206 - v[0]) * q, v[1] + (390 - v[1]) * q, v[2] + (FIT - v[2]) * q]; }
+    const [x, y, w, h] = s.box, vis = t >= s.from + s.see && !(after && !s.stay), pulse = 3 * Math.sin(t * 6);
+    Object.assign(el("ring").style, { display: vis ? "block" : "none", left: x - pulse - 3 + "px", top: y - pulse - 3 + "px", width: w + pulse * 2 + 6 + "px", height: h + pulse * 2 + 6 + "px", borderRadius: s.round ? "50%" : "16px" });
+    const near = soft((t - s.from - s.see - .4) / .8), press = Math.max(0, 1 - Math.abs(t - s.tap) / .22), away = s.stay ? soft((t - s.tap - .5) / .6) : 0, f = 1 - near + away;
+    const down = s.i === 2, fx = x + w * (w > 130 ? .78 : down ? .5 : .82) + f * (down ? -110 : 150), fy = down ? y + 12 - f * 260 - (1 - press) * 12 : y + h * (w > 130 ? .66 : .88) + f * 260 + (1 - press) * 12;
+    el("finger").style.display = vis && f < .98 ? "block" : "none"; el("finger").style.transform = `translate(${fx.toFixed(1)}px,${fy.toFixed(1)}px) rotate(${down ? 200 : 0}deg) scale(${(1.0 - .1 * press).toFixed(3)})`;
+  } else {
+    const n = Math.floor((t - L[1][0] - .3) * 6); el("bar").textContent = "sroknh.com".slice(0, Math.max(0, n)) || "\u00a0"; if (t < L[1][0] + 2.4) shown = "";
+    el("ring").style.display = el("finger").style.display = "none"; v[1] = 300;
+  }
+  imgs.forEach(i => i.style.visibility = i.dataset.s === shown ? "visible" : "hidden");
+  el("phone").style.background = "#fff"; el("phone").style.visibility = open && t < L[1][0] + 2.4 ? "hidden" : "visible";
+  const top = open ? 80 : 0;
+  el("phone").style.transform = `translate(${(IW / 2 - v[0] * v[2]).toFixed(2)}px,${(IH / 2 + top - v[1] * v[2]).toFixed(2)}px) scale(${v[2].toFixed(4)})`;
+};
+film.start();
+</script>
+</body>
+</html>

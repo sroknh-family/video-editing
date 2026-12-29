@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>ភាគទី ២ · ប្រាក់ខែចេញបាន ៥ នាទី — Sroknh Comedy Universe</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); font-weight: 400; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b163d; font-family: "KBat", sans-serif; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+/* Color-coded Khmer captions safely above TikTok/Reels/Shorts buttons */
+#captions {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 1495px;
+  text-align: center;
+  z-index: 60;
+  pointer-events: none;
+}
+#captions p {
+  font: 700 50px/1.66 "KBat", sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 13px #23151a;
+  text-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+  display: none;
+}
+
+/* Subtle persistent Sroknh watermark pill */
+#logo {
+  position: absolute;
+  right: 44px;
+  top: 104px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #2a1a1f;
+  box-shadow: 0 7px 0 rgba(42, 26, 31, 0.25);
+}
+#logo img { height: 32px; width: auto; display: block; }
+#logo span {
+  font: 800 28px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+
+/* Deterministic HUD overlay inside mobile safe zones */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.hud-item {
+  position: absolute;
+  display: none;
+  transform-origin: center center;
+}
+
+/* Live Payday Bank-Balance Meter + 5-Minute Timer */
+#walletHud {
+  top: 292px;
+  left: 96px;
+  right: 150px;
+  background: #ffffff;
+  border: 6px solid #2a1a1f;
+  border-radius: 30px;
+  padding: 14px 22px 16px;
+  box-shadow: 0 11px 0 rgba(42, 26, 31, 0.28);
+}
+.w-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.w-clock {
+  background: #062175;
+  color: #ffffff;
+  border: 4px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 4px 18px;
+  font: 800 30px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.w-money {
+  font: 900 44px/1.15 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #047857;
+}
+.w-track {
+  width: 100%;
+  height: 26px;
+  background: #e2e8f0;
+  border: 4px solid #2a1a1f;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.w-fill {
+  height: 100%;
+  width: 100%;
+  background: #047857;
+  border-radius: 999px;
+}
+
+/* Expense deduction badge popping right below the wallet meter */
+#deductPop {
+  top: 446px;
+  left: 110px;
+  right: 130px;
+  text-align: center;
+}
+.deduct-pill {
+  display: inline-block;
+  background: #b91c1c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 8px 0 #2a1a1f;
+}
+
+/* Payday Episode Title Banner (0.05 - 2.90s) */
+#hudEp2 {
+  top: 446px;
+  left: 96px;
+  right: 130px;
+  text-align: center;
+}
+.ep-pill {
+  display: inline-block;
+  background: #062175;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 30px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 8px 0 #2a1a1f;
+}
+
+/* Dramatic Full-Screen Banking App Insert ($11.50 reveal!) */
+#hudBankShock {
+  top: 665px;
+  left: 110px;
+  right: 110px;
+}
+.bank-phone {
+  background: #111827;
+  border: 8px solid #2a1a1f;
+  border-radius: 52px;
+  padding: 18px;
+  box-shadow: 0 22px 0 rgba(0, 0, 0, 0.45);
+}
+.bank-screen {
+  background: #fff5f5;
+  border-radius: 36px;
+  padding: 34px 28px 36px;
+  text-align: center;
+}
+.bank-head {
+  font-size: 34px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 16px;
+}
+.bank-amt {
+  font: 900 120px/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #b91c1c;
+  margin-bottom: 18px;
+}
+.bank-warn {
+  display: inline-block;
+  background: #b91c1c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 34px;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* Instant Noodle Math Formula Banner */
+#hudNoodleMath {
+  top: 446px;
+  left: 96px;
+  right: 130px;
+  text-align: center;
+}
+.math-board {
+  display: inline-block;
+  background: #1e293b;
+  color: #ffe14d;
+  border: 6px solid #2a1a1f;
+  border-radius: 26px;
+  padding: 12px 30px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 0 9px 0 #2a1a1f;
+}
+
+/* Clean Youth-Culture End Card */
+#hudOutro {
+  top: 295px;
+  left: 96px;
+  right: 96px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+.outro-card {
+  width: 100%;
+  background: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 42px;
+  padding: 36px 34px 32px;
+  box-shadow: 0 16px 0 #2a1a1f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.outro-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.outro-logo-row img { height: 68px; width: auto; display: block; }
+.outro-brand {
+  font: 900 48px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+.outro-sub {
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 46px;
+  line-height: 1.45;
+  color: #062175;
+}
+.outro-ep {
+  background: #ffe14d;
+  color: #2a1a1f;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.outro-follow {
+  background: #c2410c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 38px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 8px 0 #2a1a1f;
+}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="53.5" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div id="hud">
+    <!-- Persistent Live Payday Bank-Balance Meter -->
+    <div id="walletHud" class="hud-item">
+      <div class="w-top">
+        <div id="wClock" class="w-clock">00:00</div>
+        <div id="wMoney" class="w-money">$350.00</div>
+      </div>
+      <div class="w-track"><div id="wFill" class="w-fill"></div></div>
+    </div>
+
+    <div id="hudEp2" class="hud-item">
+      <div class="ep-pill">ភាគ ២ · ប្រាក់ខែចេញ ៥ នាទី</div>
+    </div>
+
+    <div id="deductPop" class="hud-item">
+      <div id="deductText" class="deduct-pill">-$120 បន្ទប់ជួល!</div>
+    </div>
+
+    <div id="hudBankShock" class="hud-item">
+      <div class="bank-phone">
+        <div class="bank-screen">
+          <div class="bank-head">សមតុល្យគណនីនៅសល់</div>
+          <div class="bank-amt">$11.50</div>
+          <div class="bank-warn">នៅសល់ ២៥ ថ្ងៃទៀត!</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hudNoodleMath" class="hud-item">
+      <div class="math-board">$11.50 ÷ ២៥ ថ្ងៃ = មី ១ កញ្ចប់/ថ្ងៃ!</div>
+    </div>
+
+    <div id="hudOutro" class="hud-item">
+      <div class="outro-card">
+        <div class="outro-logo-row">
+          <img src="assets/sroknh-logo.webp" alt="Sroknh">
+          <div class="outro-brand">Sroknh</div>
+        </div>
+        <div class="outro-sub">រឿងកំប្លែងយុវវ័យកម្ពុជា</div>
+        <div class="outro-ep">ភាគ ២ · ប្រាក់ខែចេញ ៥ នាទី</div>
+        <div id="outroFollow" class="outro-follow">តាមដានភាគបន្ទាប់!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="captions" data-layout-ignore></div>
+
+  <div id="logo" data-layout-allow-safe-zone>
+    <img src="assets/sroknh-logo.webp" alt="Sroknh">
+    <span data-layout-allow-safe-zone>Sroknh</span>
+  </div>
+
+  <audio id="voice" data-start="0" data-duration="53.5" data-track-index="8" data-volume="1" src="voice/voice-timed.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="53.5" data-track-index="9" data-volume="0.58" src="voice/beat.wav"></audio>
+</div>
+
+<script>
+const { Film, BG, PROPS, shape, INK } = Puppet;
+const DUR = 53.5;
+const film = new Film({ svg: "#stage", captions: "#captions", duration: DUR, mouth: window.MOUTH });
+
+// Universe caption colours (docs/UNIVERSE.md)
+const C_BRO   = "#ffbe73";
+const C_NARR  = "#fff7ed";
+const C_UNCLE = "#7ce8ff";
+const C_MENG  = "#6ee7b7";
+
+/* =========================================================================
+   CUSTOM THICK-OUTLINE SVG PROPS FOR EPISODE 2 (PAYDAY EDITION)
+   ========================================================================= */
+const BILL_CASH = `
+  ${shape("M-74,-38 H74 V38 H-74Z", "#22c55e", 6)}
+  <rect x="-60" y="-26" width="120" height="52" rx="6" fill="#86efac" stroke="${INK}" stroke-width="4"/>
+  <circle cx="0" cy="0" r="19" fill="#16a34a" stroke="${INK}" stroke-width="4"/>
+  <text data-layout-ignore x="0" y="10" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="#ffffff">$</text>`;
+
+const CROWN = `
+  ${shape("M-66,26 L-82,-42 L-30,-6 L0,-56 L30,-6 L82,-42 L66,26Z", "#facc15", 7)}
+  <circle cx="0" cy="-56" r="11" fill="#ef4444" stroke="${INK}" stroke-width="4"/>
+  <circle cx="-82" cy="-42" r="9" fill="#38bdf8" stroke="${INK}" stroke-width="4"/>
+  <circle cx="82" cy="-42" r="9" fill="#38bdf8" stroke="${INK}" stroke-width="4"/>`;
+
+const RENT_RECEIPT = `
+  ${shape("M-64,-82 H64 V78 L42,62 L20,78 L0,62 L-20,78 L-42,62 L-64,78Z", "#ffffff", 6)}
+  <rect x="-46" y="-62" width="92" height="24" rx="4" fill="#dc2626"/>
+  <text data-layout-ignore x="0" y="-44" text-anchor="middle" font-family="KBat" font-weight="700" font-size="18" fill="#ffffff">ថ្លៃបន្ទប់</text>
+  <path d="M-44,-14 H44 M-44,8 H36 M-44,30 H24" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>`;
+
+const ELECTRIC_BILL = `
+  ${shape("M-92,-92 H92 V92 H-92Z", "#fef08a", 8)}
+  ${shape("M10,-66 L-44,8 H-2 L-16,68 L46,-10 H4Z", "#f59e0b", 6)}
+  <rect x="-74" y="42" width="148" height="38" rx="8" fill="#dc2626" stroke="${INK}" stroke-width="4"/>
+  <text data-layout-ignore x="0" y="70" text-anchor="middle" font-family="KBat" font-weight="700" font-size="24" fill="#ffffff">ភ្លើង -$25</text>`;
+
+const WATER_BILL = `
+  ${shape("M-86,-86 H86 V86 H-86Z", "#e0f2fe", 8)}
+  ${shape("M0,-62 C44,-10 50,30 0,38 C-50,30 -44,-10 0,-62Z", "#0284c7", 6)}
+  <rect x="-70" y="40" width="140" height="36" rx="8" fill="#0369a1" stroke="${INK}" stroke-width="4"/>
+  <text data-layout-ignore x="0" y="66" text-anchor="middle" font-family="KBat" font-weight="700" font-size="24" fill="#ffffff">ទឹក -$10</text>`;
+
+const WIFI_BILL = `
+  ${shape("M-92,-92 H92 V92 H-92Z", "#ede9fe", 8)}
+  <path d="M-54,-18 Q0,-64 54,-18" fill="none" stroke="#6d28d9" stroke-width="11" stroke-linecap="round"/>
+  <path d="M-34,4 Q0,-28 34,4" fill="none" stroke="#6d28d9" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="0" cy="22" r="10" fill="#6d28d9"/>
+  <rect x="-76" y="42" width="152" height="38" rx="8" fill="#6d28d9" stroke="${INK}" stroke-width="4"/>
+  <text data-layout-ignore x="0" y="69" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="23" fill="#ffffff">Wi-Fi -$20</text>`;
+
+const IOU_NOTE = `
+  ${shape("M-74,-66 H74 V66 H-74Z", "#fef08a", 6)}
+  <rect x="-56" y="-48" width="112" height="32" rx="6" fill="#dc2626"/>
+  <text data-layout-ignore x="0" y="-24" text-anchor="middle" font-family="KBat" font-weight="700" font-size="22" fill="#ffffff">លុយជំពាក់!</text>
+  <text data-layout-ignore x="0" y="34" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="40" fill="#b91c1c">$160</text>`;
+
+const CALCULATOR = `
+  ${shape("M-76,-104 H76 V104 H-76Z", "#334155", 7)}
+  <rect x="-58" y="-84" width="116" height="44" rx="6" fill="#bef264" stroke="${INK}" stroke-width="5"/>
+  <text data-layout-ignore x="44" y="-52" text-anchor="end" font-family="monospace" font-weight="900" font-size="28" fill="#14532d">0.46</text>
+  ${[[-40, -16], [0, -16], [40, -16], [-40, 22], [0, 22], [40, 22], [-40, 60], [0, 60], [40, 60]].map(([x, y], i) =>
+    `<rect x="${x - 15}" y="${y - 12}" width="30" height="24" rx="5" fill="${i === 8 ? "#f97316" : "#f8fafc"}" stroke="${INK}" stroke-width="4"/>`
+  ).join("")}`;
+
+const CALENDAR_25 = `
+  ${shape("M-86,-88 H86 V88 H-86Z", "#ffffff", 8)}
+  ${shape("M-86,-88 H86 V-36 H-86Z", "#dc2626", 7)}
+  <text data-layout-ignore x="0" y="-52" text-anchor="middle" font-family="KBat" font-weight="700" font-size="24" fill="#ffffff">នៅសល់</text>
+  <text data-layout-ignore x="0" y="42" text-anchor="middle" font-family="KBat" font-weight="700" font-size="56" fill="#2a1a1f">២៥ ថ្ងៃ</text>`;
+
+const EMPTY_WALLET = `
+  ${shape("M-64,-44 H64 V44 H-64Z", "#92400e", 6)}
+  ${shape("M-64,-44 L-12,-70 L64,-44Z", "#b45309", 6)}
+  <circle cx="38" cy="0" r="10" fill="#facc15" stroke="${INK}" stroke-width="4"/>`;
+
+const WINGED_MONEY = `
+  <!-- Left & right angel wings + golden halo + green banknote -->
+  ${shape("M-66,-12 C-138,-72 -168,-14 -128,12 C-152,32 -118,54 -66,18Z", "#ffffff", 6)}
+  ${shape("M66,-12 C138,-72 168,-14 128,12 C152,32 118,54 66,18Z", "#ffffff", 6)}
+  <ellipse cx="0" cy="-64" rx="44" ry="12" fill="none" stroke="#facc15" stroke-width="9"/>
+  ${BILL_CASH}`;
+
+const STAR = `<path d="M0,-36 L10,-12 L36,-10 L16,8 L22,34 L0,20 L-22,34 L-16,8 L-36,-10 L-10,-12Z" fill="#ffe14d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+const SPEED_LINES = `<g opacity=".26">${Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2;
+  const x1 = Math.round(Math.cos(a) * 260), y1 = Math.round(Math.sin(a) * 260);
+  const x2 = Math.round(Math.cos(a) * 980), y2 = Math.round(Math.sin(a) * 980);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="${i % 2 ? 12 : 6}" stroke-linecap="round"/>`;
+}).join("")}</g>`;
+
+/* =========================================================================
+   SCENE 1 (0.00 - 4.70): Payday Notification — Bro Feels Like a Billionaire!
+   ========================================================================= */
+const s1 = film.scene(0, 4.70);
+s1.prop(`<defs><radialGradient id="richBg" cx=".5" cy=".45" r=".72"><stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#4ade80"/><stop offset="100%" stop-color="#047857"/></radialGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#richBg)"/>
+  <rect x="-300" y="1385" width="1680" height="750" fill="#15803d" stroke="${INK}" stroke-width="7"/>`, {}, 0);
+s1.prop(SPEED_LINES, { x: 540, y: 920, loop: t => ({ rotate: t * 18 }) }, 0.2);
+
+// Flying cash & golden stars raining around Bro!
+for (let i = 0; i < 8; i++) {
+  s1.prop(BILL_CASH, {
+    x: 105 + i * 126, y: -120, scale: 0.72,
+    loop: t => {
+      const p = ((t * 0.42 + i * 0.17) % 1);
+      return { y: p * 1550, x: 35 * Math.sin(t * 4 + i), rotate: 24 * Math.sin(t * 5 + i) };
+    }
+  }, 0.55);
+}
+
+const bro1 = s1.actor("bro", { x: 540, y: 1418, scale: 1.06, face: "happy", look: 0, pose: "phone" });
+bro1.hold(PROPS.phone, "R");
+bro1
+  .talk(0.550, 4.475)
+  .jump(0.55, 95)
+  .face(0.60, "laugh")
+  .pose(1.10, "cheer")
+  .jump(2.05, 80)
+  .pose(2.90, "hips")
+  .face(2.90, "smug");
+
+// Golden billionaire crown pops onto Bro's head!
+s1.prop(CROWN, { x: 540, y: -120, scale: 0.92, rotate: -10, loop: t => ({ rotate: 4 * Math.sin(t * 7) }) }, 1.05)
+  .set(0.80, 0.28, { y: 745, rotate: 0 }, "back")
+  .set(2.05, 0.21, { y: 665 }, "out")
+  .set(2.26, 0.21, { y: 745 }, "in");
+
+s1.shot(0.00, 540, 960, 1.02, 0.06, 2.85).bump(0.55, 0.7)
+  .shot(2.90, 540, 995, 1.44, 0.08, 1.80);
+
+film.caption(0.550, 2.950, "ទិង! ប្រាក់ខែចូលគណនីហើយ!", C_BRO);
+film.caption(2.950, 4.475, "ថ្ងៃនេះខ្ញុំដូចសេដ្ឋីអញ្ចឹង!", C_BRO);
+
+/* =========================================================================
+   SCENE 2 (4.70 - 18.55): Minute 1 — ពូម្ចាស់ផ្ទះ Demands Rent Immediately!
+   ========================================================================= */
+const s2 = film.scene(4.70, 18.55);
+BG.street(s2);
+
+const bro2 = s2.actor("bro", { x: 755, y: 1418, scale: 1.0, face: "smug", look: -1, pose: "hips", flip: -1 });
+bro2.hold(PROPS.phone, "R");
+bro2
+  .take(4.80, "shock")
+  .pose(4.85, "shrug")
+  .face(7.60, "worried")
+  .face(13.80, "smug")
+  .pose(13.85, "phone")
+  .talk(13.871, 18.168)
+  .jump(15.10, 50)
+  .pose(16.10, "hips")
+  .face(16.15, "happy");
+
+// Uncle Landlord zooms in immediately waving rent receipt!
+const uncle2 = s2.actor("uncle", { x: -200, y: 1418, scale: 1.02, face: "happy", look: 1, pose: "wave" });
+uncle2.hold(`<g transform="translate(10,36) scale(.62)">${RENT_RECEIPT}</g>`, "L");
+uncle2
+  .walk(5.15, 0.95, 305)
+  .pose(6.20, "point")
+  .face(6.25, "smug")
+  .talk(9.663, 13.571)
+  .pose(9.68, "wave")
+  .face(9.68, "happy")
+  .pose(11.40, "point")
+  .face(15.20, "laugh")
+  .pose(15.20, "cheer")
+  .jump(15.25, 75);
+
+// Bank transfer cash bills swoosh straight from Bro into Uncle's hands at 15.10!
+for (let i = 0; i < 4; i++) {
+  s2.prop(BILL_CASH, { x: 690, y: 1080, scale: 0, rotate: -15 + i * 8 }, 1.08)
+    .set(15.05 + i * 0.08, 0.10, { scale: 0.82 }, "back")
+    .set(15.15 + i * 0.08, 0.36, { x: 315, y: 1060 - i * 18, rotate: 12 }, "inOut")
+    .set(15.55 + i * 0.08, 0.16, { scale: 0 });
+}
+
+s2.shot(4.70, 540, 965, 1.02, 0.05, 2.8).bump(4.72, 0.65)
+  .shot(7.50, 340, 995, 1.46, 0.07, 2.2)
+  .shot(9.65, 345, 995, 1.54, 0.06, 2.1)
+  .shot(11.75, 540, 975, 1.05, 0.05, 2.1)
+  .shot(13.85, 735, 995, 1.48, 0.07, 1.25)
+  .shot(15.05, 540, 975, 1.06, 0.06, 3.5).bump(15.10, 0.65);
+
+film.caption(5.175, 9.363, "នាទីទី ១! ពូម្ចាស់ផ្ទះផ្ញើសារមកភ្លាម<br>មិនទាន់បានដកដង្ហើមផង!", C_NARR);
+film.caption(9.663, 13.571, "អេ ប្រូ! ប្រាក់ខែចេញហើយមែនទេ?<br>បង់ថ្លៃបន្ទប់ជួលផងណា!", C_UNCLE);
+film.caption(13.871, 18.168, "បាទ ពូ! បាញ់ជូនភ្លាម!<br>ប៉ុណ្ណឹងមិនអីទេ លុយខ្ញុំនៅសល់ច្រើន!", C_BRO);
+
+/* =========================================================================
+   SCENE 3 (18.55 - 23.45): Minute 2 — Electric, Water & Wi-Fi Bill Combo!
+   ========================================================================= */
+const s3 = film.scene(18.55, 23.45);
+s3.prop(`<defs><radialGradient id="billBg" cx=".5" cy=".45" r=".72"><stop offset="0%" stop-color="#eff6ff"/><stop offset="100%" stop-color="#93c5fd"/></radialGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#billBg)"/>
+  <rect x="-300" y="1385" width="1680" height="750" fill="#60a5fa" opacity=".32"/>
+  <path d="M-300,1385 H1400" stroke="${INK}" stroke-width="7"/>`, {}, 0);
+s3.prop(SPEED_LINES, { x: 540, y: 920, loop: t => ({ rotate: -t * 20 }) }, 0.2);
+
+const bro3 = s3.actor("bro", { x: 540, y: 1418, scale: 1.0, face: "normal", look: -1, pose: "phone" });
+bro3.hold(PROPS.phone, "R");
+bro3
+  .take(19.65, "shock").shake(19.65, 0.6, 0.85)
+  .look(20.55, 1).pose(20.55, "shrug").face(20.55, "worried")
+  .take(21.55, "shock").pose(21.60, "ears").face(21.75, "cry").shake(21.60, 1.6, 0.8);
+
+// Three utility bills slam onto screen left, top-right, right!
+s3.prop(ELECTRIC_BILL, { x: 225, y: 990, scale: 0, loop: t => ({ rotate: 6 * Math.sin(t * 11) }) }, 1.06)
+  .set(19.65, 0.24, { scale: 1.18 }, "back");
+s3.prop(WATER_BILL, { x: 855, y: 825, scale: 0, loop: t => ({ rotate: -5 * Math.sin(t * 9) }) }, 1.07)
+  .set(20.55, 0.24, { scale: 1.08 }, "back");
+s3.prop(WIFI_BILL, { x: 855, y: 1125, scale: 0, loop: t => ({ rotate: 5 * Math.sin(t * 10) }) }, 1.08)
+  .set(21.55, 0.24, { scale: 1.15 }, "back");
+
+s3.shot(18.55, 540, 960, 1.02, 0.05, 1.1)
+  .shot(19.65, 510, 965, 1.10, 0.06, 1.9).bump(19.65, 0.95).bump(20.55, 0.7)
+  .shot(21.55, 540, 965, 1.06, 0.08, 1.9).bump(21.55, 0.9);
+
+film.caption(18.918, 23.087, "នាទីទី ២! បង់ថ្លៃភ្លើង បង់ថ្លៃទឹក<br>ហើយបង់ថ្លៃ Wi-Fi មួយឈុតទៀត!", C_NARR);
+
+/* =========================================================================
+   SCENE 4 (23.45 - 33.40): Minute 3 & 4 — Meng Ambush & One Iced Coffee!
+   ========================================================================= */
+const s4 = film.scene(23.45, 33.40);
+BG.street(s4);
+
+const bro4 = s4.actor("bro", { x: 325, y: 1418, scale: 1.0, face: "worried", look: 1, pose: "rest" });
+bro4
+  .take(23.60, "shock")
+  .face(25.20, "worried")
+  .pose(25.25, "beg")
+  .talk(28.270, 33.028)
+  .face(28.30, "cry")
+  .pose(28.35, "phone")
+  .shake(29.25, 0.65, 0.85)
+  // After paying Meng, Bro cheers up and gets ONE iced coffee!
+  .face(30.72, "happy")
+  .pose(30.75, "cheer")
+  .walk(30.80, 0.90, 540)
+  .face(31.70, "smug")
+  .pose(31.75, "hips");
+
+// Meng leaps in with giant upright $160 IOU note!
+const meng4 = s4.actor("meng", { x: 1240, y: 1418, scale: 1.02, face: "smug", look: -1, pose: "point", flip: -1 });
+meng4
+  .walk(23.45, 0.85, 775)
+  .jump(24.30, 65)
+  .talk(23.837, 27.970)
+  .pose(24.35, "point")
+  .face(26.10, "laugh")
+  .pose(26.15, "scold")
+  .face(29.30, "laugh")
+  .pose(29.30, "cheer")
+  .jump(29.35, 95)
+  .walk(30.15, 0.85, 1340);
+
+// Upright crystal-readable IOU slip popping right beside Meng's pointing hand!
+s4.prop(IOU_NOTE, { x: 565, y: 1030, scale: 0, loop: t => ({ rotate: 6 * Math.sin(t * 10) }) }, 1.09)
+  .set(24.25, 0.26, { scale: 1.08 }, "back")
+  .set(29.20, 0.18, { scale: 0 });
+
+// HUGE stack of cash flies from Bro to Meng at 29.25 (-$160!)
+for (let i = 0; i < 6; i++) {
+  s4.prop(BILL_CASH, { x: 385, y: 1080, scale: 0, rotate: -20 + i * 7 }, 1.08)
+    .set(29.18 + i * 0.06, 0.09, { scale: 0.88 }, "back")
+    .set(29.27 + i * 0.06, 0.34, { x: 765, y: 1045 - i * 16, rotate: 16 }, "inOut")
+    .set(29.65 + i * 0.06, 0.14, { scale: 0 });
+}
+
+// One shiny iced coffee pops into Bro's hand at 31.30!
+s4.prop(PROPS.coffee, { x: 655, y: 1095, scale: 0, loop: t => ({ rotate: 6 * Math.sin(t * 7) }) }, 1.10)
+  .set(31.25, 0.28, { scale: 1.48 }, "back");
+
+s4.shot(23.45, 540, 965, 1.02, 0.05, 1.9).bump(23.48, 0.6)
+  .shot(25.35, 735, 995, 1.48, 0.07, 2.5)
+  .shot(27.90, 540, 975, 1.05, 0.05, 2.8).bump(29.25, 1.05)
+  .shot(30.72, 540, 985, 1.32, 0.08, 2.68).bump(31.30, 0.45);
+
+film.caption(23.837, 27.970, "អេ ប្រូ! កុំភ្លេចលុយដែលខ្ចីខ្ញុំ<br>ខែមុនផងណា! បាញ់មក!", C_MENG);
+film.caption(28.270, 30.720, "អូយ! បាញ់សងអា ម៉េង រួចហើយ!", C_BRO);
+film.caption(30.720, 33.028, "ហ៊ឹម... ទៅទិញកាហ្វេទឹកកក<br>មួយកែវសិន!", C_BRO);
+
+/* =========================================================================
+   SCENE 5 (33.40 - 43.45): Minute 5 — Coffee Sip -> DRAMATIC $11.50 SHOCK!
+   ========================================================================= */
+const s5 = film.scene(33.40, 43.45);
+BG.room(s5, { wall: "#ffedd5" });
+
+const bro5 = s5.actor("bro", { x: 540, y: 1418, scale: 1.05, face: "happy", look: 0, pose: "rest" });
+bro5.hold(PROPS.phone, "R");
+bro5
+  // Happy coffee sip (33.4 - 35.8)
+  .set(33.45, 0.25, { nod: -10 }).set(33.85, 0.25, { nod: 0 })
+  .face(33.85, "laugh")
+  // Checks phone balance (35.8 - 37.8)
+  .pose(35.85, "phone")
+  .look(35.95, 1)
+  .face(36.30, "normal")
+  // AFTER THE $11.50 INSERT -> TOTAL SHOCK & MELTDOWN!
+  .take(38.75, "shock")
+  .talk(38.788, 43.263)
+  .pose(38.80, "ears")
+  .face(38.80, "shock")
+  .shake(38.82, 4.4, 0.92)
+  .face(40.80, "cry")
+  .pose(40.85, "shrug");
+
+// Iced coffee cup floating happily by Bro's left hand, then drops on shock at 38.75!
+s5.prop(PROPS.coffee, { x: 385, y: 1095, scale: 1.38 }, 1.08)
+  .set(33.40, 0.22, { y: 1020, rotate: 16 }, "out")
+  .set(33.80, 0.22, { y: 1095, rotate: 0 }, "inOut")
+  .set(38.75, 0.28, { y: 1410, x: 280, rotate: -72 }, "in");
+
+// Giant "25 days left" calendar spins in at 40.65!
+s5.prop(CALENDAR_25, { x: 845, y: 925, scale: 0, loop: t => ({ rotate: 6 * Math.sin(t * 9) }) }, 1.06)
+  .set(40.65, 0.28, { scale: 1.18 }, "back");
+
+s5.shot(33.40, 540, 985, 1.18, 0.08, 2.4)
+  .shot(35.80, 560, 1005, 1.50, 0.10, 2.0)
+  .shot(38.75, 540, 995, 1.56, 0.08, 1.9).bump(38.78, 1.25)
+  .shot(40.65, 540, 970, 1.06, 0.07, 2.8).bump(40.70, 0.7);
+
+// INSERT SCENE 5B (37.80 - 38.75): Dramatic crimson pulse behind full-screen $11.50 phone!
+const s5b = film.scene(37.80, 38.75);
+s5b.prop(`<defs><radialGradient id="shockBg" cx=".5" cy=".45" r=".7"><stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/></radialGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#shockBg)"/>`, {}, 0);
+s5b.prop(SPEED_LINES, { x: 540, y: 860, loop: t => ({ rotate: t * 35 }) }, 0.3);
+s5b.shot(37.80, 540, 960, 1.0, 0.08, 0.95).bump(37.85, 1.25);
+
+film.caption(33.828, 37.788, "នាទីទី ៥! ទើបផឹកកាហ្វេបានមួយក្អឹក<br>ប្រូបើកមើលលុយក្នុងទូរស័ព្ទ...", C_NARR);
+film.caption(38.788, 43.263, "ហ្អា?! នៅសល់ប៉ុណ្ណឹង?!<br>នៅសល់ ២៥ ថ្ងៃទៀតទើបដល់ចុងខែណា!", C_BRO);
+
+/* =========================================================================
+   SCENE 6 (43.45 - 47.75): Instant Noodle Survival Math!
+   ========================================================================= */
+const s6 = film.scene(43.45, 47.75);
+BG.room(s6, { wall: "#dbeafe" });
+
+const bro6 = s6.actor("bro", { x: 540, y: 1418, scale: 1.02, face: "worried", look: -1, pose: "think" });
+bro6
+  .look(44.5, 1)
+  .look(45.5, -1)
+  .face(45.8, "sad")
+  .pose(46.0, "shrug")
+  .shake(46.0, 1.6, 0.5);
+
+// Giant chunky calculator + orbiting instant noodle cups!
+s6.prop(CALCULATOR, { x: 250, y: 1120, scale: 0, loop: t => ({ rotate: 4 * Math.sin(t * 8) }) }, 1.06)
+  .set(43.65, 0.28, { scale: 1.15 }, "back");
+
+for (let i = 0; i < 3; i++) {
+  s6.prop(PROPS.noodles, {
+    x: 825 + (i === 1 ? -95 : 0), y: 865 + i * 165, scale: 0,
+    loop: t => ({ y: 12 * Math.sin(t * 5 + i * 2), rotate: 7 * Math.sin(t * 4 + i) })
+  }, 1.07).set(44.20 + i * 0.28, 0.26, { scale: 1.18 }, "back");
+}
+
+s6.shot(43.45, 540, 975, 1.04, 0.06, 2.2)
+  .shot(45.65, 540, 995, 1.36, 0.08, 2.1);
+
+film.caption(43.563, 44.850, "ពីសេដ្ឋី ៥ នាទីមុន...", C_NARR);
+film.caption(44.850, 47.629, "ឥឡូវប្រូអង្គុយគិតលេខ<br>មីកញ្ចប់មួយកញ្ចប់ថ្លៃប៉ុន្មាន!", C_NARR);
+
+/* =========================================================================
+   SCENE 7 (47.75 - 51.45): DRAMATIC SUNSET FAREWELL — WINGED MONEY FLIES AWAY!
+   ========================================================================= */
+const s7 = film.scene(47.75, 51.45);
+s7.prop(`<defs><linearGradient id="sunBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="48%" stop-color="#c2410c"/><stop offset="82%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#sunBg)"/>
+  <circle cx="760" cy="740" r="190" fill="#fef08a" opacity=".28"/>
+  <circle cx="760" cy="740" r="118" fill="#fef9c3"/>
+  <rect x="-300" y="1385" width="1680" height="750" fill="#7c2d12" stroke="${INK}" stroke-width="7"/>`, {}, 0);
+
+// Bro tearfully holding empty wallet & waving goodbye to his winged banknote (cleanly above caption band!)
+const bro7 = s7.actor("bro", { x: 345, y: 1365, scale: 1.02, face: "cry", look: 1, pose: "wave" });
+bro7.hold(`<g transform="translate(8,26) scale(.86)">${EMPTY_WALLET}</g>`, "L");
+bro7
+  .talk(48.479, 50.239)
+  .set(48.50, 0.35, { nod: -8 })
+  .set(50.30, 0.45, { lean: 10, nod: 14 });
+
+// Tiny instant noodle cup resting at Bro's feet cleanly above caption
+s7.prop(PROPS.noodles, { x: 175, y: 1345, scale: 0.96 }, 1.02);
+
+// Adorable winged banknote floating upward into the sunset!
+s7.prop(WINGED_MONEY, {
+  x: 470, y: 1060, scale: 0.92,
+  loop: t => ({ y: 14 * Math.sin(t * 14), rotate: 8 * Math.sin(t * 7) })
+}, 1.08)
+  .set(47.80, 3.40, { x: 835, y: 520, scale: 0.64 }, "inOut");
+
+// Golden farewell sparkles trailing the winged banknote
+for (let i = 0; i < 4; i++) {
+  s7.prop(STAR, {
+    x: 520 + i * 85, y: 950 - i * 110, scale: 0,
+    loop: t => ({ rotate: t * 90 + i * 40, y: 10 * Math.sin(t * 5 + i) })
+  }, 1.04).set(48.10 + i * 0.45, 0.25, { scale: 0.52 }, "back");
+}
+
+s7.shot(47.75, 540, 965, 1.02, 0.06, 0.85)
+  .shot(48.55, 395, 965, 1.32, 0.07, 1.45)
+  .shot(50.00, 540, 945, 1.02, 0.06, 1.45);
+
+film.caption(48.479, 50.400, "ជួបគ្នាខែក្រោយណា លុយខ្ញុំ!", C_BRO);
+
+/* =========================================================================
+   SCENE 8 (51.45 - 53.50): Clean Youth-Culture Sroknh Comedy Universe Outro
+   ========================================================================= */
+const s8 = film.scene(51.45, DUR);
+s8.prop(`<defs><linearGradient id="outBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#041447"/><stop offset="60%" stop-color="#062175"/><stop offset="100%" stop-color="#c2410c"/></linearGradient></defs>
+  <rect x="-200" y="-200" width="1480" height="2320" fill="url(#outBg)"/>
+  <rect x="-200" y="1435" width="1480" height="650" fill="#f2c078" stroke="${INK}" stroke-width="8"/>`, {}, 0);
+
+for (let i = 0; i < 6; i++) {
+  s8.prop(STAR, {
+    x: 115 + i * 170, y: 170 + (i % 2) * 85, scale: 0.56,
+    loop: t => ({ rotate: t * 75 + i * 45, y: 10 * Math.sin(t * 4 + i) })
+  }, 0.5);
+}
+
+const bOut = s8.actor("bro", { x: 245, y: 1475, scale: 0.86, face: "laugh", look: 1, pose: "wave" });
+const uOut = s8.actor("uncle", { x: 540, y: 1475, scale: 0.86, face: "laugh", look: 0, pose: "cheer" });
+const mOut = s8.actor("meng", { x: 835, y: 1475, scale: 0.86, face: "laugh", look: -1, pose: "wave", flip: -1 });
+[bOut, uOut, mOut].forEach((a, i) => {
+  const y = a.c.y.start;
+  a.c.y.start = 2250;
+  a.set(51.52 + i * 0.06, 0.34, { y }, "back").jump(52.15, 55);
+});
+s8.shot(51.45, 540, 960, 1.0, 0.04, 2.05);
+
+/* =========================================================================
+   DIAGONAL SROKNH COLOUR WIPES + SUBTLE VIGNETTE OVERLAY
+   ========================================================================= */
+const topFx = film.scene(0, DUR);
+topFx.prop(`<defs><radialGradient id="vig" cx=".5" cy=".45" r=".78"><stop offset=".64" stop-color="#1a0d1c" stop-opacity="0"/><stop offset="1" stop-color="#1a0d1c" stop-opacity=".22"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#vig)"/>`, {}, 0);
+[4.70, 18.55, 23.45, 33.40, 43.45, 47.75, 51.45].forEach(t => {
+  [["#062175", 0], ["#f4772a", 0.05]].forEach(([c, d]) => {
+    topFx.prop(`<path d="M-900,-100 H700 L900,2020 H-700Z" fill="${c}"/>`, { x: -1500 }, 0)
+      .set(t - 0.16 + d, 0.38, { x: 2700 }, "linear");
+  });
+});
+
+/* =========================================================================
+   DETERMINISTIC HUD SYNC + LIVE DRAINING PAYDAY BALANCE METER
+   ========================================================================= */
+const el = id => document.getElementById(id);
+const showPop = (node, t, a, b) => {
+  const on = t >= a && t < b;
+  node.style.display = on ? "block" : "none";
+  if (on) {
+    const p = Math.min(1, (t - a) / 0.22);
+    const sc = 0.74 + 0.26 * (1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2));
+    node.style.transform = `scale(${sc.toFixed(3)})`;
+  }
+};
+
+// Smooth deterministic balance interpolation across each payday deduction
+const stepsBal = [
+  [0.00, 350.00],
+  [15.05, 350.00], [15.55, 230.00],   // Rent -$120
+  [19.60, 230.00], [19.95, 205.00],   // Electric -$25
+  [20.50, 205.00], [20.85, 195.00],   // Water -$10
+  [21.50, 195.00], [21.85, 175.00],   // Wi-Fi -$20
+  [29.20, 175.00], [29.75, 15.00],    // Meng debt -$160
+  [31.25, 15.00],  [31.65, 11.50],    // Iced coffee -$3.50
+  [53.50, 11.50]
+];
+function balanceAt(t) {
+  for (let i = 0; i < stepsBal.length - 1; i++) {
+    const [t0, v0] = stepsBal[i], [t1, v1] = stepsBal[i + 1];
+    if (t <= t1) {
+      if (t1 <= t0) return v1;
+      const p = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+      return v0 + (v1 - v0) * p;
+    }
+  }
+  return 11.50;
+}
+
+function clockTextAt(t) {
+  if (t < 4.70) return "00:00";
+  if (t < 18.55) return "00:01";
+  if (t < 23.45) return "00:02";
+  if (t < 30.72) return "00:03";
+  if (t < 33.40) return "00:04";
+  return "00:05";
+}
+
+const deducts = [
+  [15.10, 17.50, "-$120 បន្ទប់ជួល!"],
+  [19.65, 21.45, "-$35 ភ្លើង និងទឹក!"],
+  [21.55, 23.35, "-$20 Wi-Fi!"],
+  [29.25, 31.15, "-$160 សងលុយ ម៉េង!"],
+  [31.30, 33.25, "-$3.50 កាហ្វេទឹកកក!"]
+];
+
+const origDraw = film.draw.bind(film);
+film.draw = function (t) {
+  origDraw(t);
+  el("logo").style.display = t < 51.45 ? "flex" : "none";
+
+  // Show live wallet meter everywhere except the full-screen $11.50 phone insert & outro
+  const showWallet = t >= 0.35 && !(t >= 37.80 && t < 38.75) && t < 47.75;
+  el("walletHud").style.display = showWallet ? "block" : "none";
+  if (showWallet) {
+    const bal = balanceAt(t);
+    const pct = Math.max(3, (bal / 350) * 100);
+    const col = bal > 180 ? "#047857" : (bal > 80 ? "#b45309" : "#b91c1c");
+    el("wClock").textContent = clockTextAt(t);
+    el("wMoney").textContent = "$" + bal.toFixed(2);
+    el("wMoney").style.color = col;
+    el("wFill").style.width = pct.toFixed(1) + "%";
+    el("wFill").style.background = col;
+  }
+
+  showPop(el("hudEp2"), t, 0.40, 2.95);
+
+  // Active deduction badge
+  let dMatch = null;
+  for (const d of deducts) {
+    if (t >= d[0] && t < d[1]) { dMatch = d; break; }
+  }
+  const dNode = el("deductPop");
+  if (dMatch) {
+    el("deductText").textContent = dMatch[2];
+    showPop(dNode, t, dMatch[0], dMatch[1]);
+  } else {
+    dNode.style.display = "none";
+  }
+
+  // Dramatic full-screen $11.50 banking app insert
+  const shockOn = t >= 37.80 && t < 38.75;
+  el("hudBankShock").style.display = shockOn ? "block" : "none";
+  if (shockOn) {
+    const p = Math.min(1, (t - 37.80) / 0.16);
+    const sc = 0.80 + 0.24 * p + 0.025 * Math.sin(t * 40);
+    el("hudBankShock").style.transform = `scale(${sc.toFixed(3)})`;
+  }
+
+  showPop(el("hudNoodleMath"), t, 44.30, 47.60);
+
+  // Clean centered Youth-Culture End Card (after wipe clears!)
+  const outroOn = t >= 51.62 && t <= DUR;
+  el("hudOutro").style.display = outroOn ? "flex" : "none";
+  if (outroOn) {
+    const p = Math.min(1, (t - 51.62) / 0.25);
+    el("hudOutro").style.transform = `scale(${(0.84 + 0.16 * p).toFixed(3)})`;
+    const pulse = 1 + 0.04 * Math.sin(((t - 51.62) / 0.6) * Math.PI);
+    el("outroFollow").style.transform = `scale(${pulse.toFixed(3)})`;
+  }
+};
+
+film.start();
+</script>
+</body>
+</html>

@@ -6,6 +6,9 @@ Design a narrator (makes candidates in voices/candidates/ to choose from):
 Read a script, one sentence per line (makes OUTPUT.wav and OUTPUT.srt):
     tools/voxcpm/bin/python tools/khmer_voice.py read scary script.txt OUTPUT.wav
 
+For several speakers, start a line with a narrator name: "funny-a: ...". Lines
+without a name use the narrator in the command.
+
 Narrators are described in voices/voices.json. The chosen sound is voices/NAME.wav.
 """
 import json
@@ -38,13 +41,17 @@ def main(args):
     if len(args) < 2 or args[0] not in ("design", "read"):
         raise SystemExit(__doc__)
     command, name, *rest = args
-    voice = json.loads((VOICES / "voices.json").read_text(encoding="utf-8"))[name]
+    voices = json.loads((VOICES / "voices.json").read_text(encoding="utf-8"))
+    voice = voices[name]
     if command == "read":
         script, target = Path(rest[0]), Path(rest[1])
-        lines = [x.strip() for x in script.read_text(encoding="utf-8").splitlines() if x.strip()]
-        narrator = VOICES / f"{name}.wav"
-        if not narrator.exists():
-            raise SystemExit(f"No saved narrator at {narrator}. Run design first.")
+        lines = []
+        for x in filter(None, map(str.strip, script.read_text(encoding="utf-8").splitlines())):
+            who, colon, words = x.partition(":")
+            lines.append((who, words.strip()) if colon and who in voices else (name, x))
+        for who in {who for who, _ in lines}:
+            if not (VOICES / f"{who}.wav").exists():
+                raise SystemExit(f"No saved narrator at {VOICES / who}.wav. Run design first.")
 
     model = VoxCPM.from_pretrained(
         str(ROOT / "tools/models/voxcpm2"), load_denoiser=False, local_files_only=True, optimize=False)
@@ -59,11 +66,14 @@ def main(args):
         return
 
     parts, blocks, now = [], [], 0.0
-    for i, line in enumerate(lines, 1):
+    for i, (who, line) in enumerate(lines, 1):
+        voice = voices[who]
+        # A recorded person sounds closer when the model also gets a clip and its exact words
+        more = {"prompt_wav_path": str(VOICES / voice["prompt"]), "prompt_text": voice["prompt_text"]} if "prompt" in voice else {}
         torch.manual_seed(i)
         wav = trim(model.generate(
-            text=f"({voice['style']}){line}", reference_wav_path=str(narrator),
-            cfg_value=2.0, inference_timesteps=10), rate)
+            text=f"({voice['style']}){line}" if voice["style"] else line, reference_wav_path=str(VOICES / f"{who}.wav"),
+            cfg_value=2.0, inference_timesteps=voice.get("steps", 10), **more), rate)
         length = len(wav) / rate
         blocks.append(f"{i}\n{stamp(now)} --> {stamp(now + length)}\n{line}\n")
         parts += [wav, np.zeros(int(voice["pause"] * rate), dtype=wav.dtype)]

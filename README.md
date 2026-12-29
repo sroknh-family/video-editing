@@ -8,7 +8,13 @@ Make and edit Khmer videos by telling an AI agent what you want.
 2. Say what you want, in Khmer or English. For example: *"Make a 30-second scary story for TikTok about an old well. Use the scary narrator."*
 3. Check each step below before the AI continues.
 
-## Workflow
+## Daily video
+
+Say **"make me a video"**. The AI looks for a trend and shows three funny ideas. You choose one, approve the Khmer script, and get a finished cartoon video with moving characters.
+
+Paste popular posts into [docs/STORIES.md](docs/STORIES.md). The AI cannot reliably see what is viral on Facebook by itself.
+
+## Workflow for other videos
 
 | Step | The AI makes | You check | Saved in the video's folder |
 |---|---|---|---|
@@ -35,7 +41,7 @@ Give feedback with times: *"At 0:12, make the text bigger."*
 |---|---|
 | `input/` | Your clips, photos and music. The AI never changes them. |
 | `references/` | Videos whose style you like, with a `style.md` for each |
-| `projects/` | One folder per video. Copy `_template` to start. |
+| `projects/` | One folder per video. Copy `_template` to start, or `_motion-template` for moving characters. |
 | `voices/` | Saved narrators |
 | `output/` | Finished videos |
 | `remotion/`, `tools/` | Code and AI models |
@@ -46,6 +52,7 @@ Give feedback with times: *"At 0:12, make the text bigger."*
 ## More help
 
 - [docs/GUIDE.md](docs/GUIDE.md): giving references, the AI workflow, and how editing works
+- [docs/STORIES.md](docs/STORIES.md): trend links, ideas, and stories already made
 - [docs/SETUP.md](docs/SETUP.md): installing the tools, and commands
 - [docs/MODELS.md](docs/MODELS.md): why these Khmer models were chosen
 - [PROGRESS.md](PROGRESS.md): what is done and what is next

@@ -16,5 +16,13 @@
     "style": "lively, playful and cheerful",
     "sample": "ស្ដាប់ខ្ញុំសិន រឿងនេះគួរឱ្យអស់សំណើចណាស់!",
     "pause": 0.3
+  },
+  "my-voice": {
+    "description": "A real person's own voice, used with their permission. The sound files are only on their Mac.",
+    "style": "",
+    "prompt": "my-voice-b.wav",
+    "prompt_text": "មនុស្សគ្រប់គ្នាមើលមកខ្ញុំ ហើយសើចឡើងចុកពោះ។ តែមិនអីទេ! ខ្ញុំញញឹម ហើយប្រាប់គេថា នេះជាម៉ូដថ្មី! ចុះបងប្អូនវិញ ធ្លាប់ភ្លេចអ្វីដែលគួរឱ្យអស់សំណើចទេ?",
+    "steps": 16,
+    "pause": 0.3
   }
 }
