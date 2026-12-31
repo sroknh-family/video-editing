@@ -27,6 +27,7 @@ references/**/*
 !references/**/
 !references/**/*.md
 projects/**/drafts/
+projects/**/assets/song/
 voices/candidates/
 *.mp4
 *.mov

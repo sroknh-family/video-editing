@@ -75,13 +75,15 @@ const FACE = {
   worry: { eye: "ring", mouth: "wave", brow: -.55, up: 3 }, smug: { eye: "half", mouth: "smirk", brow: .1, one: 5 },
   bored: { eye: "half", mouth: "flat", brow: 0 }, dead: { eye: "half", mouth: "flat", brow: -.12 },
   sad: { eye: "dot", mouth: "frown", brow: -.58, up: 2 }, soft: { eye: "dot", mouth: "smile", brow: -.28, up: 1 },
+  gloom: { eye: "wet", mouth: "frown", brow: -.75, up: -2.5, low: 1 }, cry: { eye: "shut", mouth: "frown", brow: -.8, up: -2.5, low: 1 },
+  sob: { eye: "shut", mouth: "wail", brow: -1, up: -3, low: 1 },
   pout: { eye: "half", mouth: "frown", brow: .38, up: -1 },
   hurt: { eye: "tight", mouth: "wave", brow: -.45 }, blank: { eye: "ring", mouth: "flat", brow: 0, up: 5 },
   focus: { eye: "dot", mouth: "flat", brow: .35, up: -1 },
 };
 
 function face(c, L, s, h) {
-  const F = FACE[s.face] || FACE.calm, x = (s.turn || 0) * h.a * .36, lx = (s.look || 0) * 2.6, ly = (s.lookY || 0) * 2.6, d = L.eye || 9.5, y = L.ey ?? 0, blink = s.blink && !/arc|tight/.test(F.eye || "dot");
+  const F = FACE[s.face] || FACE.calm, x = (s.turn || 0) * h.a * .36, lx = (s.look || 0) * 2.6, ly = (s.lookY || 0) * 2.6, d = L.eye || 9.5, y = (L.ey ?? 0) + (s.bow || 0), blink = s.blink && !/arc|tight|shut/.test(F.eye || "dot");
   c.save(); c.translate(x, y);
   for (const q of [-1, 1]) {
     const ex = q * d * (1 - .14 * q * (s.turn || 0) * q), up = (F.up || 0) + (q > 0 ? F.one || 0 : 0), k = F.eye || "dot";
@@ -92,12 +94,23 @@ function face(c, L, s, h) {
     else if (k === "ring") { el(c, 0, 0, 6.2, 6.8, "#fff", 2.2); el(c, lx * .9, ly * .9, 2, 2.2, INK, 0); }
     else if (k === "arc") { c.strokeStyle = INK; c.lineWidth = 2.7; c.beginPath(); c.arc(0, 2.5, 5, PI + .25, -.25); c.stroke(); }
     else if (k === "half") { el(c, lx, 1.2, 3.5, 3.3, INK, 0); c.fillStyle = L.skin || "#fff"; c.fillRect(-7, -5, 14, 5.4); ln(c, 2.4, INK, -5.6, .2, 5.6, .2); }
+    else if (k === "shut") { c.strokeStyle = INK; c.lineWidth = 2.7; c.beginPath(); c.arc(0, -2.5, 5, .3, PI - .3); c.stroke(); }
+    else if (k === "wet") { el(c, lx, ly + 1, 3.4, 3.9, INK, 0); el(c, lx + 1.1, ly - .6, 1.2, 1.2, "#fff", 0); el(c, lx - .8, ly + 2.6, 1.7, 1, "#8fd8ff", 0); ln(c, 2.2, INK, -5, q > 0 ? -3.6 : -1.6, 5, q > 0 ? -1.6 : -3.6); }
     else if (k === "tight") { ln(c, 2.6, INK, -4 * q, -4, 3 * q, 0, -4 * q, 4); }
     if (L.lash && k !== "arc") { ln(c, 1.7, INK, q * 4, -3.5, q * 7.5, -6); ln(c, 1.7, INK, q * 5, -1, q * 8.5, -2.5); }
     // Glistening soft tear (1) or comic happy waterfall tears (2)!
     if (s.tear) {
       const u = ((s.t || 0) * 1.4 + (q > 0 ? .5 : 0)) % 1;
-      if (s.tear >= 2) {
+      if (s.tear === 3) { // full crying: two wet streams that never stop, and drops falling from the chin
+        const w = 2.1 + .5 * sin((s.t || 0) * 7 + q);
+        c.fillStyle = "rgba(140,216,255,.80)"; c.beginPath(); c.moveTo(-w * .6, 3.5); c.quadraticCurveTo(-w - q * .6, 13, q * 1.4 - w, 24); c.lineTo(q * 1.4 + w, 24); c.quadraticCurveTo(w - q * .6, 13, w * .6, 3.5); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,255,255,.85)"; const g = ((s.t || 0) * .9 + (q > 0 ? .4 : 0)) % 1; c.beginPath(); c.ellipse(q * g * 1.2, 5 + g * 17, 1, 2.4, 0, 0, 7); c.fill();
+        for (const k of [0, .5]) { const v = ((s.t || 0) * .95 + k + (q > 0 ? .27 : 0)) % 1; c.globalAlpha = 1 - v * v; el(c, q * 1.4, 24 + v * v * 46, 2.6, 3.8, "#a4e4ff", 1.2); c.globalAlpha = 1; }
+      } else if (s.tear === 1.5) { // quiet crying: a wet line and slow drops from both eyes
+        c.fillStyle = "rgba(130,212,255,.55)"; c.beginPath(); c.roundRect(-1.5, 4, 3, 15, 1.5); c.fill();
+        const v = ((s.t || 0) * .55 + (q > 0 ? .5 : 0)) % 1;
+        c.globalAlpha = 1 - max(0, v - .75) * 4; el(c, 0, 5 + v * 17, 2.7, 3.7, "#94dfff", 1.3); c.globalAlpha = 1;
+      } else if (s.tear >= 2) {
         c.fillStyle = "rgba(120,210,255,.85)";
         c.beginPath(); c.roundRect(-2.6, 4, 5.2, 16 + 4 * sin((s.t || 0) * 16), 2.5); c.fill();
         el(c, 0, 8 + u * 16, 2.6, 3.6, "#a4e4ff", 1.2);
@@ -113,7 +126,9 @@ function face(c, L, s, h) {
   const m = s.talk > .06 ? "talk" : F.mouth || "flat", my = 13, o = clamp(s.talk || 0), wide = /happy|laugh|grin/.test(s.face) ? 1.25 : /rage|angry/.test(s.face) ? 1.2 : 1;
   c.translate(0, my);
   if (L.stache) { fs(c, path(c, "M0,-4 C5,-9 13,-6 17,1 C10,2 5,1 0,-1 C-5,1 -10,2 -17,1 C-13,-6 -5,-9 0,-4Z"), INK, 0); c.translate(0, 4.5); }
-  if (m === "talk" || m === "laugh") {
+  if (m === "talk" && F.low) {
+    const b = 2 + 6 * o, p = path(c, `M-6.5,${3 + b * .4} Q-5,${-b} 0,${-b} Q5,${-b} 6.5,${3 + b * .4} Q0,${b * .5} -6.5,${3 + b * .4}Z`); fs(c, p, "#7a1428", 2.2);
+  } else if (m === "talk" || m === "laugh") {
     const a = m === "laugh" ? 9 : 6.6 * wide, b = m === "laugh" ? 8 : 1.5 + 8 * o, p = path(c, `M${-a},-2 Q0,-4 ${a},-2 Q${a * .9},${b * 1.5} 0,${b * 1.55} Q${-a * .9},${b * 1.5} ${-a},-2Z`);
     fs(c, p, "#7a1428", 0); inside(c, p, () => { el(c, 0, b * 1.65, a * .7, b * .75, "#ff7f86", 0); c.fillStyle = "#fff"; c.fillRect(-a, -5, 2 * a, 4.4); }); fs(c, p, null, 2.2);
   } else if (m === "flat") ln(c, 2.4, INK, -4.5, 0, 4.5, 0);
@@ -121,7 +136,10 @@ function face(c, L, s, h) {
   else if (m === "smirk") qd(c, 2.5, INK, -5, 1, 3, 3.5, 7, -3);
   else if (m === "frown") qd(c, 2.5, INK, -6, 3, 0, -4.5, 6, 3);
   else if (m === "o") el(c, 0, 2, 4, 5, "#7a1428", 2.2);
-  else if (m === "wave") { c.strokeStyle = INK; c.lineWidth = 2.3; c.beginPath(); c.moveTo(-8, 1); for (let i = 0; i < 4; i++) c.quadraticCurveTo(-6 + i * 4, i % 2 ? 4.5 : -3, -4 + i * 4, 1); c.stroke(); }
+  else if (m === "wail") { // open crying mouth with a shaking lip
+    const o = clamp(s.sob || 0), a = 7.5 + 1.5 * o, b = 3 + 6 * o, z = .8 * sin((s.t || 0) * 31), p = path(c, `M${-a},${5 + z} Q${-a * .8},${-b} 0,${-b} Q${a * .8},${-b} ${a},${5 - z} Q${a * .45},${3 + b * .35} 0,${4 + b * .3 + z} Q${-a * .45},${3 + b * .35} ${-a},${5 + z}Z`);
+    fs(c, p, "#7a1428", 0); inside(c, p, () => el(c, 0, 5 + b * .3, a * .55, 2.6, "#ff7f86", 0)); fs(c, p, null, 2.3);
+  } else if (m === "wave") { c.strokeStyle = INK; c.lineWidth = 2.3; c.beginPath(); c.moveTo(-8, 1); for (let i = 0; i < 4; i++) c.quadraticCurveTo(-6 + i * 4, i % 2 ? 4.5 : -3, -4 + i * 4, 1); c.stroke(); }
   else {
     const a = m === "teeth" ? 9 : 8, p = m === "teeth" ? path(c, `M${-a},4 Q0,-9 ${a},4 Q0,7 ${-a},4Z`) : path(c, `M${-a},-3 Q0,-1 ${a},-3 Q0,13 ${-a},-3Z`);
     fs(c, p, "#fff", 2.2); inside(c, p, () => { for (let i = -2; i < 3; i++) ln(c, 1.1, INK, i * 3.4, -8, i * 3.4, 12); ln(c, 1.1, INK, -9, 1, 9, 1); });
@@ -225,6 +243,15 @@ export const height = L => L.leg + L.n + 2 * L.b - 8;
 export const POSE = {
   rest: { L: [-7, 38, 7], R: [7, 38, 7] },
   hips: { L: [2, 28, 20], R: [-2, 28, 20] },
+  listen: { L: [-16, -27, 13], R: [12, 8, 13] },
+  listen2: { L: [-16, -27, 13], R: [16, -27, 13] },
+  pray: { L: [12, -5, 16], R: [-12, -5, 16] },
+  reach: { L: [-7, 38, 7], R: [38, -4, 2] },
+  heart: { L: [-6, 42, 5], R: [-14, 5, 15] },
+  wipe1: { L: [-7, 38, 7], R: [-1, -9, 17] },
+  wipe2: { L: [0, -9, 17], R: [0, -9, 17] },
+  cover: { L: [-13, -17, 13], R: [13, -17, 13] },
+  knees: { L: [13, 24, 11], R: [-13, 24, 11] },
   pout: { L: [12, 24, 15], R: [-12, 24, 15] },
   type: { L: [12, 26, 12], R: [-12, 26, 12] },
   toast: { L: [-7, 38, 7], R: [26, -18, 8] },
@@ -257,13 +284,13 @@ export function blend(a, b, u) { const f = (p, q) => p.map((v, i) => mix(v, q[i]
 
 function drawPerson(c, L, s) {
   const t = s.t || 0, step = s.step ?? 0, m = s.move || 0, bob = abs(sin(step)) * 3.6 * m + (s.beat || 0) * 2.2, breath = sin(t * 1.9 + (s.id || 0)) * .5;
-  const hip = -L.leg - bob + (s.sit ? 16 : 0), sh = hip - L.n + 8, sq = s.squash || 0, pose = s.pose || POSE.rest, hx = s.hands || {};
+  const hip = -L.leg - bob + (s.sit ? 16 : 0) + (s.crouch || 0) * (L.leg - 13), sh = hip - L.n + 8, sq = s.squash || 0, pose = s.pose || POSE.rest, hx = s.hands || {};
   c.lineCap = c.lineJoin = "round"; c.save(); c.scale(1 + sq * .5, 1 - sq); const side = s.dir || 0;
 
   // legs & sandals/shoes
   for (const q of [-1, 1]) {
     const a = step + (q > 0 ? PI : 0), kick = m * sin(a), lift = m * max(0, cos(a)) * 9;
-    const fx = q * (L.w * .46) + kick * 15 * (side || .15) + (s.stance || 0) * q * 9, fy = -lift;
+    const fx = q * (L.w * .46) + kick * 15 * (side || .15) + (s.stance || 0) * q * 9 + (s.crouch || 0) * q * 17, fy = -lift;
     qd(c, 5.4, INK, q * L.w * .40, hip - 5, (q * L.w * .40 + fx) / 2 + (side || q * .5) * 5 * (lift / 9 + (s.sit ? 1.8 : .1)), (hip + fy) / 2, fx, fy - 3);
     const d = side || q * .75;
     c.save(); c.translate(fx, fy); c.rotate(-kick * .25 * (side || 0));
@@ -343,6 +370,12 @@ function drawPerson(c, L, s) {
   if (L.hat && !s.nohat) { c.save(); c.translate(0, -(s.hatUp || 0)); HATS[L.hat](c, h); c.restore(); }
   if (s.sweat) for (const [x, y, k] of [[-h.a - 6, -14, 0], [h.a + 7, -8, .5]]) { const u = (t * 1.3 + k) % 1; c.globalAlpha = s.sweat * (1 - u); fs(c, path(c, `M${x},${y + u * 16 - 7} q5,8 0,10 q-5,-2 0,-10Z`), "#7fd0ff", 1.8); c.globalAlpha = 1; }
   if (s.steam) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { const u = (t * 1.6 + i / 3) % 1; c.globalAlpha = s.steam * (1 - u); el(c, q * (h.a + 8 + u * 20), -4 - u * 12, 3 + u * 6, 3 + u * 5, "#fff", 1.8); c.globalAlpha = 1; }
+  // Music notes drifting out of the headphones
+  if (s.notes) for (let i = 0; i < 4; i++) {
+    const q = i % 2 ? 1 : -1, u = (t * .38 + i / 4) % 1;
+    c.save(); c.globalAlpha = s.notes * sin(u * PI); c.translate(q * (h.a + 10 + u * 16 + 3 * sin(t * 2 + i)), -6 - u * 38); c.rotate(.2 * sin(t * 2 + i));
+    ln(c, 5, INK, 3, 0, 3, -13, 9, -10); el(c, 0, 0, 4, 3.2, "#ffe27a", 2); ln(c, 2.2, "#ffe27a", 3, 0, 3, -13, 9, -10); c.restore();
+  }
   // Floating cute pink hearts above happy couples!
   if (s.heart) {
     const u = (t * .9) % 1;
@@ -393,7 +426,7 @@ export function makeActor(world, look, { res = 3.2, tall } = {}) {
       const q = 1 / (1 + 1.6 * (s.jump || 0));
       sh.position.set(s.x, g + .012, s.z + .02);
       sh.scale.set(L.w * k * 4.2 * z * q, 1, L.w * k * 2.3 * z * q);
-      const d = s.tint ?? 1;
+      const d = s.tint ?? 1; mat.opacity = s.alpha ?? 1; mat.depthWrite = card.castShadow = !(s.alpha < 1); if (s.alpha < 1) sh.visible = false;
       mat.color.setRGB(.98 * d, .95 * d, .95 * mix(1.18, 1, clamp(d)));
       c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
       c.setTransform(res, 0, 0, res, W / 2 * res, (H - FOOT) * res);

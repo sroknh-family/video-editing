@@ -40,7 +40,7 @@ GAP = {
     17: .95,  # Chhenghour ("Pu Hour") bursts into frame with grilled corn!
     18: .30,  # Songha exasperated: "Calling yourself Pu Hour now?!"
     19: .32,  # Hour laughing warmly: "Famous across the village! Watch the fireworks!"
-    20: 1.15, # Quiet emotional shift -> slow sad tro & piano -> Songha reflects quietly
+    20: 50.6, # Songha listens to all of «បួងសួង» and cries (no talking) -> then speaks quietly
     21: .80,  # Warm surprise: Teacher recognizes Songha's Sroknh badge & thanks him!
     22: .30,  # High-school student beams & thanks him for the new Sroknh update!
     23: .45,  # Songha touched, gentle smile: "December wasn't for nothing."
@@ -127,7 +127,16 @@ M = dict(
     coupleIn=S(15) - .85,
     flash=at(16, .48),
     hourIn=S(17) - .75,
-    sadTurn=S(20) - .80,
+    # The song scene. Every mark follows a part of «បួងសួង», which starts at sadTurn.
+    sadTurn=E(19) + .60,
+    photos=E(19) + .60 + 6.0,    # he misses her: old photos on the phone
+    cry=E(19) + .60 + 12.2,      # the first New Year prayer: he breaks down
+    pray=E(19) + .60 + 18.4,     # a new start: he prays by the river
+    memory=E(19) + .60 + 23.4,   # wishing she was only away for a while: he sees her
+    gone=E(19) + .60 + 30.4,     # he reaches out and she disappears
+    walk=E(19) + .60 + 34.2,     # the second prayer: he walks alone past the couples
+    fall=E(19) + .60 + 38.6,     # wishing her happiness without him: he falls and sobs
+    far=E(19) + .60 + 44.2,      # the camera leaves him small and alone
     thanks=S(21) - .60,
     countdown=S(24) - .85,
     fire=E(24) - .35,
@@ -339,15 +348,35 @@ def drum_roll(a, b, v0, v1):
         t += .082 - .032 * u
 
 # ---------- Musical Score Timeline ----------
-ballad(0, M["rewind"] - .05, 76, .88, lead_tro=False, start=0)       # Lonely warm piano intro in front of Palace
 busy_code(M["dec12"], M["dec14"] - .10, 126, .84)                    # Dec 12 frantic Sroknh & Sroknh Edu coding crunch
-ballad(M["dec14"] + .45, M["palace"] - .12, 72, .96, lead_tro=True, start=2)  # Dec 14 Café heartbreak + "Seen 14 Dec"
 playful_street(M["palace"], M["sadTurn"] - .15, 118, .86)            # Dec 31 Royal Palace comic solo-drinking torture!
-ballad(M["sadTurn"], M["countdown"] - .15, 74, .98, lead_tro=True, start=0)   # Emotional sad turn -> Teacher & Student gratitude!
 drum_roll(M["countdown"], M["fire"], .18, .44)                       # Midnight countdown build-up!
 ballad(M["linaReveal"], M["snap"] - .08, 78, .92, lead_tro=True, start=1)     # Romantic sweet Lina midnight reunion!
 grand_finale(M["hourCry"], LEN - .15, 124, .96)                      # Joyful Khmer New Year 2027 Royal Palace finale!
 fade = np.ones(N); q = int(1.6 * SR); fade[-q:] = np.linspace(1, 0, q); music *= fade[:, None]
+
+ballad(S(20) - .30, M["countdown"] - .15, 74, .85, lead_tro=False, start=0)   # quiet piano after the song, under the talking
+
+# ---------- Two real songs by Nick IT ----------
+# «បួងសួង»: New Year's Eve (the opening and the long crying scene). «គាំង» ft. Chan Sreykhouch: the 14 December break-up.
+# assets/song/ is not in Git: it is the singer's recording, used with permission the user reported.
+song = np.zeros((N, 2))
+def read_song(name):
+    x, r = sf.read(HERE / "assets/song" / name, always_2d=True)
+    x = resample(x, int(len(x) * SR / r)); x = np.repeat(x, 2, 1) if x.shape[1] == 1 else x[:, :2]
+    return x * .20 / np.sqrt((x ** 2).mean())  # both songs equally loud
+KANG, PRAY = read_song("kang-nick-it.mp3"), read_song("buong-suong-nick-it.mp3")
+def play_song(raw, a, b, start, vol, fade_in=.15, fade_out=1.2, muffled=0):
+    i, k = int(a * SR), int(start * SR); m = min(int((b - a) * SR), len(raw) - k); x = raw[k:k + m].copy()
+    if muffled:  # heard from the headphones first, then it fills the whole scene
+        u = np.clip((np.arange(m) / SR - .6) / muffled, 0, 1)[:, None]
+        x = band(x, 500, 3200) * .8 * (1 - u) + x * u
+    f, g = int(fade_in * SR), int(fade_out * SR)
+    x[:f] *= np.linspace(0, 1, f)[:, None]; x[-g:] *= np.linspace(1, 0, g)[:, None]
+    song[i:i + m] += x * vol
+play_song(PRAY, 0, M["rewind"] + .1, 34.2, .50, fade_out=.5)
+play_song(KANG, M["dec14"] + .3, M["palace"] + .5, 32.0, .50)
+play_song(PRAY, M["sadTurn"], S(20) - .1, 0, .78, fade_out=1.0, muffled=1.6)
 
 # ---------- Sound Effects & Crowd Vocals ----------
 noise = lambda s: rng.standard_normal(int(s * SR))
@@ -433,10 +462,16 @@ talk = np.abs(voice).max(1)
 env = low(np.convolve(talk, np.ones(2400) / 2400, "same"), 5)
 duck = 1 - .74 * np.clip(env / .035, 0, 1)
 music *= duck[:, None]
+# The song has singing in it, so it stays low for the whole of every spoken line, not only on loud words
+sg, tt = np.ones(N), np.arange(N) / SR
+for a, b, *_ in lines:
+    sg = np.minimum(sg, np.interp(tt, [a - .35, a - .02, b + .05, b + .7], [1, .22, .22, 1]))
+song *= sg[:, None]
 fx *= (1 - .56 * np.clip(env / .035, 0, 1))[:, None]
 
 out = lambda x: np.tanh(x * 1.1) / 1.1
 mus = out(music * .92 + fx * .86)
+mus_song = out(music * .92 + fx * .86 + song)
 fxo = out(fx * .86)
 voice = np.tanh(voice * 1.40) / 1.30
 assert np.isfinite(mus).all() and np.isfinite(voice).all() and np.sqrt((mus ** 2).mean()) > .01 and np.sqrt((voice ** 2).mean()) > .01, "broken or silent sound"
@@ -444,6 +479,7 @@ assert np.isfinite(mus).all() and np.isfinite(voice).all() and np.sqrt((mus ** 2
 sf.write(HERE / "voice/voice.wav", voice, SR)
 sf.write(HERE / "voice/beat.wav", mus, SR)
 sf.write(HERE / "voice/fx.wav", fxo, SR)
+sf.write(HERE / "assets/song/beat-with-song.wav", mus_song, SR)
 
 mouth = {w: [round(float(v), 2) for v in np.clip(np.sqrt(np.add.reduceat(x ** 2, np.arange(0, N, SR // 30)) / (SR // 30)) / .16, 0, 1)] for w, x in level.items()}
 (HERE / "voice/timing.js").write_text("window.TIMING=" + json.dumps(dict(lines=lines, marks={k: round(v, 3) for k, v in M.items()}, mouth=mouth), ensure_ascii=False) + ";\n", encoding="utf-8")

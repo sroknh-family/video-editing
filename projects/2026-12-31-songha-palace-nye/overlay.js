@@ -9,6 +9,8 @@ const { sin, min, max, floor } = Math;
 const INK = "#15101c", NAVY = "#0c2a86", GOLD = "#ffe27a", PINK = "#ff9cc4";
 const seg = new Intl.Segmenter("km", { granularity: "word" });
 
+const SONG = { title: "បួងសួង", by: "Nick IT" }, SONG2 = { title: "គាំង", by: "Nick IT ft. Chan Sreykhouch" };
+
 const SPEAKER_COLOR = {
   nar: "#ffe89c",
   songha: "#ffd7b2",
@@ -40,8 +42,55 @@ export function makeOverlay() {
     if (k <= .001) return;
     g.save(); g.translate(x, y); g.rotate(r); g.scale(k, k); f(); g.restore();
   };
+  const note = (x, y, k) => {
+    g.save(); g.translate(x, y); g.scale(k, k); g.fillStyle = g.strokeStyle = "#ffe9a0"; g.lineWidth = 4; g.lineCap = g.lineJoin = "round";
+    g.beginPath(); g.ellipse(-5, 0, 7, 5.4, -.3, 0, 7); g.fill(); g.beginPath(); g.moveTo(0, -1); g.lineTo(0, -28); g.lineTo(12, -21); g.stroke(); g.restore();
+  };
   const inout = (t, a, b, d = .26) => t < a || t > b ? 0 : t < a + d ? back((t - a) / d) : 1 - ease((t - b + .18) / .18);
   const logoAt = (x, y, h) => { if (logo.naturalWidth) g.drawImage(logo, x, y, h * logo.naturalWidth / logo.naturalHeight, h); };
+
+  // Song scene: old photos of the two of them on his phone. In the last one she fades out of the picture.
+  const SHOTS = [
+    { sky: ["#ffb978", "#ff7f8e"], a: ["heartL", "laugh"], b: ["heartR", "happy"] },
+    { sky: ["#8fd8ff", "#d6f4ff"], a: ["cheer", "happy"], b: ["wave", "laugh"] },
+    { sky: ["#3a2f7c", "#c56aa6"], a: ["slump", "soft"], b: ["rest", "happy"] },
+  ];
+  function photos(t) {
+    if (t < M.photos || t > M.cry) return;
+    const u = t - M.photos, len = M.cry - M.photos, k = ease(u / .45) * (1 - ease((u - len + .35) / .35)), STEP = 1.85;
+    g.save(); g.globalAlpha = k; g.fillStyle = "rgba(8,8,32,.50)"; g.fillRect(0, 0, 1080, 1920); g.globalAlpha = 1;
+    g.translate(540, 960 + (1 - k) * 1100 + 6 * sin(t * 1.4)); g.rotate(-.035 + .008 * sin(t * 1.1));
+    box(-372, -610, 744, 1220, 84, "#15131f", "#4a4766", 8);
+    g.beginPath(); g.roundRect(-340, -578, 680, 1156, 58); g.clip(); g.fillStyle = "#0b0a18"; g.fillRect(-340, -578, 680, 1156);
+    const pos = min(2, floor(u / STEP) + ease((u % STEP - STEP + .4) / .4) * (u < 2 * STEP ? 1 : 0));
+    SHOTS.forEach((p, i) => {
+      const x = (i - pos) * 700; if (Math.abs(x) > 690) return;
+      const gone = i === 2 ? ease((u - 2 * STEP - .9) / 1.3) : 0;
+      g.save(); g.translate(x, 0); box(-312, -530, 624, 1050, 20, "#fff9ee");
+      g.beginPath(); g.rect(-280, -498, 560, 860); g.clip();
+      const q = g.createLinearGradient(0, -498, 0, 362); q.addColorStop(0, p.sky[0]); q.addColorStop(1, p.sky[1]); g.fillStyle = q; g.fillRect(-280, -498, 560, 860);
+      g.fillStyle = "rgba(255,244,214,.55)"; for (let j = 0; j < 14; j++) { g.beginPath(); g.arc(-250 + (j * 97) % 520, -420 + (j * 143) % 420, 9 + (j * 7) % 20, 0, 7); g.fill(); }
+      g.fillStyle = "rgba(60,36,80,.35)"; g.fillRect(-280, 285, 560, 80);
+      if (gone < 1) { g.save(); g.globalAlpha = 1 - gone; portrait(g, "lina", { t, id: 2, face: p.b[1], pose: POSE[p.b[0]], blush: 1, turn: -.35 }, 126, 372, 3.5); g.restore(); }
+      portrait(g, "songha", { t, id: 1, face: p.a[1], pose: POSE[p.a[0]], turn: .35 * (1 - gone) }, -126, 372, 3.5);
+      if (gone) { g.fillStyle = `rgba(38,44,92,${.45 * gone})`; g.fillRect(-280, -498, 560, 860); }
+      g.restore();
+      g.save(); g.translate(x, 446); g.fillStyle = gone ? "#8d8aa6" : "#ff5f96"; g.scale(2.6, 2.6); g.beginPath(); g.moveTo(0, 8); g.bezierCurveTo(-16, -3, -8, -14, 0, -5); g.bezierCurveTo(8, -14, 16, -3, 0, 8); g.fill(); g.restore();
+    });
+    // His tears land on the glass
+    for (const [a, x, y, r] of [[1.2, -170, 160, 20], [2.7, 150, -120, 25], [3.9, -40, 40, 31], [4.7, 190, 250, 24], [5.2, -200, -230, 28]]) {
+      const d = u - a; if (d < 0) continue;
+      const f = min(1, d / .16);
+      if (f < 1) { g.fillStyle = "rgba(190,234,255,.9)"; g.beginPath(); g.ellipse(x, y - 520 * (1 - f), r * .5, r, 0, 0, 7); g.fill(); continue; }
+      const w = ease((d - .16) / .35);
+      g.strokeStyle = `rgba(214,242,255,${.8 * (1 - w)})`; g.lineWidth = 5; g.beginPath(); g.ellipse(x, y, r * (1 + 2.4 * w), r * (1 + 2.1 * w), 0, 0, 7); g.stroke();
+      const run = ease((d - .7) / 1.4) * 150;
+      g.fillStyle = "rgba(176,226,255,.38)"; g.beginPath(); g.roundRect(x - r * .35, y, r * .7, run + 1, r * .3); g.fill();
+      g.fillStyle = "rgba(186,232,255,.62)"; g.beginPath(); g.ellipse(x, y + run, r, r * 1.08, 0, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(x - r * .34, y + run - r * .4, r * .24, r * .16, -.6, 0, 7); g.fill();
+    }
+    g.restore();
+  }
 
   // Build sentence-aligned captions that never split Khmer clusters AND never overflow frame margins!
   const SIZE = 50, caps = [];
@@ -150,9 +199,9 @@ export function makeOverlay() {
         // Songha's blue unanswered bubbles
         box(-90, -142, 395, 76, 28, "#2974e6");
         text("អូន... បងសុំទោសណា 🙏", 275, -92, 30, "#fff", { al: "right" });
-        box(-145, -42, 450, 76, 28, "#2974e6");
+        box(-200, -42, 505, 76, 28, "#2974e6");
         text("បងធ្វើ Sroknh ជិតចប់ហើយ អូន...", 275, 8, 30, "#fff", { al: "right" });
-        box(-40, 58, 345, 76, 28, "#2974e6");
+        box(-90, 58, 395, 76, 28, "#2974e6");
         text("ឆ្លងឆ្នាំនេះ ទៅមើលវាំងអត់?", 275, 108, 30, "#fff", { al: "right" });
 
         // Painful "Seen Dec 14" tag!
@@ -165,6 +214,28 @@ export function makeOverlay() {
     pop(540, 310, inout(t, S(13) + 1.2, E(14) + .1, .22), -.03, () => {
       box(-365, -62, 730, 124, 30, "rgba(210,36,84,.92)", "#fff4d8", 6);
       text("ឈុតខូចចិត្តឆ្លងឆ្នាំ • ហ្វ្រីក្រដាសជូតទឹកភ្នែក!", 0, 16, 39, "#fff9e2", { f: "KKoulen, Latin" });
+    });
+
+    // 6b. Song credit: small when the song first starts, big while Songha listens
+    pop(540, 245, inout(t, .5, M.title - .1, .3), 0, () => {
+      box(-330, -40, 660, 80, 40, "rgba(18,16,44,.86)", GOLD, 4);
+      note(-282, 14, 1);
+      text(`${SONG.title} • ${SONG.by}`, 22, 11, 32, "#fff4d8");
+    });
+    pop(540, 450, inout(t, M.dec14 + 1.2, M.seen - .2, .3), 0, () => {
+      box(-330, -36, 660, 72, 36, "rgba(18,16,44,.86)", GOLD, 4);
+      note(-286, 13, .9);
+      text(`${SONG2.title} • ${SONG2.by}`, 22, 10, 29, "#fff4d8");
+    });
+    photos(t);
+    pop(540, 330, inout(t, M.sadTurn + .7, M.photos - .1, .35), 0, () => {
+      box(-420, -112, 840, 224, 44, "rgba(18,16,44,.90)", GOLD, 6);
+      box(-388, -80, 160, 160, 28, "#f2702a", INK, 5);
+      note(-322, 38, 2.5);
+      text(`បទ៖ ${SONG.title}`, -196, -28, 58, GOLD, { al: "left" });
+      text("ច្រៀងដោយ", -196, 26, 30, "#c9cdf0", { al: "left" });
+      text(SONG.by, -196, 76, 36, "#fff", { al: "left", f: "Latin" });
+      for (let i = 0; i < 6; i++) { const h = 14 + 30 * Math.abs(sin(t * (3.1 + i * .7) + i * 1.9)); box(268 + i * 20, -22 - h, 11, h, 5, PINK); }
     });
 
     // 7. Camera Shutter Flash when Songha photographs Dara & Nita!
@@ -223,6 +294,12 @@ export function makeOverlay() {
         text("sroknh.com • edu.sroknh.com", 322, 13, 33, NAVY, { al: "right", f: "Latin" });
       });
     }
+
+    pop(540, 768, back((t - M.end - 1.2) / .35), 0, () => {
+      box(-355, -42, 710, 84, 42, "rgba(18,16,44,.88)", GOLD, 4);
+      note(-318, 14, .9);
+      text(`បទចម្រៀង៖ ${SONG.title}, ${SONG2.title} • ${SONG2.by}`, 20, 10, 25, "#fff4d8");
+    });
 
     // Top-left series pill (always crisp, hidden on end card)
     if (t < M.end) {

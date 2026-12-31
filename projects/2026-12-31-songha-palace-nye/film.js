@@ -89,6 +89,54 @@ play(M.length, async () => {
   // ---------- Key Spots ----------
   const SX = TX - .82, SZ = TZ - .06; // Songha's seated spot at riverside table
 
+  // ---------- The song scene «បួងសួង»: only crying, no talking ----------
+  const RIVX = -.35, RIVZ = 7.2, FALLX = .55; // where he prays, and where he falls
+  // Uneven sobs: a few quick shakes, then a breath
+  const sob = t => { const b = clamp(1.25 * sin(t * 1.55) + .45); return b * Math.pow(max(0, sin(t * 11.5)), 2); };
+  function songScene(t, b) {
+    const s = sob(t), shake = k => ({ sob: s, headY: 6 * k + 3.2 * s * k, headX: .9 * s * k * sin(t * 37), squash: .030 * s * k });
+    const seat = { x: SX, z: SZ, y: .12, sit: 1 };
+    // He listens and looks at the phone
+    if (t < M.cry) {
+      const w = t - M.sadTurn;
+      return { ...b, ...seat, tired: 1, hands: { R: "phone" }, notes: up(t, M.sadTurn + .5) * (1 - up(t, M.photos)), tilt: .06 * sin(w * 1.3), lookY: up(t, M.sadTurn + 1.6) * .9, look: up(t, M.sadTurn + 1.6) * .4,
+        pose: POSE.listen, face: "gloom", tear: w > 2.6 ? 1.5 : 0, headY: 4 * up(t, M.sadTurn + 1, 1), bow: 2 * up(t, M.sadTurn + 1, 1), turn: .15 };
+    }
+    // He tries to wipe the tears away, but they keep coming, and he gives up
+    if (t < M.pray) {
+      const k = up(t, M.cry, 1.2);
+      return { ...b, ...seat, tired: 1, blush: 1, ...shake(k), tear: 3, bow: 3 * k, lean: .05 * sin(t * .9), turn: .08,
+        pose: acting(t, [[0, "knees"], [M.cry + .7, "wipe1"], [M.cry + 2.1, "wipe2"], [M.cry + 3.5, "cover"], [M.cry + 5.0, "heart"]], .5),
+        face: last(t, [[0, "gloom"], [M.cry + .7, "cry"], [M.cry + 2.1, "sob"]]) };
+    }
+    // He prays by the river
+    if (t < M.memory) {
+      const k = up(t, M.pray, 1.0);
+      return { ...b, x: RIVX, z: RIVZ, blush: 1, ...shake(.45), tear: 3, bow: 3.5 * k, headY: 5 * k + 1.5 * s, pose: POSE.pray, face: "cry", turn: 0 };
+    }
+    // He sees her next to him, reaches out, and she disappears
+    if (t < M.gone) {
+      const see = up(t, M.memory + 1.3, .6), r = up(t, M.gone - 2.3, 1.7);
+      return { ...b, x: RIVX + .16 * r, z: RIVZ, tear: 1.5, turn: .75 * see, look: see, lean: .10 * r,
+        pose: t < M.gone - 2.3 ? acting(t, [[0, "pray"], [M.memory + 1.4, "heart"]], .8) : blend(POSE.heart, POSE.reach, r),
+        face: last(t, [[0, "cry"], [M.memory + 1.2, "gloom"], [M.memory + 2.6, "soft"]]) };
+    }
+    if (t < M.walk) {
+      const d = up(t, M.gone + .5, 1.5);
+      return { ...b, x: RIVX + .16, z: RIVZ, blush: 1, tear: t > M.gone + .5 ? 3 : 1.5, ...shake(d), bow: 3 * d, turn: .75 * (1 - d), look: 1 - d, lean: .10 * (1 - d),
+        pose: blend(POSE.reach, POSE.slump, d), face: last(t, [[0, "gloom"], [M.gone + 1.3, "cry"], [M.gone + 2.4, "sob"]]) };
+    }
+    // He walks slowly past the happy couples
+    if (t < M.fall) {
+      const p = track([[M.walk - 1, -3.0, RIVZ], [M.fall + .4, FALLX, RIVZ]], t, { stride: .34 });
+      return { ...b, ...p, move: p.move * .55, dir: .5, blush: 1, tear: 3, sob: s, headY: 6 + 2 * s, bow: 4, lean: .08, tilt: .05, turn: .35, pose: t > M.walk + 2.2 ? blend(POSE.slump, POSE.wipe1, up(t, M.walk + 2.2, .5)) : POSE.slump, face: "cry" };
+    }
+    // His legs give up and he sobs on the ground
+    const f = up(t, M.fall + .35, .75);
+    return { ...b, x: FALLX, z: RIVZ, blush: 1, tear: 3, crouch: f, ...shake(1), headY: 4 + 6 * f + 4 * s, bow: 4, lean: .05 * sin(t * .8), turn: .1,
+      pose: acting(t, [[0, "slump"], [M.fall + .5, "knees"], [M.fall + 2.4, "cover"], [M.fall + 4.2, "knees"], [M.far + 1.2, "cover"]], .7), face: "sob" };
+  }
+
   // ---------- Ah Songha ----------
   function songha(t) {
     const b = { t, id: 1, talk: talk("songha", t), blink: (t * .29) % 1 < .03 };
@@ -112,10 +160,10 @@ play(M.length, async () => {
       const p = track([[M.dec14 + .80, CX + 3.2, -.35], [S(7) - .15, CX + .95, -.35]], t, { stride: .46 });
       const leftAlone = t >= E(9) - .2;
       return {
-        ...b, ...p, tired: 1, sweat: !leftAlone ? 1 : 0, tear: leftAlone ? 1 : 0,
+        ...b, ...p, tired: 1, sweat: !leftAlone ? 1 : 0, tear: leftAlone ? 1.5 : 0,
         hands: { L: "laptopOpen" },
         pose: p.move ? POSE.run : acting(t, [[0, "holdL"], [S(7), "offer"], [S(8), "stop"], [S(9), "beg"], [M.seen, "slump"]]),
-        face: p.move ? "worry" : last(t, [[0, "worry"], [S(8), "shock"], [S(9), "sad"], [M.seen, "sad"]]),
+        face: p.move ? "worry" : last(t, [[0, "worry"], [S(8), "shock"], [S(9), "gloom"], [M.seen, "cry"]]),
         turn: -.55,
       };
     }
@@ -132,7 +180,7 @@ play(M.length, async () => {
           [S(11), "hold"], [S(12), "toast"], [M.stoolGrab, "rest"], [S(14) - .1, "slump"],
         ]),
         face: last(t, [
-          [0, "dead"], [M.title, "sad"], [M.palace, "sad"],
+          [0, "dead"], [M.title, "gloom"], [M.palace, "gloom"],
           [S(11), "calm"], [S(12), "smug"], [M.stoolGrab + .3, "blank"], [S(14) - .1, "dead"],
         ]),
         sweat: deadpan ? 1 : 0,
@@ -152,21 +200,22 @@ play(M.length, async () => {
     }
 
     // Escalation 3 (Pu Hour) + Act 4 (Sad turn -> Teacher & Student gratitude!)
+    if (on(t, M.sadTurn, S(20) - .3)) return songScene(t, b);
     if (t < M.countdown) {
       const sadNow = on(t, M.sadTurn, M.thanks);
       const touched = t >= S(23) - .2;
       return {
         ...b, x: SX, z: SZ, y: .12, sit: 1,
-        hands: { R: "drinkCan" },
+        hands: touched ? {} : { R: "drinkCan" }, tired: sadNow ? 1 : 0, blush: sadNow ? 1 : 0,
         pose: acting(t, [
           [0, "rest"], [S(17), "head"], [S(18), "point"], [S(19), "slump"],
-          [M.sadTurn, "slump"], [M.thanks, "hold"], [S(23) - .2, "wipe"],
+          [M.sadTurn, "slump"], [M.thanks, "hold"], [S(23) - .2, "wipe1"],
         ]),
         face: last(t, [
           [0, "bored"], [S(17), "shock"], [S(18), "angry"], [S(19), "bored"],
-          [M.sadTurn, "sad"], [S(21), "calm"], [S(22), "soft"], [S(23) - .2, "happy"],
+          [M.sadTurn, "gloom"], [S(21), "calm"], [S(22), "soft"], [S(23) - .2, "happy"],
         ]),
-        tear: sadNow || touched ? 1 : 0,
+        tear: sadNow ? 1.5 : touched ? 1 : 0,
         headY: sadNow ? 5 * up(t, M.sadTurn, .5) : 0,
         turn: sadNow ? .15 : .48,
       };
@@ -225,6 +274,11 @@ play(M.length, async () => {
         tear: t >= S(8) - .1 ? 1 : 0,
         turn: walkOut ? -.75 : .55,
       };
+    }
+    // Song scene: only a memory of her, see-through, standing next to him until he reaches out
+    if (on(t, M.memory + .3, M.gone + 1.1)) {
+      const g = ease((t - M.gone) / 1.05);
+      return { ...b, x: RIVX + 1.02 + .10 * g, z: RIVZ - .02, y: .22 * g, talk: 0, alpha: .90 * up(t, M.memory + .3, 1.5) * (1 - g), pose: acting(t, [[0, "rest"], [M.memory + 2.6, "holdL"]], .7), hands: {}, face: "happy", blush: 1, turn: -.65 };
     }
     // Act 5: Surprise Midnight Appearance under Golden Riverside Lamp Post holding TWO warm milk teas!
     if (t >= M.linaReveal - .4) {
@@ -442,8 +496,18 @@ play(M.length, async () => {
     [M.coupleIn, go([-2.35, 1.56, 6.55], [-.05, 1.38, -.6], [-2.10, 1.54, 6.05], [.12, 1.38, -.6], 45), { blur: .38, focus: 6.2, jolt: M.flash }],
     // 11. Escalation 3: Pu Hour crashes in — clean full two-shot (Songha left + table + Pu Hour right!)
     [M.hourIn, go([-.75, 1.62, 8.15], [-.85, 1.30, 2.15], [-.85, 1.58, 7.55], [-.85, 1.30, 2.15], 45), { blur: .78, focus: 5.5, jolt: S(17) }],
-    // 12. Emotional Sad Turn: Intimate moody indigo bokeh close-up on Songha looking out toward the Palace
-    [M.sadTurn, go([-1.35, 1.48, 5.35], [-1.85, 1.32, 2.10], [-1.58, 1.44, 4.65], [-1.88, 1.32, 2.10], 40, 38), { blur: 1.08, focus: 2.8, sad: .46 }],
+    // 12. The song scene «បួងសួង». Slow camera moves only.
+    [M.sadTurn, go([-1.15, 1.64, 8.1], [-1.45, 1.42, 2.0], [-1.55, 1.50, 5.9], [-1.78, 1.38, 2.0], 43, 40), { blur: .90, focus: 4.6, sad: .60, dark: 0.12 }],
+    [M.photos, go([-1.60, 1.52, 6.0], [-1.80, 1.38, 2.0], [-1.66, 1.50, 5.6], [-1.82, 1.38, 2.0], 40), { blur: 1.1, focus: 2.0, sad: .70, dark: 0.2 }],
+    [M.cry, go([-1.72, 1.52, 6.1], [-1.90, 1.36, 2.15], [-1.88, 1.46, 4.55], [-1.96, 1.36, 2.15], 40, 37), { blur: 1.1, focus: 2.9, sad: .72, dark: 0.2 }],
+    [M.pray, go([-.10, 1.30, 11.9], [-.32, 1.75, 7.2], [-.30, 1.38, 10.9], [-.35, 1.55, 7.2], 44, 42), { blur: .70, focus: 4.4, sad: .62, dark: 0.16 }],
+    [M.memory, go([.24, 1.52, 12.9], [.22, 1.42, 7.2], [.24, 1.48, 12.0], [.22, 1.36, 7.2], 42), { blur: .95, focus: 4.2, sad: .30, warm: .34, gold: .14, dark: 0.06 }],
+    [M.gone + 1.2, go([.02, 1.46, 10.9], [-.10, 1.36, 7.2], [-.10, 1.44, 10.1], [-.18, 1.34, 7.2], 40), { blur: .95, focus: 3.6, sad: .85, dark: 0.26 }],
+    [M.walk, go([-1.9, 1.35, 12.2], [-2.2, 1.35, 6.8], [.2, 1.35, 12.2], [-.1, 1.30, 6.8], 45), { blur: .45, focus: 5.4, sad: .72, dark: 0.22 }],
+    [M.fall, go([.45, 1.20, 11.4], [.52, 1.10, 7.2], [.52, .98, 10.1], [.55, .74, 7.2], 42, 40), { blur: .95, focus: 3.8, sad: .85, dark: 0.26 }],
+    [M.far, go([.50, 1.15, 11.6], [.50, 1.00, 7.2], [.10, 5.4, 19.6], [.10, 3.1, -4], 42, 48), { blur: .16, focus: 10, sad: .85, dark: 0.26 }],
+    // 12c. He finally speaks
+    [S(20) - .3, go([-1.70, 1.48, 5.5], [-1.85, 1.34, 2.10], [-1.80, 1.44, 5.0], [-1.88, 1.34, 2.10], 40, 38), { blur: 1.08, focus: 3.0, sad: .52 }],
     // 13. Warm Gratitude Surprise: Full clean group shot (Songha left + Teacher + Student right!)
     [M.thanks, go([-.35, 1.68, 9.75], [-.40, 1.32, 2.05], [-.40, 1.64, 9.15], [-.40, 1.32, 2.05], 48), { blur: .68, focus: 7.0, warm: .16 }],
     // 14. Touched warm close-up on Songha wiping a soft smile tear
@@ -517,6 +581,7 @@ play(M.length, async () => {
       line: 1,
       gold: (o.gold || 0) + fwFlash * .22,
       sad: o.sad || 0,
+      dark: o.dark || 0,
       warm: o.warm || 0,
       rewind,
     });
