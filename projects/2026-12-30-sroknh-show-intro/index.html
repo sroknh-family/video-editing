@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>The Sroknh Show — Late-Night Broadcast Intro</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face {
+  font-family: "KKoulen";
+  src: url("assets/fonts/KhmerOSKoulen.ttf");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "KBat";
+  src: url("assets/fonts/KhmerOSBattambang-Bold.ttf");
+  font-weight: 700;
+}
+
+:root {
+  --navy-deep: #050E22;
+  --navy-mid: #0B204A;
+  --navy-card: #102A5E;
+  --orange: #FF7A12;
+  --orange-bright: #FF9A2E;
+  --gold: #FFC857;
+  --cream: #FFF8EE;
+  --white: #FFFFFF;
+  --crimson: #FF2B45;
+  --font-display: "Oswald", "Archivo Black", sans-serif;
+  --font-sans: "Montserrat", "Outfit", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--navy-deep);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  position: relative;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+}
+
+/* =========================================================================
+   HTML BROADCAST TYPOGRAPHY LAYERS (deterministically driven by draw(t))
+   ========================================================================= */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+/* --- ACT 1: BRAND STING --- */
+#act1Hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.brand-card {
+  position: relative;
+  width: 780px;
+  height: 360px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFF7EA 60%, #FBEBD3 100%);
+  border: 3px solid rgba(255, 168, 76, 0.75);
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.58),
+    0 0 65px rgba(255, 122, 18, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.brand-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: linear-gradient(90deg, #FF7A12 0%, #FFC857 50%, #FF7A12 100%);
+}
+.brand-logo-img {
+  width: 560px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(10, 26, 62, 0.12));
+}
+#brandSheen {
+  position: absolute;
+  top: -40px;
+  bottom: -40px;
+  width: 180px;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.78) 50%, transparent 100%);
+  transform: skewX(-22deg) translateX(-600px);
+}
+.presents-wrap {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+#presentsRule {
+  height: 3px;
+  width: 240px;
+  background: linear-gradient(90deg, transparent, #FF8A24, #FFC857, #FF8A24, transparent);
+  transform-origin: center;
+}
+#presentsText {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: 0.48em;
+  text-indent: 0.48em;
+  color: var(--cream);
+  text-shadow: 0 4px 22px rgba(255, 122, 18, 0.35);
+}
+
+/* --- ACT 2: HOST LOWER-THIRD / SIDE BROADCAST GRAPHIC --- */
+#act2Hud {
+  display: block;
+}
+#hostPanel {
+  position: absolute;
+  left: 96px;
+  top: 236px;
+  width: 560px;
+  padding: 36px 38px 38px 42px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(6, 17, 42, 0.90) 0%, rgba(14, 38, 84, 0.84) 100%);
+  border: 2px solid rgba(255, 146, 46, 0.45);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.55),
+    0 0 45px rgba(255, 122, 18, 0.14);
+  overflow: hidden;
+}
+#hostPanel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(180deg, #FFC857 0%, #FF7A12 55%, #FF2B45 100%);
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 43, 69, 0.18);
+  border: 1.5px solid rgba(255, 74, 98, 0.80);
+  margin-bottom: 24px;
+}
+.live-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #FF2B45;
+  box-shadow: 0 0 14px #FF2B45, 0 0 26px rgba(255, 43, 69, 0.75);
+}
+.live-label {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.20em;
+  color: #FFE9EC;
+}
+.host-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 0.26em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.host-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 148px;
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+.host-rule {
+  margin-top: 16px;
+  height: 4px;
+  width: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #FF7A12 0%, #FFC857 62%, transparent 100%);
+}
+.host-sub {
+  margin-top: 16px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: rgba(255, 248, 238, 0.90);
+}
+
+/* --- ACT 3: PRODUCTION TEAM CREDITS --- */
+#act3Hud {
+  display: block;
+}
+.team-col {
+  position: absolute;
+  left: 112px;
+  top: 128px;
+  width: 820px;
+}
+.team-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.team-kicker-bar {
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--orange-bright);
+  box-shadow: 0 0 12px rgba(255, 138, 36, 0.7);
+}
+.team-kicker-txt {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+}
+#teamTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 102px;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.45);
+}
+#teamTitle span {
+  color: var(--orange-bright);
+}
+#teamRule {
+  margin-top: 18px;
+  margin-bottom: 36px;
+  height: 4px;
+  width: 560px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #FF7A12 0%, #FFC857 58%, transparent 100%);
+  transform-origin: left center;
+}
+.team-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 28px 16px 22px;
+  width: 650px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(16, 42, 94, 0.84) 0%, rgba(11, 32, 74, 0.46) 100%);
+  border: 1.5px solid rgba(255, 168, 76, 0.28);
+  border-left: 5px solid #FF851B;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+.team-idx {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--gold);
+  width: 42px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.team-sep {
+  width: 2px;
+  height: 28px;
+  background: rgba(255, 200, 87, 0.35);
+}
+.team-name {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: 0.12em;
+  color: var(--cream);
+}
+
+/* --- ACT 4: GRAND FINALE TITLE LOCKUP --- */
+#act4Hud {
+  display: block;
+}
+.finale-stack {
+  position: absolute;
+  left: 870px;
+  top: 180px;
+  width: 940px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+#finTheRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 6px;
+}
+.fin-the-rule {
+  width: 58px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--orange-bright);
+  box-shadow: 0 0 14px rgba(255, 138, 36, 0.75);
+}
+.fin-the-txt {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 38px;
+  letter-spacing: 0.38em;
+  text-indent: 0.38em;
+  color: var(--gold);
+}
+.fin-hero-wrap {
+  position: relative;
+  overflow: visible;
+  padding: 4px 16px 4px 0;
+}
+#finSroknh {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 186px;
+  line-height: 1.04;
+  letter-spacing: 0.03em;
+  color: var(--white);
+  text-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(255, 255, 255, 0.14);
+}
+#finShow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 186px;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #FFD170 0%, #FF9626 38%, #FF6B00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 28px rgba(255, 114, 0, 0.42));
+}
+#finRule {
+  margin-top: 22px;
+  margin-bottom: 24px;
+  height: 5px;
+  width: 780px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #FF7A12 0%, #FFC857 52%, rgba(255, 122, 18, 0.15) 100%);
+  box-shadow: 0 0 18px rgba(255, 138, 36, 0.55);
+  transform-origin: left center;
+}
+#finTagline {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: 0.22em;
+  color: var(--cream);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  margin-bottom: 30px;
+}
+#finHostPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 32px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 122, 18, 0.24) 0%, rgba(16, 42, 94, 0.90) 100%);
+  border: 2.5px solid #FF9A2E;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    0 0 26px rgba(255, 122, 18, 0.26);
+}
+.fin-host-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+.fin-host-txt {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.24em;
+  color: var(--white);
+}
+#finSheen {
+  position: absolute;
+  inset: -40px;
+  background: linear-gradient(108deg, transparent 36%, rgba(255, 240, 200, 0.34) 50%, transparent 64%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Corner refined Sroknh watermark on finale */
+#finCornerBrand {
+  position: absolute;
+  right: 88px;
+  bottom: 66px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.96);
+  border: 2.5px solid rgba(255, 154, 46, 0.80);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+#finCornerBrand img {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+/* Final fade-out veil */
+#fadeVeil {
+  position: absolute;
+  inset: 0;
+  background: #030916;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="22.5" data-width="1920" data-height="1080" data-fps="30">
+
+  <!-- MASTER VECTOR STAGE (1920x1080) -->
+  <svg id="stage" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Shared Late-Night Midnight Navy Gradients -->
+      <radialGradient id="bgMidnight" cx="50%" cy="44%" r="68%">
+        <stop offset="0%" stop-color="#13316B"/>
+        <stop offset="52%" stop-color="#091B40"/>
+        <stop offset="100%" stop-color="#040C1E"/>
+      </radialGradient>
+      <radialGradient id="bgStudioGlow" cx="62%" cy="46%" r="60%">
+        <stop offset="0%" stop-color="#1A3E82"/>
+        <stop offset="55%" stop-color="#091A3D"/>
+        <stop offset="100%" stop-color="#040B1B"/>
+      </radialGradient>
+      <radialGradient id="warmSpotOrange" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FF9A2E" stop-opacity="0.42"/>
+        <stop offset="48%" stop-color="#FF7A12" stop-opacity="0.14"/>
+        <stop offset="100%" stop-color="#FF7A12" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="warmSpotGold" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFC857" stop-opacity="0.38"/>
+        <stop offset="55%" stop-color="#FF8C1A" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#FF8C1A" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="beamDown" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#FFD479" stop-opacity="0.34"/>
+        <stop offset="55%" stop-color="#FF8A24" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#FF8A24" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="orangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFC052"/>
+        <stop offset="45%" stop-color="#FF851B"/>
+        <stop offset="100%" stop-color="#E85A00"/>
+      </linearGradient>
+      <linearGradient id="orangeVert" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFBC4B"/>
+        <stop offset="55%" stop-color="#FF7A12"/>
+        <stop offset="100%" stop-color="#D95300"/>
+      </linearGradient>
+      <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFE49E"/>
+        <stop offset="50%" stop-color="#FFB838"/>
+        <stop offset="100%" stop-color="#D97B0C"/>
+      </linearGradient>
+      <linearGradient id="navyMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#21468A"/>
+        <stop offset="50%" stop-color="#102755"/>
+        <stop offset="100%" stop-color="#07132D"/>
+      </linearGradient>
+      <linearGradient id="deskFront" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#16356F"/>
+        <stop offset="100%" stop-color="#071532"/>
+      </linearGradient>
+      <linearGradient id="skyWindow" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#05112B"/>
+        <stop offset="55%" stop-color="#0D2658"/>
+        <stop offset="86%" stop-color="#223D73"/>
+        <stop offset="100%" stop-color="#4A3D58"/>
+      </linearGradient>
+      <linearGradient id="skinWarm" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#EBB48A"/>
+        <stop offset="65%" stop-color="#D9986A"/>
+        <stop offset="100%" stop-color="#BD7B4E"/>
+      </linearGradient>
+      <linearGradient id="blazerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1E3F80"/>
+        <stop offset="55%" stop-color="#112754"/>
+        <stop offset="100%" stop-color="#0A1838"/>
+      </linearGradient>
+      <linearGradient id="foxFur" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFA43B"/>
+        <stop offset="52%" stop-color="#F86F12"/>
+        <stop offset="100%" stop-color="#D44C00"/>
+      </linearGradient>
+      <linearGradient id="foxFurDark" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#DE5704"/>
+        <stop offset="100%" stop-color="#A83A00"/>
+      </linearGradient>
+      <linearGradient id="micBody" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="55%" stop-color="#EBF2FF"/>
+        <stop offset="100%" stop-color="#B9CBE8"/>
+      </linearGradient>
+      <linearGradient id="rayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#2952A3" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#071636" stop-opacity="0"/>
+      </linearGradient>
+
+      <!-- Woven Geometric Cambodian Krama Pattern -->
+      <pattern id="kramaPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#F7F9FC"/>
+        <rect width="8" height="8" fill="#17568C"/>
+        <rect x="8" y="8" width="8" height="8" fill="#17568C"/>
+        <rect x="8" y="0" width="8" height="8" fill="#7AB0DC" opacity="0.55"/>
+        <rect x="0" y="8" width="8" height="8" fill="#7AB0DC" opacity="0.55"/>
+      </pattern>
+
+      <!-- Soft Glow Filters -->
+      <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="8" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glowNeonRed" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="12" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glowOrange" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="14" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+
+      <clipPath id="studioWindowClip">
+        <rect x="640" y="112" width="1170" height="632" rx="22"/>
+      </clipPath>
+    </defs>
+
+    <!-- =================================================================
+         ACT 1 SVG: ARCHITECTURAL BRAND STING BACKDROP (0.0 - 4.0s)
+         ================================================================= -->
+    <g id="svgAct1" data-layout-allow-overflow>
+      <rect width="1920" height="1080" fill="url(#bgMidnight)"/>
+      <!-- Subtle perspective architectural broadcast floor grid -->
+      <g id="a1Grid" opacity="0.16" stroke="#4D7ED6" stroke-width="1.2" fill="none">
+        <line x1="0" y1="840" x2="1920" y2="840"/>
+        <line x1="0" y1="910" x2="1920" y2="910"/>
+        <line x1="0" y1="995" x2="1920" y2="995"/>
+        <line x1="960" y1="740" x2="960" y2="1080"/>
+        <line x1="800" y1="740" x2="420" y2="1080"/>
+        <line x1="1120" y1="740" x2="1500" y2="1080"/>
+        <line x1="640" y1="740" x2="0" y2="1010"/>
+        <line x1="1280" y1="740" x2="1920" y2="1010"/>
+      </g>
+      <!-- Subtle geometric Khmer peaked roof silhouette arcs expanding behind logo -->
+      <g id="a1RoofAura" transform="translate(960, 500)" fill="none" stroke-linecap="round">
+        <path d="M -520,160 L 0,-290 L 520,160" stroke="#FF851B" stroke-width="2" opacity="0.22"/>
+        <path d="M -640,210 L 0,-360 L 640,210" stroke="#FFC857" stroke-width="1.5" opacity="0.14"/>
+        <circle r="440" stroke="#3662B8" stroke-width="1.2" stroke-dasharray="10 18" opacity="0.30"/>
+      </g>
+      <!-- Sweeping overhead broadcast spotlight cones -->
+      <polygon id="a1BeamL" points="280,-40 620,-40 1240,1080 620,1080" fill="url(#beamDown)"/>
+      <polygon id="a1BeamR" points="1300,-40 1640,-40 1300,1080 680,1080" fill="url(#beamDown)"/>
+      <ellipse id="a1Glow" cx="960" cy="495" rx="580" ry="320" fill="url(#warmSpotOrange)"/>
+      <!-- Subtle floating golden studio motes -->
+      <g id="a1Motes"></g>
+    </g>
+
+    <!-- =================================================================
+         ACT 2 SVG: LATE-NIGHT TALK SHOW STUDIO + HOST LEAP (4.0 - 10.0s)
+         ================================================================= -->
+    <g id="svgAct2" display="none" style="display:none" data-layout-allow-overflow>
+      <rect width="1920" height="1080" fill="url(#bgStudioGlow)"/>
+
+      <!-- Camera group: starts zoomed onto mic & ON AIR (4.0-5.4s), pulls out smoothly to full studio (6.0s)! -->
+      <g id="a2Camera">
+        <!-- Acoustic architectural studio wall slats (left & right framing) -->
+        <g id="a2Slats" opacity="0.55">
+          <rect x="0" y="0" width="640" height="1080" fill="#071532"/>
+          <rect x="1810" y="0" width="110" height="1080" fill="#071532"/>
+          <g fill="#0E2654">
+            <rect x="34" y="0" width="22" height="1080"/><rect x="78" y="0" width="22" height="1080"/>
+            <rect x="122" y="0" width="22" height="1080"/><rect x="166" y="0" width="22" height="1080"/>
+            <rect x="210" y="0" width="22" height="1080"/><rect x="254" y="0" width="22" height="1080"/>
+            <rect x="298" y="0" width="22" height="1080"/><rect x="342" y="0" width="22" height="1080"/>
+            <rect x="386" y="0" width="22" height="1080"/><rect x="430" y="0" width="22" height="1080"/>
+            <rect x="474" y="0" width="22" height="1080"/><rect x="518" y="0" width="22" height="1080"/>
+            <rect x="562" y="0" width="22" height="1080"/>
+            <rect x="1834" y="0" width="20" height="1080"/><rect x="1874" y="0" width="20" height="1080"/>
+          </g>
+          <!-- Warm vertical studio architectural LED strip -->
+          <rect x="614" y="112" width="6" height="632" rx="3" fill="#FF851B" filter="url(#glowSoft)"/>
+          <rect x="1822" y="112" width="6" height="632" rx="3" fill="#FF851B" filter="url(#glowSoft)"/>
+        </g>
+
+        <!-- Panoramic Late-Night Broadcast Window: Stylized Phnom Penh Night Skyline -->
+        <rect x="634" y="106" width="1182" height="644" rx="26" fill="#0B1E45" stroke="#2D559E" stroke-width="4"/>
+        <g clip-path="url(#studioWindowClip)">
+          <rect x="640" y="112" width="1170" height="632" fill="url(#skyWindow)"/>
+          <!-- Soft warm golden horizon glow -->
+          <ellipse cx="1225" cy="705" rx="640" ry="180" fill="url(#warmSpotOrange)" opacity="0.65"/>
+          <!-- Window Stars -->
+          <g id="a2SkyStars"></g>
+
+          <!-- Distant skyline layer -->
+          <g fill="#0A1B40" opacity="0.90">
+            <rect x="650" y="470" width="64" height="280"/><rect x="724" y="420" width="76" height="330"/>
+            <rect x="812" y="485" width="58" height="265"/><rect x="882" y="395" width="84" height="355"/>
+            <polygon points="882,395 924,358 966,395"/>
+            <rect x="1030" y="440" width="72" height="310"/><rect x="1116" y="370" width="90" height="380"/>
+            <rect x="1390" y="430" width="78" height="320"/><rect x="1482" y="355" width="96" height="395"/>
+            <polygon points="1505,355 1530,318 1555,355"/>
+            <rect x="1592" y="415" width="74" height="335"/><rect x="1678" y="455" width="66" height="295"/>
+            <rect x="1752" y="395" width="70" height="355"/>
+          </g>
+
+          <!-- Iconic Geometric Independence Monument Silhouette in Skyline Center-Right -->
+          <g transform="translate(1545, 515)" opacity="0.95">
+            <polygon points="-58,150 58,150 48,118 -48,118" fill="#132F69"/>
+            <polygon points="-44,118 44,118 36,92 -36,92" fill="#183A7E"/>
+            <polygon points="-38,92 38,92 30,68 -30,68" fill="#1E4694"/>
+            <polygon points="-32,68 32,68 24,46 -24,46" fill="#2350A8"/>
+            <polygon points="-24,46 24,46 16,24 -16,24" fill="#2A5BB8"/>
+            <polygon points="-14,24 14,24 0,-8" fill="#FF9A2E" opacity="0.88"/>
+            <!-- Warm golden architectural floodlight glow at monument base -->
+            <ellipse cx="0" cy="146" rx="72" ry="18" fill="#FF9A2E" opacity="0.45"/>
+          </g>
+
+          <!-- Glowing skyline building windows (generated in JS for crispness) -->
+          <g id="a2CityLights"></g>
+
+          <!-- Live Geometric Studio Equalizer Spectrum along Window Base (beats on 120 BPM!) -->
+          <g id="a2EqBars"></g>
+
+          <!-- Subtle diagonal studio glass reflection streaks -->
+          <polygon points="720,112 840,112 680,744 640,744" fill="#FFFFFF" opacity="0.035"/>
+          <polygon points="1540,112 1620,112 1420,744 1340,744" fill="#FFFFFF" opacity="0.03"/>
+        </g>
+
+        <!-- Overhead Studio Spotlight Rig & Glowing Cones -->
+        <g id="a2SpotCones">
+          <polygon id="a2SpotL" points="860,60 940,60 1240,860 760,860" fill="url(#beamDown)" opacity="0"/>
+          <polygon id="a2SpotR" points="1480,60 1560,60 1720,860 1160,860" fill="url(#beamDown)" opacity="0"/>
+          <!-- Sleek overhead lighting bar & fixtures -->
+          <rect x="660" y="54" width="1120" height="12" rx="6" fill="#173268"/>
+          <g transform="translate(900, 68)">
+            <rect x="-26" y="0" width="52" height="24" rx="6" fill="#1D3E7D" stroke="#FF9A2E" stroke-width="2"/>
+            <ellipse id="a2BulbL" cx="0" cy="24" rx="18" ry="6" fill="#FFE194" filter="url(#glowSoft)"/>
+          </g>
+          <g transform="translate(1520, 68)">
+            <rect x="-26" y="0" width="52" height="24" rx="6" fill="#1D3E7D" stroke="#FF9A2E" stroke-width="2"/>
+            <ellipse id="a2BulbR" cx="0" cy="24" rx="18" ry="6" fill="#FFE194" filter="url(#glowSoft)"/>
+          </g>
+        </g>
+
+        <!-- Wall-Mounted Neon "ON AIR" Broadcast Lightbox (upper right of window) -->
+        <g id="a2OnAirBox" transform="translate(1526, 152)">
+          <rect x="0" y="0" width="246" height="72" rx="14" fill="#120918" stroke="#4D2332" stroke-width="3"/>
+          <rect id="a2OnAirGlowRect" x="4" y="4" width="238" height="64" rx="11" fill="#3B0B17" stroke="#FF2B45" stroke-width="2.5" filter="url(#glowNeonRed)" opacity="0.25"/>
+          <circle id="a2OnAirDot" cx="38" cy="36" r="11" fill="#FF2B45" filter="url(#glowNeonRed)" opacity="0.35"/>
+          <text id="a2OnAirTxt" x="66" y="48" font-family="Montserrat, sans-serif" font-weight="800" font-size="33" letter-spacing="6" fill="#FFE6EA" opacity="0.35">ON AIR</text>
+        </g>
+
+        <!-- ===============================================================
+             HOST LEAP — Sleek Geometric Broadcast Vector Illustration
+             =============================================================== -->
+        <g id="a2HostLeap" transform="translate(1310, 498)">
+          <!-- Warm golden halo rim backlight behind Host Leap -->
+          <ellipse cx="0" cy="35" rx="220" ry="220" fill="url(#warmSpotOrange)" opacity="0.72"/>
+
+          <!-- Torso & Tailored Midnight Navy Late-Night Blazer -->
+          <g id="leapTorso">
+            <!-- Shoulders & blazer body -->
+            <path d="M -168,268 C -162,148 -118,108 -56,98 L 56,98 C 118,108 162,148 168,268 Z" fill="url(#blazerGrad)"/>
+            <!-- Subtle warm orange key-light rim along left shoulder -->
+            <path d="M -165,260 C -159,152 -118,112 -58,101" fill="none" stroke="#FF9A2E" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+            <!-- Crisp cream crew-neck shirt underneath -->
+            <path d="M -48,96 L 0,224 L 48,96 Z" fill="#FFF7EB"/>
+            <path d="M -44,96 Q 0,122 44,96" fill="none" stroke="#E5D6C0" stroke-width="4"/>
+            <!-- Sharp geometric blazer lapels -->
+            <polygon points="-58,98 -10,234 -78,196 -92,158 -68,144" fill="#1E448A"/>
+            <polygon points="58,98 10,234 78,196 92,158 68,144" fill="#1A3C7B"/>
+            <line x1="-58" y1="98" x2="-10" y2="234" stroke="#3E6EC2" stroke-width="2.5"/>
+            <line x1="58" y1="98" x2="10" y2="234" stroke="#3E6EC2" stroke-width="2.5"/>
+            <!-- Vibrant Sroknh Orange Pocket Square -->
+            <polygon points="62,174 106,174 96,154 78,162 72,152" fill="url(#orangeGrad)"/>
+            <line x1="58" y1="176" x2="110" y2="176" stroke="#08142E" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Animated friendly broadcast hand gesture (left side near mic) -->
+            <g id="leapHand" transform="translate(-134, 198)">
+              <path d="M -28,68 C -42,20 -34,-18 -6,-34 L 22,-14 C 12,14 14,44 20,68 Z" fill="#16356F"/>
+              <!-- Cream shirt cuff -->
+              <rect x="-12" y="-38" width="32" height="12" rx="4" transform="rotate(-14)" fill="#FFF7EB"/>
+              <!-- Stylized welcoming hand -->
+              <path d="M -4,-34 C -14,-56 -4,-74 10,-72 C 20,-70 26,-54 24,-34 C 24,-22 4,-22 -4,-34 Z" fill="url(#skinWarm)"/>
+              <path d="M 10,-66 C 18,-80 30,-74 26,-54" fill="none" stroke="#EBB48A" stroke-width="9" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Head & Studio Headphones (gently bobs to the 120 BPM groove!) -->
+          <g id="leapHead">
+            <!-- Neck & subtle jaw shadow -->
+            <rect x="-26" y="48" width="52" height="62" rx="20" fill="#C9875B"/>
+            <ellipse cx="0" cy="70" rx="26" ry="12" fill="#9E623C" opacity="0.45"/>
+
+            <!-- Over-ear Studio Headphone Arch (behind hair/head) -->
+            <path d="M -98,-12 C -102,-124 102,-124 98,-12" fill="none" stroke="#183670" stroke-width="18" stroke-linecap="round"/>
+            <path d="M -94,-18 C -96,-116 96,-116 94,-18" fill="none" stroke="#FF851B" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- Ears -->
+            <ellipse cx="-78" cy="-4" rx="14" ry="22" fill="#D49164"/>
+            <ellipse cx="78" cy="-4" rx="14" ry="22" fill="#C88457"/>
+
+            <!-- Face Contour (sleek geometric editorial portrait) -->
+            <path d="M -76,-34 C -76,-98 76,-98 76,-34 C 76,28 54,74 0,78 C -54,74 -76,28 -76,-34 Z" fill="url(#skinWarm)"/>
+            <!-- Subtle warm cheek glow -->
+            <ellipse cx="-42" cy="18" rx="16" ry="8" fill="#E87E52" opacity="0.22"/>
+            <ellipse cx="42" cy="18" rx="16" ry="8" fill="#E87E52" opacity="0.20"/>
+
+            <!-- Modern Neat Dark Cambodian Hair (sleek stylized swept silhouette) -->
+            <path d="M -80,-26 C -86,-78 -56,-116 2,-116 C 58,-116 86,-82 80,-24 C 74,-48 54,-66 28,-70 C 4,-74 -26,-56 -56,-54 C -68,-52 -74,-40 -80,-26 Z" fill="#10182E"/>
+            <!-- Subtle cool highlight swoop on hair -->
+            <path d="M -44,-92 C -12,-104 30,-98 54,-78" fill="none" stroke="#365594" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+            <!-- Eyebrows -->
+            <path d="M -46,-30 Q -29,-38 -14,-31" fill="none" stroke="#182038" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 14,-31 Q 29,-38 46,-30" fill="none" stroke="#182038" stroke-width="5.5" stroke-linecap="round"/>
+
+            <!-- Eyes (animated blink!) -->
+            <g id="leapEyesOpen">
+              <ellipse cx="-29" cy="-12" rx="8.5" ry="9.5" fill="#111A30"/>
+              <circle cx="-26" cy="-15" r="2.8" fill="#FFFFFF"/>
+              <ellipse cx="29" cy="-12" rx="8.5" ry="9.5" fill="#111A30"/>
+              <circle cx="32" cy="-15" r="2.8" fill="#FFFFFF"/>
+            </g>
+            <g id="leapEyesBlink" display="none">
+              <path d="M -39,-12 Q -29,-6 -19,-12" fill="none" stroke="#111A30" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M 19,-12 Q 29,-6 39,-12" fill="none" stroke="#111A30" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Minimal geometric nose bridge shadow -->
+            <path d="M 0,-12 L 4,14 L -6,18" fill="none" stroke="#B37045" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Confident Broadcaster Smile -->
+            <path d="M -26,32 Q 0,52 26,32 Z" fill="#FFFFFF"/>
+            <path d="M -28,31 Q 0,54 28,31" fill="none" stroke="#7A3C24" stroke-width="4" stroke-linecap="round"/>
+
+            <!-- Studio Headphone Earcups (glowing orange trim!) -->
+            <g transform="translate(-88, -6)">
+              <rect x="-18" y="-34" width="32" height="68" rx="14" fill="#0F234B" stroke="#FF851B" stroke-width="4"/>
+              <rect x="-10" y="-18" width="12" height="36" rx="6" fill="#FF9A2E"/>
+            </g>
+            <g transform="translate(88, -6)">
+              <rect x="-14" y="-34" width="32" height="68" rx="14" fill="#0F234B" stroke="#FF851B" stroke-width="4"/>
+              <rect x="-2" y="-18" width="12" height="36" rx="6" fill="#FF9A2E"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- ===============================================================
+             SLEEK LATE-NIGHT TALK-SHOW DESK & STUDIO PROPS
+             =============================================================== -->
+        <g id="a2Desk">
+          <!-- Desk top surface bevel -->
+          <path d="M 520,762 L 1920,762 L 1920,806 L 500,806 Z" fill="#1D4082"/>
+          <!-- Glowing brushed-orange LED edge trim strip -->
+          <rect x="506" y="760" width="1414" height="10" rx="4" fill="url(#orangeGrad)" filter="url(#glowSoft)"/>
+          <!-- Desk front curved panel -->
+          <path d="M 500,806 L 1920,806 L 1920,1080 L 500,1080 Z" fill="url(#deskFront)"/>
+          <!-- Architectural horizontal light grooves on desk front -->
+          <line x1="560" y1="862" x2="1860" y2="862" stroke="#2852A1" stroke-width="2" opacity="0.55"/>
+          <line x1="560" y1="1010" x2="1860" y2="1010" stroke="#FF851B" stroke-width="2.5" opacity="0.45"/>
+
+          <!-- Embossed Sroknh Geometric Roof Crest on Desk Front Center -->
+          <g transform="translate(1310, 932)" opacity="0.88">
+            <rect x="-145" y="-54" width="290" height="108" rx="18" fill="#091B3F" stroke="#FF851B" stroke-width="2.5"/>
+            <path d="M -42,24 L 0,-34 L 42,24 M -26,24 L 0,-12 L 26,24" fill="none" stroke="#FF9A2E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="0" y="42" text-anchor="middle" data-layout-ignore font-family="Montserrat, sans-serif" font-weight="800" font-size="14" letter-spacing="5" fill="#FFC857">THE SROKNH SHOW</text>
+          </g>
+
+          <!-- Sleek Silver Broadcast Laptop (left on desk) -->
+          <g transform="translate(790, 622)">
+            <rect x="0" y="0" width="218" height="136" rx="14" fill="#132B5C" stroke="#4D7ED6" stroke-width="3"/>
+            <rect x="12" y="12" width="194" height="112" rx="8" fill="#0A1B3E"/>
+            <!-- Glowing mini Sroknh emblem on laptop lid -->
+            <path d="M 90,82 L 109,50 L 128,82" fill="none" stroke="#FF9A2E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowSoft)"/>
+            <rect x="-16" y="132" width="250" height="14" rx="7" fill="#32599E"/>
+          </g>
+
+          <!-- Studio Coffee Mug with Animated Warm Steam (right on desk) -->
+          <g transform="translate(1668, 666)">
+            <path d="M 68,20 C 98,20 98,70 68,70" fill="none" stroke="#FF8A24" stroke-width="9" stroke-linecap="round"/>
+            <rect x="0" y="6" width="72" height="88" rx="12" fill="#10295B" stroke="#3966BA" stroke-width="3"/>
+            <rect x="0" y="34" width="72" height="18" fill="url(#orangeGrad)"/>
+            <!-- Rising steam wisps -->
+            <g id="a2Steam" fill="none" stroke="#FFF4E0" stroke-width="3.5" stroke-linecap="round" opacity="0.55">
+              <path d="M 22,-8 Q 14,-24 24,-38"/>
+              <path d="M 46,-12 Q 54,-28 44,-44"/>
+            </g>
+          </g>
+
+          <!-- Cue Cards on desk -->
+          <g transform="translate(1432, 738) rotate(-4)">
+            <rect x="0" y="0" width="112" height="22" rx="5" fill="#FFF7EB"/>
+            <rect x="0" y="0" width="28" height="22" rx="5" fill="#FF7A12"/>
+          </g>
+        </g>
+
+        <!-- ===============================================================
+             HERO ARTICULATED BROADCAST BOOM MICROPHONE (Foreground Center!)
+             =============================================================== -->
+        <g id="a2BoomMic">
+          <!-- Articulated steel boom arm entering cleanly from top-left -->
+          <line x1="880" y1="-20" x2="1032" y2="310" stroke="#1E3F7D" stroke-width="18" stroke-linecap="round"/>
+          <line x1="880" y1="-20" x2="1032" y2="310" stroke="#4D7ED6" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+          <line x1="1032" y1="310" x2="1096" y2="512" stroke="#18346B" stroke-width="14" stroke-linecap="round"/>
+          <!-- Precision hinge joints -->
+          <circle cx="1032" cy="310" r="16" fill="#0B1E45" stroke="#FF8A24" stroke-width="4"/>
+          <circle cx="1096" cy="512" r="13" fill="#0B1E45" stroke="#FF8A24" stroke-width="3.5"/>
+
+          <!-- Broadcast Condenser Microphone & Pulsing Acoustic Waves -->
+          <g id="a2MicHead" transform="translate(1118, 578) rotate(-14)">
+            <!-- Animated live broadcast soundwave arcs (pulsing on 120 BPM!) -->
+            <g id="a2MicWaves" fill="none" stroke="#FF9A2E" stroke-linecap="round" filter="url(#glowSoft)">
+              <path d="M -54,-28 A 52,52 0 0,0 -54,28" stroke-width="5" opacity="0.9"/>
+              <path d="M -72,-44 A 74,74 0 0,0 -72,44" stroke-width="4" opacity="0.55"/>
+              <path d="M 54,-28 A 52,52 0 0,1 54,28" stroke-width="5" opacity="0.9"/>
+              <path d="M 72,-44 A 74,74 0 0,1 72,44" stroke-width="4" opacity="0.55"/>
+            </g>
+            <!-- Shock mount cradle -->
+            <path d="M -38,-8 L -38,14 A 38,38 0 0,0 38,14 L 38,-8" fill="none" stroke="#FFC857" stroke-width="6" stroke-linecap="round"/>
+            <line x1="0" y1="52" x2="0" y2="74" stroke="#FF851B" stroke-width="7" stroke-linecap="round"/>
+            <!-- Sleek capsule body -->
+            <rect x="-26" y="-56" width="52" height="86" rx="26" fill="url(#micBody)" stroke="#17346B" stroke-width="3"/>
+            <!-- Glowing orange studio grille slots -->
+            <rect x="-15" y="-38" width="30" height="7" rx="3.5" fill="#FF7A12"/>
+            <rect x="-17" y="-23" width="34" height="7" rx="3.5" fill="#FF7A12"/>
+            <rect x="-15" y="-8" width="30" height="7" rx="3.5" fill="#FF7A12"/>
+            <!-- Lower metallic collar -->
+            <path d="M -25,10 L 25,10 L 22,22 A 22,22 0 0,1 -22,22 Z" fill="#132D61"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- =================================================================
+         ACT 3 SVG: PRODUCTION TEAM — GEOMETRIC KHMER WHEEL & KRAMA FOX (10.0 - 16.0s)
+         ================================================================= -->
+    <g id="svgAct3" display="none" style="display:none" data-layout-allow-overflow>
+      <rect width="1920" height="1080" fill="url(#bgMidnight)"/>
+      <!-- Subtle architectural constellation curves & warm sky glow -->
+      <ellipse cx="1410" cy="640" rx="540" ry="440" fill="url(#warmSpotOrange)" opacity="0.52"/>
+      <g opacity="0.16" stroke="#5A8CE6" stroke-width="1.3" fill="none">
+        <circle cx="1410" cy="830" r="560" stroke-dasharray="6 14"/>
+        <circle cx="1410" cy="830" r="680" stroke-dasharray="14 22"/>
+      </g>
+      <!-- Dynamic twinkling 4-point broadcast stars -->
+      <g id="a3Stars"></g>
+
+      <!-- Subtle Phnom Penh skyline ridge at bottom -->
+      <g fill="#071532" opacity="0.85">
+        <rect x="0" y="968" width="1920" height="112"/>
+        <rect x="60" y="925" width="75" height="45"/><rect x="155" y="896" width="90" height="74"/>
+        <rect x="275" y="934" width="60" height="36"/><rect x="360" y="908" width="110" height="62"/>
+        <rect x="740" y="918" width="84" height="52"/><rect x="850" y="888" width="72" height="82"/>
+      </g>
+
+      <!-- ===============================================================
+           GEOMETRIC KHMER-ROOF FERRIS WHEEL (bottom-right, rotating!)
+           =============================================================== -->
+      <g id="a3WheelAnchor" transform="translate(1410, 845)">
+        <!-- Fixed architectural A-frame support tower -->
+        <line x1="-155" y1="265" x2="0" y2="0" stroke="#183A7A" stroke-width="18" stroke-linecap="round"/>
+        <line x1="155" y1="265" x2="0" y2="0" stroke="#183A7A" stroke-width="18" stroke-linecap="round"/>
+        <line x1="-155" y1="265" x2="0" y2="0" stroke="#FF8A24" stroke-width="3" opacity="0.55"/>
+        <line x1="155" y1="265" x2="0" y2="0" stroke="#FF8A24" stroke-width="3" opacity="0.55"/>
+
+        <!-- Rotating Wheel Rim, Spokes, Khmer Roof Cabins & Geometric Palms (populated in JS!) -->
+        <g id="a3WheelSpin"></g>
+
+        <!-- Glowing Central Geometric Broadcast Hub -->
+        <circle cx="0" cy="0" r="46" fill="#0A1E46" stroke="#FF9A2E" stroke-width="6"/>
+        <circle cx="0" cy="0" r="24" fill="url(#orangeGrad)" filter="url(#glowSoft)"/>
+        <circle cx="0" cy="0" r="9" fill="#FFF8EE"/>
+      </g>
+
+      <!-- ===============================================================
+           REDESIGNED SLEEK GEOMETRIC KRAMA FOX MASCOT (crest of wheel!)
+           =============================================================== -->
+      <g id="a3FoxGroup" transform="translate(1410, 316)">
+        <!-- Warm aura glow behind mascot -->
+        <ellipse cx="0" cy="0" rx="185" ry="185" fill="url(#warmSpotGold)" opacity="0.65"/>
+
+        <!-- Animated Fluffy Geometric Fox Tail -->
+        <g id="foxTail" transform="translate(-52, 46)">
+          <path d="M 0,0 C -48,18 -96,-8 -118,-56 C -84,-68 -40,-48 -14,-22 Z" fill="url(#foxFur)"/>
+          <!-- Crisp cream geometric tail tip -->
+          <path d="M -86,-42 C -102,-46 -112,-50 -118,-56 C -98,-64 -76,-60 -62,-50 L -78,-34 Z" fill="#FFF6E8"/>
+        </g>
+
+        <!-- Dynamic Leaping Legs & Sleek Broadcast Sneakers -->
+        <g id="foxLegs">
+          <!-- Back leg -->
+          <path d="M -26,64 L -56,126 L -30,134 L -2,74 Z" fill="#132B5C"/>
+          <!-- Back sneaker -->
+          <path d="M -64,124 L -24,132 L -20,148 L -74,142 Z" fill="#FFF8EE" stroke="#FF851B" stroke-width="3"/>
+          <!-- Front bent jumping leg -->
+          <path d="M 16,64 L 62,102 L 42,140 L 14,126 L 26,102 L -4,76 Z" fill="#1A3A78"/>
+          <!-- Front sneaker -->
+          <path d="M 12,126 L 52,138 L 46,156 L 2,144 Z" fill="#FFF8EE" stroke="#FF851B" stroke-width="3"/>
+        </g>
+
+        <!-- Stylish Broadcast Torso (Sleek Navy Vest over Warm Cream Tee) -->
+        <path d="M -42,-8 L 44,-8 L 36,74 L -38,74 Z" fill="#FFF7EB"/>
+        <path d="M -44,-8 L -14,-8 L -18,74 L -40,74 Z" fill="#132B5C"/>
+        <path d="M 14,-8 L 46,-8 L 40,74 L 18,74 Z" fill="#132B5C"/>
+        <line x1="-14" y1="-8" x2="-18" y2="74" stroke="#FF9A2E" stroke-width="3"/>
+        <line x1="14" y1="-8" x2="18" y2="74" stroke="#FF9A2E" stroke-width="3"/>
+
+        <!-- Raised Right Arm holding Glowing Golden Studio Baton/Spark -->
+        <g id="foxArmR" transform="translate(36, 4)">
+          <path d="M 0,0 L 58,-54 L 74,-36 L 14,22 Z" fill="url(#foxFur)"/>
+          <circle cx="68" cy="-46" r="14" fill="#FFF6E8"/>
+          <!-- Glowing golden broadcast spark wand/mic -->
+          <line x1="68" y1="-46" x2="96" y2="-92" stroke="#FFC857" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="98" cy="-96" r="14" fill="#FF9A2E" filter="url(#glowOrange)"/>
+          <circle cx="98" cy="-96" r="7" fill="#FFFFFF"/>
+        </g>
+
+        <!-- Left Cheerful Arm -->
+        <g id="foxArmL" transform="translate(-38, 4)">
+          <path d="M 0,0 L -54,-38 L -66,-20 L -14,22 Z" fill="url(#foxFur)"/>
+          <circle cx="-62" cy="-30" r="13" fill="#FFF6E8"/>
+        </g>
+
+        <!-- Iconic Fluttering Cambodian Krama Scarf (Woven Blue & White Checkered Pattern!) -->
+        <g id="foxKrama">
+          <!-- Fluttering trailing scarf ribbons -->
+          <path id="kramaRibbon1" d="M -34,-2 C -78,-10 -114,8 -154,-6 C -144,18 -106,30 -32,18 Z" fill="url(#kramaPattern)" stroke="#0B224B" stroke-width="2.5"/>
+          <path id="kramaRibbon2" d="M -26,8 C -64,22 -96,46 -136,36 C -124,58 -84,64 -20,26 Z" fill="url(#kramaPattern)" stroke="#0B224B" stroke-width="2.5"/>
+          <!-- Neck wrap collar -->
+          <rect x="-46" y="-16" width="92" height="28" rx="12" fill="url(#kramaPattern)" stroke="#0B224B" stroke-width="2.5"/>
+        </g>
+
+        <!-- Sleek Geometric Fox Head -->
+        <g id="foxHead" transform="translate(4, -68)">
+          <!-- Left & Right Pointed Fox Ears -->
+          <polygon points="-58,-12 -74,-86 -14,-44" fill="url(#foxFur)"/>
+          <polygon points="-64,-68 -74,-86 -44,-66" fill="#132245"/>
+          <polygon points="-54,-22 -64,-64 -26,-40" fill="#FFE6C2"/>
+
+          <polygon points="58,-12 74,-86 14,-44" fill="url(#foxFur)"/>
+          <polygon points="64,-68 74,-86 44,-66" fill="#132245"/>
+          <polygon points="54,-22 64,-64 26,-40" fill="#FFE6C2"/>
+
+          <!-- Angular Geometric Head & Cheek Ruffs -->
+          <polygon points="-68,-8 -44,-50 44,-50 68,-8 46,34 0,46 -46,34" fill="url(#foxFur)"/>
+          <!-- Geometric faceted brow highlight -->
+          <polygon points="-38,-46 38,-46 22,-18 -22,-18" fill="#FFB24D" opacity="0.48"/>
+          <!-- Crisp Warm Cream Cheek & Muzzle Mask -->
+          <polygon points="-68,-8 -28,0 0,46 -48,32 -76,10" fill="#FFF6E8"/>
+          <polygon points="68,-8 28,0 0,46 48,32 76,10" fill="#FFF6E8"/>
+          <polygon points="-24,6 24,6 0,44" fill="#FFF8EE"/>
+
+          <!-- Expressive Happy Eyes -->
+          <ellipse cx="-24" cy="-10" rx="8.5" ry="10.5" fill="#0B1836"/>
+          <circle cx="-21" cy="-14" r="3" fill="#FFFFFF"/>
+          <ellipse cx="24" cy="-10" rx="8.5" ry="10.5" fill="#0B1836"/>
+          <circle cx="27" cy="-14" r="3" fill="#FFFFFF"/>
+
+          <!-- Crisp Geometric Nose & Joyful Grin -->
+          <polygon points="-10,12 10,12 0,24" fill="#0B1836"/>
+          <path d="M -16,28 Q 0,40 16,28" fill="none" stroke="#0B1836" stroke-width="3.8" stroke-linecap="round"/>
+        </g>
+
+        <!-- Twinkling Geometric 4-Point Stars orbiting the Krama Fox -->
+        <g id="foxSparkles" fill="#FFC857" filter="url(#glowSoft)">
+          <path transform="translate(-112, -104) scale(0.95)" d="M 0,-22 L 5,-5 L 22,0 L 5,5 L 0,22 L -5,5 L -22,0 L -5,-5 Z"/>
+          <path transform="translate(128, -42) scale(0.75)" d="M 0,-22 L 5,-5 L 22,0 L 5,5 L 0,22 L -5,5 L -22,0 L -5,-5 Z"/>
+          <path transform="translate(52, -158) scale(0.60)" d="M 0,-22 L 5,-5 L 22,0 L 5,5 L 0,22 L -5,5 L -22,0 L -5,-5 Z"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- =================================================================
+         ACT 4 SVG: GRAND FINALE — BROADCAST STAGE & HERO MIC EMBLEM (16.0 - 22.5s)
+         ================================================================= -->
+    <g id="svgAct4" display="none" style="display:none" data-layout-allow-overflow>
+      <rect width="1920" height="1080" fill="url(#bgMidnight)"/>
+
+      <!-- Slow Rotating Refined Broadcast Stage Light Rays -->
+      <g id="a4Rays" transform="translate(520, 540)"></g>
+
+      <!-- Warm ambient spotlights & stage floor glow -->
+      <ellipse id="a4GlowMain" cx="520" cy="540" rx="540" ry="520" fill="url(#warmSpotOrange)" opacity="0.62"/>
+      <ellipse cx="1320" cy="480" rx="520" ry="380" fill="url(#warmSpotGold)" opacity="0.24"/>
+      <polygon points="1080,-40 1440,-40 1860,1080 1120,1080" fill="url(#beamDown)" opacity="0.55"/>
+
+      <!-- Floating golden broadcast motes -->
+      <g id="a4Motes"></g>
+
+      <!-- HERO REDESIGNED BROADCAST MIC EMBLEM (Left Center: 520, 540) -->
+      <g id="a4Emblem" transform="translate(520, 540)">
+        <!-- Outer architectural broadcast dial ring (rotates smoothly!) -->
+        <g id="a4DialRing">
+          <circle r="276" fill="none" stroke="#FF851B" stroke-width="2.5" stroke-dasharray="14 14" opacity="0.52"/>
+          <circle r="298" fill="none" stroke="#4D7ED6" stroke-width="1.5" stroke-dasharray="4 18" opacity="0.40"/>
+        </g>
+        <!-- Dynamic 32-bar Radial Audio Spectrum Halo (pulses on 120 BPM!) -->
+        <g id="a4RadialEq"></g>
+        <!-- Button Chord Shockwave Ring (expands proudly at 20.00s!) -->
+        <circle id="a4ButtonRing" r="220" fill="none" stroke="#FFC857" stroke-width="6" opacity="0" filter="url(#glowOrange)"/>
+
+        <!-- Main Luminous Emblem Medallion -->
+        <circle r="222" fill="#091C42" stroke="url(#orangeGrad)" stroke-width="8" filter="url(#glowSoft)"/>
+        <circle r="204" fill="none" stroke="#FFC857" stroke-width="1.8" opacity="0.45"/>
+
+        <!-- Subtle architectural Sroknh Roof Crest tucked cleanly at top of medallion -->
+        <path d="M -32,-154 L 0,-182 L 32,-154" fill="none" stroke="#FFC857" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+
+        <!-- Pulsing Symmetrical Broadcast Soundwave Arcs -->
+        <g id="a4MicWaves" fill="none" stroke-linecap="round">
+          <path d="M -98,-64 A 118,118 0 0,0 -98,42" stroke="#FF9A2E" stroke-width="10" filter="url(#glowSoft)"/>
+          <path d="M -134,-90 A 158,158 0 0,0 -134,68" stroke="#FFC857" stroke-width="7.5" opacity="0.72"/>
+          <path d="M 98,-64 A 118,118 0 0,1 98,42" stroke="#FF9A2E" stroke-width="10" filter="url(#glowSoft)"/>
+          <path d="M 134,-90 A 158,158 0 0,1 134,68" stroke="#FFC857" stroke-width="7.5" opacity="0.72"/>
+        </g>
+
+        <!-- Sleek Geometric Hero Studio Condenser Microphone -->
+        <g transform="translate(0, 6)">
+          <!-- Cradle U-Yoke & Base Stand -->
+          <path d="M -72,-28 L -72,14 A 72,72 0 0,0 72,14 L 72,-28" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+          <line x1="0" y1="86" x2="0" y2="132" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+          <rect x="-56" y="128" width="112" height="16" rx="8" fill="url(#orangeGrad)"/>
+
+          <!-- Mic Capsule Body -->
+          <rect x="-48" y="-122" width="96" height="156" rx="48" fill="url(#micBody)"/>
+          <!-- Glowing Vibrant Orange Acoustic Grille Bars -->
+          <rect x="-28" y="-92" width="56" height="13" rx="6.5" fill="url(#orangeGrad)"/>
+          <rect x="-32" y="-66" width="64" height="13" rx="6.5" fill="url(#orangeGrad)"/>
+          <rect x="-28" y="-40" width="56" height="13" rx="6.5" fill="url(#orangeGrad)"/>
+          <!-- Sleek metallic lower base -->
+          <path d="M -46,-10 L 46,-10 L 46,-12 A 46,46 0 0,1 -46,-12 Z" fill="#173875"/>
+          <circle cx="0" cy="6" r="7" fill="#FF7A12"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- =================================================================
+         PERSISTENT SLEEK BROADCAST FRAME CORNERS (subtle TV polish)
+         ================================================================= -->
+    <g id="frameAccents" stroke="#FF9A2E" stroke-width="3" fill="none" opacity="0.45">
+      <path d="M 48,92 L 48,48 L 92,48"/>
+      <path d="M 1872,92 L 1872,48 L 1828,48"/>
+      <path d="M 48,988 L 48,1032 L 92,1032"/>
+      <path d="M 1872,988 L 1872,1032 L 1828,1032"/>
+    </g>
+  </svg>
+
+  <!-- =================================================================
+       HTML TYPOGRAPHY HUD LAYERS
+       ================================================================= -->
+
+  <!-- ACT 1 HUD: SROKNH PRESENTS -->
+  <div id="act1Hud" class="layer">
+    <div class="brand-card" id="brandCard">
+      <img class="brand-logo-img" src="assets/sroknh-logo.webp" alt="Sroknh">
+      <div id="brandSheen"></div>
+    </div>
+    <div class="presents-wrap" id="presentsWrap">
+      <div id="presentsRule"></div>
+      <div id="presentsText">PRESENTS</div>
+    </div>
+  </div>
+
+  <!-- ACT 2 HUD: HOSTED BY LEAP -->
+  <div id="act2Hud" class="layer">
+    <div id="hostPanel">
+      <div class="live-pill">
+        <div class="live-dot" id="hudLiveDot"></div>
+        <div class="live-label">ON AIR</div>
+      </div>
+      <div class="host-eyebrow">HOSTED BY</div>
+      <div class="host-name">LEAP</div>
+      <div class="host-rule"></div>
+      <div class="host-sub">THE SROKNH SHOW STUDIO</div>
+    </div>
+  </div>
+
+  <!-- ACT 3 HUD: PRODUCTION TEAM -->
+  <div id="act3Hud" class="layer">
+    <div class="team-col">
+      <div class="team-kicker" id="teamKicker">
+        <div class="team-kicker-bar"></div>
+        <div class="team-kicker-txt">THE SROKNH SHOW</div>
+      </div>
+      <div id="teamTitle">PRODUCTION <span>TEAM</span></div>
+      <div id="teamRule"></div>
+      <div class="team-list">
+        <div class="team-row" id="teamRow0"><span class="team-idx">01</span><span class="team-sep"></span><span class="team-name">LY CHENGHOUR</span></div>
+        <div class="team-row" id="teamRow1"><span class="team-idx">02</span><span class="team-sep"></span><span class="team-name">SROS SONGHA</span></div>
+        <div class="team-row" id="teamRow2"><span class="team-idx">03</span><span class="team-sep"></span><span class="team-name">LORN HENGLEAP</span></div>
+        <div class="team-row" id="teamRow3"><span class="team-idx">04</span><span class="team-sep"></span><span class="team-name">PHAT LONGHENG</span></div>
+        <div class="team-row" id="teamRow4"><span class="team-idx">05</span><span class="team-sep"></span><span class="team-name">SRENG LYWOO</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACT 4 HUD: THE SROKNH SHOW FINALE -->
+  <div id="act4Hud" class="layer">
+    <div class="finale-stack">
+      <div id="finTheRow">
+        <div class="fin-the-rule"></div>
+        <div class="fin-the-txt">THE</div>
+        <div class="fin-the-rule"></div>
+      </div>
+      <div class="fin-hero-wrap">
+        <div id="finSroknh">SROKNH</div>
+      </div>
+      <div class="fin-hero-wrap">
+        <div id="finShow">SHOW</div>
+        <div id="finSheen"></div>
+      </div>
+      <div id="finRule"></div>
+      <div id="finTagline">SERIOUS TALK. SOMETIMES.</div>
+      <div id="finHostPill">
+        <div class="fin-host-dot"></div>
+        <div class="fin-host-txt">HOSTED BY LEAP</div>
+      </div>
+    </div>
+    <div id="finCornerBrand" data-layout-ignore data-layout-allow-safe-zone>
+      <img src="assets/sroknh-logo.webp" alt="Sroknh">
+    </div>
+  </div>
+
+  <!-- KINETIC BROADCAST TRANSITION OVERLAY STAGE (pure HTML DOM blades + SVG aperture!) -->
+  <div id="transHtml" data-layout-ignore data-layout-allow-occlusion style="position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;z-index:82;pointer-events:none;">
+    <div id="t1A" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#FF7A12;transform:translateX(-2800px) skewX(-22deg);opacity:0;"></div>
+    <div id="t1B" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#FFC857;transform:translateX(-2800px) skewX(-22deg);opacity:0;"></div>
+    <div id="t1C" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#06132B;transform:translateX(-2800px) skewX(-22deg);opacity:0;"></div>
+    <div id="t2A" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#FF7A12;transform:translateX(2800px) skewX(-22deg);opacity:0;"></div>
+    <div id="t2B" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#FFC857;transform:translateX(2800px) skewX(-22deg);opacity:0;"></div>
+    <div id="t2C" style="position:absolute;top:-120px;left:0;width:2400px;height:1320px;background:#06132B;transform:translateX(2800px) skewX(-22deg);opacity:0;"></div>
+  </div>
+  <svg id="transStage" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" data-layout-ignore style="position:absolute;inset:0;width:1920px;height:1080px;z-index:84;pointer-events:none;">
+    <defs>
+      <filter id="glowOrangeTop" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation="14" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Transition 3 (15.62 - 16.28s): Crisp Broadcast Aperture Light-Streak Slam -->
+    <g id="trans3Flash" opacity="0">
+      <rect id="t3TopBar" x="0" y="0" width="1920" height="0" fill="#06132B"/>
+      <rect id="t3BotBar" x="0" y="1080" width="1920" height="0" fill="#06132B"/>
+      <rect id="t3GlowLine" x="0" y="534" width="1920" height="12" fill="#FFF4D6" filter="url(#glowOrangeTop)" opacity="0"/>
+      <circle id="t3Flare" cx="520" cy="540" r="30" fill="#FFC857" filter="url(#glowOrangeTop)" opacity="0"/>
+    </g>
+  </svg>
+
+  <!-- FINAL FADE VEIL -->
+  <div id="fadeVeil" data-layout-allow-occlusion></div>
+
+  <!-- MASTER AUDIO TRACK (120 BPM Late-Night Funky/Jazzy Talk-Show Theme + SFX) -->
+  <audio id="theme" data-start="0" data-duration="22.5" data-track-index="1" data-volume="1.0" src="audio/theme.wav"></audio>
+</div>
+
+<script>
+(function () {
+  const DURATION = 22.5;
+  const BEAT = 0.5; // 120.0 BPM exact
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+  const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOutBack = x => {
+    const c1 = 1.55, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  // Musical 120 BPM beat pulse (1.0 on every exact 0.50s beat, decays smoothly)
+  const beatPulse = (t, decay = 5.5) => {
+    const ph = ((t % BEAT) + BEAT) % BEAT;
+    return Math.exp(-ph * decay);
+  };
+  const svgEl = (tag, attrs = {}) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  };
+
+  // =========================================================================
+  // BUILD PROCEDURAL VECTOR DETAILS ONCE (deterministic seeded positions)
+  // =========================================================================
+  function seededRand(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  // 1. Floating golden broadcast motes (Act 1 & Act 4)
+  const a1Motes = [];
+  const a4Motes = [];
+  {
+    const r = seededRand(12042026);
+    for (let i = 0; i < 24; i++) {
+      const m = { x: 140 + r() * 1640, y: 120 + r() * 840, rad: 2 + r() * 4.5, sp: 16 + r() * 28, ph: r() * 6.28 };
+      const c = svgEl("circle", { cx: m.x, cy: m.y, r: m.rad, fill: i % 2 ? "#FFC857" : "#FF9A2E" });
+      $("a1Motes").appendChild(c);
+      a1Motes.push({ el: c, ...m });
+    }
+    for (let i = 0; i < 30; i++) {
+      const m = { x: 100 + r() * 1720, y: 90 + r() * 900, rad: 2 + r() * 5, sp: 18 + r() * 34, ph: r() * 6.28 };
+      const c = svgEl("circle", { cx: m.x, cy: m.y, r: m.rad, fill: i % 3 === 0 ? "#FFF4D6" : "#FFC857" });
+      $("a4Motes").appendChild(c);
+      a4Motes.push({ el: c, ...m });
+    }
+  }
+
+  // 2. Act 2: Studio window skyline stars, building lights & live 20-bar EQ
+  const a2Stars = [];
+  {
+    const r = seededRand(88712);
+    for (let i = 0; i < 28; i++) {
+      const x = 660 + r() * 1120;
+      const y = 135 + r() * 250;
+      const rad = 1.4 + r() * 2.2;
+      const c = svgEl("circle", { cx: x, cy: y, r: rad, fill: "#FFF5DC" });
+      $("a2SkyStars").appendChild(c);
+      a2Stars.push({ el: c, ph: r() * 6.28 });
+    }
+    // Skyline glowing windows
+    const bldgs = [
+      [660, 485, 44, 190], [734, 438, 56, 235], [892, 412, 64, 260],
+      [1040, 456, 52, 220], [1128, 388, 66, 285], [1402, 446, 54, 228],
+      [1494, 372, 72, 295], [1602, 430, 52, 240], [1760, 410, 44, 255]
+    ];
+    bldgs.forEach(([bx, by, bw, bh]) => {
+      for (let yy = by; yy < by + bh; yy += 22) {
+        for (let xx = bx; xx < bx + bw; xx += 16) {
+          if (r() > 0.42) {
+            $("a2CityLights").appendChild(svgEl("rect", {
+              x: xx, y: yy, width: 8, height: 10, rx: 1.5,
+              fill: r() > 0.35 ? "#FFC857" : "#FF9A2E",
+              opacity: (0.28 + r() * 0.55).toFixed(2)
+            }));
+          }
+        }
+      }
+    });
+  }
+  const a2EqNodes = [];
+  for (let i = 0; i < 24; i++) {
+    const x = 674 + i * 46;
+    const rect = svgEl("rect", {
+      x, y: 720, width: 22, height: 24, rx: 4,
+      fill: i % 3 === 0 ? "#FFC857" : "#FF851B",
+      opacity: "0.42"
+    });
+    $("a2EqBars").appendChild(rect);
+    a2EqNodes.push(rect);
+  }
+
+  // 3. Act 3: Twinkling sky stars + Precision Khmer-Roof Ferris Wheel!
+  const a3Stars = [];
+  {
+    const r = seededRand(30122026);
+    for (let i = 0; i < 42; i++) {
+      const x = 80 + r() * 1760;
+      const y = 60 + r() * 780;
+      const rad = 1.5 + r() * 3.0;
+      const isCross = i % 6 === 0;
+      let node;
+      if (isCross) {
+        const s = 5 + r() * 6;
+        node = svgEl("path", {
+          d: `M ${x},${y - s} L ${x + s * 0.28},${y - s * 0.28} L ${x + s},${y} L ${x + s * 0.28},${y + s * 0.28} L ${x},${y + s} L ${x - s * 0.28},${y + s * 0.28} L ${x - s},${y} L ${x - s * 0.28},${y - s * 0.28} Z`,
+          fill: "#FFC857"
+        });
+      } else {
+        node = svgEl("circle", { cx: x, cy: y, r: rad, fill: i % 3 === 0 ? "#FFC857" : "#DCEAFF" });
+      }
+      $("a3Stars").appendChild(node);
+      a3Stars.push({ el: node, ph: r() * 6.28 });
+    }
+  }
+
+  // Build Khmer-Roof Ferris Wheel geometry (radius 410px, 8 Khmer roof cabins + 8 geometric palms)
+  const wheelSpin = $("a3WheelSpin");
+  const R_OUT = 408, R_IN = 352;
+  wheelSpin.appendChild(svgEl("circle", { r: R_OUT, fill: "none", stroke: "url(#goldMetal)", "stroke-width": 8 }));
+  wheelSpin.appendChild(svgEl("circle", { r: R_IN, fill: "none", stroke: "#2D59AB", "stroke-width": 4 }));
+  wheelSpin.appendChild(svgEl("circle", { r: 220, fill: "none", stroke: "#21468A", "stroke-width": 2.5, "stroke-dasharray": "10 10" }));
+
+  const a3Cabins = [];
+  for (let i = 0; i < 8; i++) {
+    const ang = (i * 45) * Math.PI / 180;
+    const cx = Math.cos(ang) * R_OUT;
+    const cy = Math.sin(ang) * R_OUT;
+    // Main golden-navy spoke
+    wheelSpin.appendChild(svgEl("line", {
+      x1: 0, y1: 0, x2: cx, y2: cy,
+      stroke: "#2952A3", "stroke-width": 4.5
+    }));
+    wheelSpin.appendChild(svgEl("circle", { cx, cy, r: 9, fill: "#FFC857" }));
+
+    // Geometric Khmer Traditional Peaked Roof Cabin mounted cleanly on rim!
+    const cabin = svgEl("g", { transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${(i * 45 + 90).toFixed(1)})` });
+    // Cabin warm base + glowing amber window
+    cabin.appendChild(svgEl("rect", { x: -34, y: -36, width: 68, height: 38, rx: 6, fill: "#0C214A", stroke: "#FF9A2E", "stroke-width": 3 }));
+    cabin.appendChild(svgEl("rect", { x: -22, y: -26, width: 18, height: 18, rx: 3, fill: "#FFC857" }));
+    cabin.appendChild(svgEl("rect", { x: 4, y: -26, width: 18, height: 18, rx: 3, fill: "#FFC857" }));
+    // Iconic sleek tiered Khmer peaked roof with upturned finials
+    cabin.appendChild(svgEl("path", {
+      d: "M -52,-34 Q -42,-36 -30,-52 L 0,-92 L 30,-52 Q 42,-36 52,-34 L 40,-30 L -40,-30 Z",
+      fill: "url(#orangeGrad)", stroke: "#FFE19E", "stroke-width": 2.2, "stroke-linejoin": "round"
+    }));
+    // Inner kbach roof triangle detail
+    cabin.appendChild(svgEl("polygon", { points: "-18,-36 0,-64 18,-36", fill: "#0D2452" }));
+    cabin.appendChild(svgEl("polygon", { points: "-9,-38 0,-52 9,-38", fill: "#FFC857" }));
+    wheelSpin.appendChild(cabin);
+    a3Cabins.push(cabin);
+
+    // Mid-angle sleek geometric sugar palm accent between cabins!
+    const pAng = ((i * 45 + 22.5)) * Math.PI / 180;
+    const px = Math.cos(pAng) * R_OUT;
+    const py = Math.sin(pAng) * R_OUT;
+    const palm = svgEl("g", { transform: `translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${(i * 45 + 22.5 + 90).toFixed(1)})` });
+    palm.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: -54, stroke: "#FFC857", "stroke-width": 4.5, "stroke-linecap": "round" }));
+    // Stylized geometric fan palm fronds
+    for (let f = -3; f <= 3; f++) {
+      const fa = (f * 26 - 90) * Math.PI / 180;
+      const fx = Math.cos(fa) * 28;
+      const fy = -54 + Math.sin(fa) * 28;
+      palm.appendChild(svgEl("line", {
+        x1: 0, y1: -54, x2: fx.toFixed(1), y2: fy.toFixed(1),
+        stroke: Math.abs(f) % 2 === 0 ? "#24B4A5" : "#44D4BD",
+        "stroke-width": 4.2, "stroke-linecap": "round"
+      }));
+    }
+    wheelSpin.appendChild(palm);
+  }
+
+  // 4. Act 4: Refined Broadcast Rays & 32-Bar Radial Audio Spectrum Halo
+  {
+    const raysG = $("a4Rays");
+    for (let i = 0; i < 16; i++) {
+      const a0 = (i * 22.5) * Math.PI / 180;
+      const a1 = (i * 22.5 + 8.5) * Math.PI / 180;
+      const R = 1750;
+      raysG.appendChild(svgEl("polygon", {
+        points: `0,0 ${(Math.cos(a0) * R).toFixed(1)},${(Math.sin(a0) * R).toFixed(1)} ${(Math.cos(a1) * R).toFixed(1)},${(Math.sin(a1) * R).toFixed(1)}`,
+        fill: i % 2 === 0 ? "#224A99" : "#FF8A24",
+        opacity: i % 2 === 0 ? "0.18" : "0.055"
+      }));
+    }
+  }
+  const a4RadialBars = [];
+  {
+    const eqG = $("a4RadialEq");
+    for (let i = 0; i < 36; i++) {
+      const deg = i * 10;
+      const bar = svgEl("rect", {
+        x: -3.5, y: -252, width: 7, height: 18, rx: 3.5,
+        fill: i % 3 === 0 ? "#FFC857" : "#FF851B",
+        transform: `rotate(${deg})`
+      });
+      eqG.appendChild(bar);
+      a4RadialBars.push({ el: bar, deg, i });
+    }
+  }
+
+  // =========================================================================
+  // DETERMINISTIC FRAME RENDERER (called by GSAP timeline clock at any t)
+  // =========================================================================
+  function draw(t) {
+    const bp = beatPulse(t, 5.2);
+    const bpSharp = beatPulse(t, 9.0);
+
+    // Exact single-cut act visibility hidden cleanly behind full-coverage transitions
+    const inAct1 = t < 3.94;
+    const inAct2 = t >= 3.94 && t < 9.94;
+    const inAct3 = t >= 9.94 && t < 15.96;
+    const inAct4 = t >= 15.96;
+
+    $("svgAct1").setAttribute("display", inAct1 ? "inline" : "none");
+    $("svgAct2").setAttribute("display", inAct2 ? "inline" : "none");
+    $("svgAct3").setAttribute("display", inAct3 ? "inline" : "none");
+    $("svgAct4").setAttribute("display", inAct4 ? "inline" : "none");
+    $("svgAct1").style.display = inAct1 ? "inline" : "none";
+    $("svgAct2").style.display = inAct2 ? "inline" : "none";
+    $("svgAct3").style.display = inAct3 ? "inline" : "none";
+    $("svgAct4").style.display = inAct4 ? "inline" : "none";
+
+    $("act1Hud").style.display = inAct1 ? "flex" : "none";
+    $("act2Hud").style.display = inAct2 ? "block" : "none";
+    $("act3Hud").style.display = inAct3 ? "block" : "none";
+    $("act4Hud").style.display = inAct4 ? "block" : "none";
+
+    // -----------------------------------------------------------------------
+    // ACT 1 (0.00 - 4.00s): BRAND STING — SROKNH PRESENTS
+    // -----------------------------------------------------------------------
+    if (inAct1) {
+      const pIntro = easeOutCubic(prog(t, 0.00, 0.55));
+      const pCard = easeOutBack(prog(t, 0.42, 0.96));
+      const pPres = easeOutCubic(prog(t, 1.48, 2.02));
+      const pRule = easeOutCubic(prog(t, 1.42, 1.92));
+
+      // Gentle beam sweep & aura breathing on beat
+      const sw = Math.sin(t * 1.1) * 42;
+      $("a1BeamL").setAttribute("transform", `translate(${sw.toFixed(1)}, 0)`);
+      $("a1BeamR").setAttribute("transform", `translate(${(-sw).toFixed(1)}, 0)`);
+      $("a1BeamL").setAttribute("opacity", (0.62 * pIntro + 0.14 * bp).toFixed(3));
+      $("a1BeamR").setAttribute("opacity", (0.62 * pIntro + 0.14 * bp).toFixed(3));
+      $("a1Glow").setAttribute("opacity", (0.65 + 0.25 * bp).toFixed(3));
+      $("a1RoofAura").setAttribute("transform", `translate(960, 500) scale(${(0.92 + 0.08 * pIntro + 0.015 * bp).toFixed(4)})`);
+
+      a1Motes.forEach(m => {
+        const y = ((m.y - t * m.sp) % 1080 + 1080) % 1080;
+        m.el.setAttribute("cy", y.toFixed(1));
+        m.el.setAttribute("opacity", (0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.8 + m.ph))).toFixed(2));
+      });
+
+      // Brand card elastic punch-in on 0.50s (Beat 2)
+      const cardOpacity = clamp(prog(t, 0.35, 0.65));
+      const cardScale = 0.80 + 0.20 * pCard + 0.008 * bp;
+      const cardY = (1 - pCard) * 28;
+      $("brandCard").style.opacity = cardOpacity.toFixed(3);
+      $("brandCard").style.transform = `translateY(${cardY.toFixed(1)}px) scale(${cardScale.toFixed(4)})`;
+
+      // Golden specular sheen sweep across logo card on Beat 5 (2.00 - 2.70s)
+      const pSheen = prog(t, 1.95, 2.70);
+      const sx = -520 + pSheen * 1420;
+      $("brandSheen").style.transform = `skewX(-22deg) translateX(${sx.toFixed(1)}px)`;
+      $("brandSheen").style.opacity = (pSheen > 0 && pSheen < 1 ? 1 : 0).toFixed(2);
+
+      // PRESENTS rule + tracked typography on Beat 4 (1.50s)
+      $("presentsRule").style.transform = `scaleX(${pRule.toFixed(3)})`;
+      $("presentsText").style.opacity = pPres.toFixed(3);
+      $("presentsText").style.transform = `translateY(${((1 - pPres) * 18).toFixed(1)}px)`;
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 2 (4.00 - 10.00s): STUDIO IGNITION (ON AIR) -> HOST LEAP
+    // -----------------------------------------------------------------------
+    if (inAct2) {
+      const lt = Math.max(0, t - 4.0);
+
+      // Smooth continuous camera pull-back from close-up mic/Host/ON AIR (4.0-5.15s) to full studio (6.0s!)
+      const pCam = easeInOutCubic(prog(t, 5.15, 6.10));
+      const camScale = 1.38 - 0.38 * pCam;
+      const camTx = (1 - pCam) * -700;
+      const camTy = (1 - pCam) * -140;
+      $("a2Camera").setAttribute("transform", `translate(${camTx.toFixed(1)}, ${camTy.toFixed(1)}) scale(${camScale.toFixed(4)})`);
+
+      // Overhead spotlights flick ON cleanly on Beat 9 (4.00s) & Beat 10 (4.50s)
+      const spotL = clamp(prog(t, 4.02, 4.22));
+      const spotR = clamp(prog(t, 4.46, 4.66));
+      $("a2SpotL").setAttribute("opacity", (spotL * (0.78 + 0.14 * bp)).toFixed(3));
+      $("a2SpotR").setAttribute("opacity", (spotR * (0.74 + 0.14 * bp)).toFixed(3));
+      $("a2BulbL").setAttribute("opacity", spotL.toFixed(2));
+      $("a2BulbR").setAttribute("opacity", spotR.toFixed(2));
+
+      // Wall neon ON AIR lightbox ignites at 4.50s with rhythmic tally-light pulse!
+      const onAir = clamp(prog(t, 4.46, 4.64));
+      const tallyPulse = 0.65 + 0.35 * bp;
+      $("a2OnAirGlowRect").setAttribute("opacity", (0.15 + 0.85 * onAir * tallyPulse).toFixed(3));
+      $("a2OnAirDot").setAttribute("opacity", (0.20 + 0.80 * onAir * (0.55 + 0.45 * bp)).toFixed(3));
+      $("a2OnAirTxt").setAttribute("opacity", (0.25 + 0.75 * onAir).toFixed(3));
+
+      // Window stars twinkle
+      a2Stars.forEach(s => {
+        s.el.setAttribute("opacity", (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.1 + s.ph))).toFixed(2));
+      });
+
+      // Live 24-bar Studio Equalizer dancing cleanly to the 120 BPM funk groove!
+      a2EqNodes.forEach((bar, i) => {
+        const wave = 0.30 + 0.70 * Math.abs(Math.sin(t * 6.283 + i * 0.52)) * (0.45 + 0.55 * bp);
+        const h = Math.round(16 + wave * 96);
+        bar.setAttribute("height", String(h));
+        bar.setAttribute("y", String(744 - h));
+        bar.setAttribute("opacity", (0.26 + 0.32 * bp).toFixed(2));
+      });
+
+      // Boom microphone soundwaves pulsing on beat
+      const waveSc = 0.92 + 0.14 * bp;
+      $("a2MicWaves").setAttribute("transform", `scale(${waveSc.toFixed(3)})`);
+      $("a2MicWaves").setAttribute("opacity", (0.40 + 0.58 * bp).toFixed(3));
+
+      // Host Leap lively subtle groove: rhythmic head bob, natural blink, friendly hand gesture!
+      const bobY = -5.5 * bp;
+      const headTilt = Math.sin(lt * Math.PI) * 2.4;
+      $("leapHead").setAttribute("transform", `translate(0, ${bobY.toFixed(2)}) rotate(${headTilt.toFixed(2)}, 0, 60)`);
+      const blink = (t > 6.85 && t < 6.99) || (t > 8.75 && t < 8.88);
+      $("leapEyesOpen").setAttribute("display", blink ? "none" : "inline");
+      $("leapEyesBlink").setAttribute("display", blink ? "inline" : "none");
+      const handRot = -6 + Math.sin(lt * Math.PI * 2.0) * 8.5;
+      $("leapHand").setAttribute("transform", `translate(-134, 198) rotate(${handRot.toFixed(2)}, 0, 40)`);
+
+      // Coffee mug steam gentle sway
+      const stY = -Math.sin(lt * 3.0) * 4;
+      $("a2Steam").setAttribute("transform", `translate(0, ${stY.toFixed(1)})`);
+
+      // Left Broadcast Lower-Third ("ON AIR · HOSTED BY LEAP") snaps in on Beat 14 (6.50s)!
+      const pHud = easeOutCubic(prog(t, 6.46, 6.94));
+      $("hostPanel").style.opacity = clamp(prog(t, 6.46, 6.72)).toFixed(3);
+      $("hostPanel").style.transform = `translateX(${((1 - pHud) * -86).toFixed(1)}px)`;
+      $("hudLiveDot").style.opacity = (0.55 + 0.45 * bp).toFixed(2);
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 3 (10.00 - 16.00s): PRODUCTION TEAM + KRAMA FOX + KHMER WHEEL
+    // -----------------------------------------------------------------------
+    if (inAct3) {
+      const lt = Math.max(0, t - 10.0);
+
+      // Stars twinkle
+      a3Stars.forEach(s => {
+        s.el.setAttribute("opacity", (0.30 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.4 + s.ph))).toFixed(2));
+      });
+
+      // Smooth continuous rotation of Khmer-roof Ferris wheel (14 deg/sec)
+      const deg = lt * 14.0;
+      $("a3WheelSpin").setAttribute("transform", `rotate(${deg.toFixed(2)})`);
+
+      // Krama Fox bouncing joyfully CLEANLY ABOVE the rotating Khmer roof cabins!
+      const pFoxIn = easeOutBack(prog(t, 10.00, 10.55));
+      const foxBob = -14 * bp + Math.sin(lt * Math.PI) * 5;
+      const foxRot = Math.sin(lt * Math.PI) * 3.0;
+      $("a3FoxGroup").setAttribute(
+        "transform",
+        `translate(1410, ${(256 + (1 - pFoxIn) * 62 + foxBob).toFixed(1)}) scale(${(0.82 + 0.14 * pFoxIn).toFixed(4)}) rotate(${foxRot.toFixed(2)})`
+      );
+      // Fluttering Krama scarf wave & tail wag
+      const wag = Math.sin(lt * Math.PI * 2.0) * 8;
+      $("foxTail").setAttribute("transform", `translate(-52, 46) rotate(${wag.toFixed(2)})`);
+      const kWave = Math.sin(lt * 7.5) * 6;
+      $("kramaRibbon1").setAttribute("transform", `rotate(${kWave.toFixed(2)}, -34, 4)`);
+      $("kramaRibbon2").setAttribute("transform", `rotate(${(-kWave * 0.85).toFixed(2)}, -26, 14)`);
+      $("foxArmR").setAttribute("transform", `translate(36, 4) rotate(${(-5 + 9 * bp).toFixed(2)})`);
+      $("foxSparkles").setAttribute("opacity", (0.55 + 0.45 * bp).toFixed(2));
+
+      // Left Credits Header (10.00s) + 5 Beat-Synced Name Rows (10.5, 11.0, 11.5, 12.0, 12.5s!)
+      const pHead = easeOutCubic(prog(t, 10.00, 10.42));
+      $("teamKicker").style.opacity = pHead.toFixed(3);
+      $("teamKicker").style.transform = `translateY(${((1 - pHead) * 18).toFixed(1)}px)`;
+      $("teamTitle").style.opacity = pHead.toFixed(3);
+      $("teamTitle").style.transform = `translateX(${((1 - pHead) * -44).toFixed(1)}px)`;
+      $("teamRule").style.transform = `scaleX(${easeOutCubic(prog(t, 10.10, 10.60)).toFixed(3)})`;
+
+      const rowTimes = [10.50, 11.00, 11.50, 12.00, 12.50];
+      rowTimes.forEach((rt, idx) => {
+        const pr = easeOutCubic(prog(t, rt - 0.04, rt + 0.34));
+        const row = $("teamRow" + idx);
+        row.style.opacity = clamp(prog(t, rt - 0.04, rt + 0.16)).toFixed(3);
+        const hitPulse = (t >= rt && t < rt + 0.45) ? (1 + 0.025 * Math.exp(-(t - rt) * 9)) : 1;
+        row.style.transform = `translateX(${((1 - pr) * -64).toFixed(1)}px) scale(${hitPulse.toFixed(4)})`;
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // ACT 4 (16.00 - 22.50s): GRAND FINALE — THE SROKNH SHOW
+    // -----------------------------------------------------------------------
+    if (inAct4) {
+      const lt = Math.max(0, t - 16.0);
+      const afterButton = t >= 20.0;
+      const pBtn = prog(t, 20.00, 21.15);
+      const liveBp = afterButton ? Math.exp(-(t - 20.0) * 3.2) : bp;
+
+      // Rotating refined stage rays & architectural emblem dial
+      $("a4Rays").setAttribute("transform", `translate(520, 540) rotate(${(lt * 5.2).toFixed(2)})`);
+      $("a4DialRing").setAttribute("transform", `rotate(${(-lt * 11.0).toFixed(2)})`);
+      $("a4GlowMain").setAttribute("opacity", (0.56 + 0.24 * liveBp).toFixed(3));
+
+      // Floating golden motes
+      a4Motes.forEach(m => {
+        const y = ((m.y - lt * m.sp) % 1080 + 1080) % 1080;
+        m.el.setAttribute("cy", y.toFixed(1));
+        m.el.setAttribute("opacity", (0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.6 + m.ph))).toFixed(2));
+      });
+
+      // Hero Mic Emblem punch-in on 16.00s + proud pulse on 20.00s button chord
+      const pEmb = easeOutBack(prog(t, 15.96, 16.48));
+      const embScale = (0.76 + 0.24 * pEmb) * (1 + 0.028 * liveBp);
+      $("a4Emblem").setAttribute("transform", `translate(520, 540) scale(${embScale.toFixed(4)})`);
+      $("a4MicWaves").setAttribute("transform", `scale(${(0.95 + 0.11 * liveBp).toFixed(3)})`);
+      $("a4MicWaves").setAttribute("opacity", (0.55 + 0.45 * liveBp).toFixed(2));
+
+      // 36-bar Radial Audio Halo synced to the groove & settling smoothly after 20.00s!
+      a4RadialBars.forEach(({ el, deg, i }) => {
+        const energy = afterButton
+          ? 0.22 + 0.78 * Math.exp(-(t - 20.0) * 2.6) * (0.5 + 0.5 * Math.cos(i * 0.7))
+          : (0.28 + 0.72 * Math.abs(Math.sin(t * 6.283 + i * 0.45)) * (0.45 + 0.55 * bp));
+        const h = 12 + energy * 34;
+        el.setAttribute("height", h.toFixed(1));
+        el.setAttribute("y", (-246 - h).toFixed(1));
+        el.setAttribute("opacity", (0.38 + 0.55 * energy).toFixed(2));
+        el.setAttribute("transform", `rotate(${deg})`);
+      });
+
+      // Expanding Golden Shockwave Ring right on the 20.00s Big-Band Button Chord!
+      if (afterButton && pBtn < 1) {
+        const eb = easeOutCubic(pBtn);
+        $("a4ButtonRing").setAttribute("r", (222 + eb * 185).toFixed(1));
+        $("a4ButtonRing").setAttribute("opacity", ((1 - eb) * 0.92).toFixed(3));
+        $("a4ButtonRing").setAttribute("stroke-width", (8 * (1 - eb * 0.7)).toFixed(2));
+      } else {
+        $("a4ButtonRing").setAttribute("opacity", "0");
+      }
+
+      // Beat-locked Typography Stack:
+      // 16.00 (THE), 16.50 (SROKNH), 17.00 (SHOW), 18.00 (SERIOUS TALK. SOMETIMES.), 19.00 (HOSTED BY LEAP)
+      const pThe = easeOutCubic(prog(t, 16.00, 16.38));
+      $("finTheRow").style.opacity = pThe.toFixed(3);
+      $("finTheRow").style.transform = `translateY(${((1 - pThe) * 24).toFixed(1)}px)`;
+
+      const pSroknh = easeOutBack(prog(t, 16.46, 16.90));
+      $("finSroknh").style.opacity = clamp(prog(t, 16.46, 16.66)).toFixed(3);
+      $("finSroknh").style.transform = `translateY(${((1 - pSroknh) * 76).toFixed(1)}px)`;
+
+      const pShow = easeOutBack(prog(t, 16.96, 17.42));
+      $("finShow").style.opacity = clamp(prog(t, 16.96, 17.16)).toFixed(3);
+      $("finShow").style.transform = `translateY(${((1 - pShow) * 80).toFixed(1)}px) scale(${(1 + 0.015 * liveBp).toFixed(4)})`;
+
+      const pRule = easeOutCubic(prog(t, 17.88, 18.36));
+      $("finRule").style.transform = `scaleX(${pRule.toFixed(3)})`;
+
+      const pTag = easeOutCubic(prog(t, 17.98, 18.42));
+      $("finTagline").style.opacity = pTag.toFixed(3);
+      $("finTagline").style.transform = `translateY(${((1 - pTag) * 24).toFixed(1)}px)`;
+
+      const pHost = easeOutBack(prog(t, 18.96, 19.44));
+      $("finHostPill").style.opacity = clamp(prog(t, 18.96, 19.22)).toFixed(3);
+      $("finHostPill").style.transform = `translateY(${((1 - pHost) * 26).toFixed(1)}px) scale(${(0.92 + 0.08 * pHost).toFixed(4)})`;
+
+      // Golden specular sheen sweep across SHOW on the 20.00s button chord!
+      const pFinSheen = prog(t, 20.00, 20.85);
+      $("finSheen").style.opacity = (pFinSheen > 0 && pFinSheen < 1 ? Math.sin(pFinSheen * Math.PI) : 0).toFixed(3);
+      $("finSheen").style.transform = `translateX(${(-420 + pFinSheen * 1050).toFixed(1)}px)`;
+
+      // Corner subtle Sroknh logo pill fades in softly at 19.3s
+      const pCorner = easeOutCubic(prog(t, 19.20, 19.80));
+      $("finCornerBrand").style.opacity = pCorner.toFixed(3);
+      $("finCornerBrand").style.transform = `translateY(${((1 - pCorner) * 14).toFixed(1)}px)`;
+    }
+
+    // -----------------------------------------------------------------------
+    // KINETIC BROADCAST TRANSITIONS (100% full-cover, razor-sharp on the beat!)
+    // -----------------------------------------------------------------------
+    // Transition 1 (3.62 - 4.26s): Full-Coverage 3-Blade HTML Diagonal Shutter (L -> R)
+    if (t >= 3.62 && t <= 4.26) {
+      const pA = easeInOutCubic(prog(t, 3.62, 4.18));
+      const pB = easeInOutCubic(prog(t, 3.66, 4.22));
+      const pC = easeInOutCubic(prog(t, 3.70, 4.26));
+      $("t1A").style.opacity = "1";
+      $("t1B").style.opacity = "1";
+      $("t1C").style.opacity = "1";
+      $("t1A").style.transform = `translateX(${(-2680 + pA * 4980).toFixed(1)}px) skewX(-22deg)`;
+      $("t1B").style.transform = `translateX(${(-2680 + pB * 4980).toFixed(1)}px) skewX(-22deg)`;
+      $("t1C").style.transform = `translateX(${(-2680 + pC * 4980).toFixed(1)}px) skewX(-22deg)`;
+    } else {
+      $("t1A").style.opacity = "0";
+      $("t1B").style.opacity = "0";
+      $("t1C").style.opacity = "0";
+    }
+
+    // Transition 2 (9.62 - 10.26s): Reverse-Angle Full-Coverage 3-Blade HTML Shutter (R -> L)
+    if (t >= 9.62 && t <= 10.26) {
+      const pA = easeInOutCubic(prog(t, 9.62, 10.18));
+      const pB = easeInOutCubic(prog(t, 9.66, 10.22));
+      const pC = easeInOutCubic(prog(t, 9.70, 10.26));
+      $("t2A").style.opacity = "1";
+      $("t2B").style.opacity = "1";
+      $("t2C").style.opacity = "1";
+      $("t2A").style.transform = `translateX(${(2250 - pA * 4980).toFixed(1)}px) skewX(-22deg)`;
+      $("t2B").style.transform = `translateX(${(2250 - pB * 4980).toFixed(1)}px) skewX(-22deg)`;
+      $("t2C").style.transform = `translateX(${(2250 - pC * 4980).toFixed(1)}px) skewX(-22deg)`;
+    } else {
+      $("t2A").style.opacity = "0";
+      $("t2B").style.opacity = "0";
+      $("t2C").style.opacity = "0";
+    }
+
+    // Transition 3 (15.62 - 16.28s): Crisp Horizontal Broadcast Aperture Slam + Golden Flare
+    if (t >= 15.62 && t <= 16.28) {
+      $("trans3Flash").setAttribute("opacity", "1");
+      const pShut = easeInOutCubic(prog(t, 15.62, 15.96));
+      const pOpen = easeOutCubic(prog(t, 15.96, 16.26));
+      const barH = t < 15.96 ? pShut * 545 : (1 - pOpen) * 545;
+      $("t3TopBar").setAttribute("height", barH.toFixed(1));
+      $("t3BotBar").setAttribute("y", (1080 - barH).toFixed(1));
+      $("t3BotBar").setAttribute("height", barH.toFixed(1));
+      const lineOp = t < 15.96 ? pShut : (1 - pOpen);
+      $("t3GlowLine").setAttribute("opacity", (lineOp * 0.95).toFixed(3));
+      $("t3GlowLine").setAttribute("height", (6 + lineOp * 14).toFixed(1));
+      $("t3GlowLine").setAttribute("y", (540 - (3 + lineOp * 7)).toFixed(1));
+      if (t >= 15.94) {
+        const pf = prog(t, 15.94, 16.26);
+        $("t3Flare").setAttribute("r", (40 + easeOutCubic(pf) * 420).toFixed(1));
+        $("t3Flare").setAttribute("opacity", ((1 - pf) * 0.72).toFixed(3));
+      } else {
+        $("t3Flare").setAttribute("opacity", "0");
+      }
+    } else {
+      $("trans3Flash").setAttribute("opacity", "0");
+    }
+
+    // Final smooth fade-out (21.85 - 22.50s)
+    const fadeOp = easeInOutCubic(prog(t, 21.85, 22.48));
+    $("fadeVeil").style.opacity = fadeOp.toFixed(3);
+  }
+
+  // Register deterministic GSAP timeline with HyperFrames
+  const clock = {
+    v: 0,
+    get t() { return this.v; },
+    set t(val) { this.v = val; draw(val); }
+  };
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(clock, { t: 0 }, { t: DURATION, duration: DURATION, ease: "none" }, 0);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  draw(0);
+})();
+</script>
+</body>
+</html>

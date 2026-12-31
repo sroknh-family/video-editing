@@ -24,5 +24,11 @@
     "prompt_text": "មនុស្សគ្រប់គ្នាមើលមកខ្ញុំ ហើយសើចឡើងចុកពោះ។ តែមិនអីទេ! ខ្ញុំញញឹម ហើយប្រាប់គេថា នេះជាម៉ូដថ្មី! ចុះបងប្អូនវិញ ធ្លាប់ភ្លេចអ្វីដែលគួរឱ្យអស់សំណើចទេ?",
     "steps": 16,
     "pause": 0.3
+  },
+  "woman-a": {
+    "description": "A Cambodian woman in her thirties with a clear, natural female voice, bold and sassy, scolding someone in a funny way at the market",
+    "style": "sassy, lively and scolding in a funny way",
+    "sample": "មើលចុះ! ឯងធ្វើអីហ្នឹង? ខ្ញុំនិយាយប្រាប់ម្ដងហើយម្ដងទៀត ឯងមិនដែលស្ដាប់សោះ!",
+    "pause": 0.25
   }
 }

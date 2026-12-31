@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=1920, height=1440"><title>Village map with names</title>
+<script src="assets/gsap.min.js"></script>
+<script type="importmap">{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }</script>
+<style>@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; } @font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); }
+* { margin: 0; } html, body, #root { width: 1920px; height: 1440px; overflow: hidden; position: relative; } #scene { position: absolute; inset: 0; }
+.tag { position: absolute; transform: translate(-50%, -100%); background: #fffdf5; color: #2a1c26; border: 3px solid #2a1c26; border-radius: 9px; padding: 3px 10px; font: 700 21px/1.25 Avenir, sans-serif; white-space: nowrap; }</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1920" data-height="1440" data-fps="30"><canvas id="scene" width="1920" height="1440"></canvas></div>
+<script type="module">
+import { loadVillage, studio, play } from "./village.js";
+import * as THREE from "three";
+play(1, async () => {
+  const { scene, camera, render } = studio(document.getElementById("scene"), { width: 1920, height: 1440, fov: 36, glow: 0 });
+  const v = await loadVillage(scene); scene.fog.density = .0008; camera.near = 20; camera.updateProjectionMatrix(); camera.position.set(-4, 185, 118); camera.lookAt(-4, 0, 2); camera.updateMatrixWorld(); v.update(0, camera); render();
+  const names = { pagoda: ["Pagoda", 14], pagoda_gate: ["Pagoda gate", 8], stupa_04: ["Stupas", 5], school: ["School", 6], coffee_shop: ["Coffee shop", 4], spot_market_center: ["Market", 2], spot_bridge: ["Bridge", 3], spot_pier: ["Pier", 1], well: ["Well", 2], big_tree: ["Big tree", 9], house_mae: ["Mae's house", 8], house_river: ["River house", 6], ox_cart: ["Ox cart", 2], scarecrow: ["Rice fields", 2] };
+  for (let i = 2; i <= 10; i++) names[`house_${String(i).padStart(2, "0")}`] = [`House ${i}`, 8];
+  for (const [n, [text, y]] of Object.entries(names)) { const p = v.spot(n); p.y = y; p.project(camera); const d = document.createElement("div"); d.className = "tag"; d.textContent = text; d.style.left = (p.x + 1) * 960 + "px"; d.style.top = (1 - p.y) * 720 + "px"; document.getElementById("root").append(d); }
+  return () => render();
+});
+</script></body></html>

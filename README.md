@@ -41,7 +41,7 @@ Give feedback with times: *"At 0:12, make the text bigger."*
 |---|---|
 | `input/` | Your clips, photos and music. The AI never changes them. |
 | `references/` | Videos whose style you like, with a `style.md` for each |
-| `projects/` | One folder per video. Copy `_template` to start, or `_motion-template` for moving characters. |
+| `projects/` | One folder per video. Copy `_template` to start, `_motion-template` for moving characters, or `_village-map` for stories in the 3D village. |
 | `voices/` | Saved narrators |
 | `output/` | Finished videos |
 | `remotion/`, `tools/` | Code and AI models |

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>3D night market test</title>
+<script src="assets/gsap.min.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }
+</script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #17124a; }
+#root { position: relative; }
+#scene { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+  <canvas id="scene" width="1080" height="1920"></canvas>
+</div>
+<script type="module" src="film.js"></script>
+</body>
+</html>

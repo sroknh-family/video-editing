@@ -65,6 +65,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 | Cutting, joining, sound, export | FFmpeg |
 | Titles, animation, all Khmer text | HyperFrames by default. Use Remotion if the user asks. One per video. |
 | Moving characters | The puppet kit in `projects/_motion-template/`. Do not make story videos from still pictures with only a zoom. |
+| 3D places and flying camera | The village map in `projects/_village-map/`. Read its `MAP.md`. Add to the map with `add_to_village.py`, and never rebuild it over someone's changes. |
 | Speech to text, English | whisper.cpp. It fails on Khmer. |
 | Speech to text, Khmer | `tools/khmer_transcribe.py` (Krama v3). See `docs/MODELS.md`. |
 | Reference downloads | yt-dlp, only for links the user gives |

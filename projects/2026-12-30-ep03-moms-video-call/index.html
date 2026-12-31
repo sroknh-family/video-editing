@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>ភាគទី ៣ · មករៀន ឬមកដើរលេង? — Sroknh Comedy Universe</title>
+<script src="assets/gsap.min.js"></script>
+<script src="voice/mouth.js"></script>
+<script src="puppet.js"></script>
+<style>
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); font-weight: 400; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b1026; font-family: "KBat", sans-serif; }
+#root { position: relative; }
+#stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+/* Color-coded Khmer captions positioned safely above TikTok/Reels/Shorts buttons */
+#captions {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 1495px;
+  text-align: center;
+  z-index: 60;
+  pointer-events: none;
+}
+#captions p {
+  font: 700 49px/1.66 "KBat", sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 13px #1c1018;
+  text-shadow: 0 8px 18px rgba(0, 0, 0, 0.60);
+  display: none;
+}
+
+/* Subtle persistent Sroknh watermark pill */
+#logo {
+  position: absolute;
+  right: 44px;
+  top: 104px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 4px solid #2a1a1f;
+  box-shadow: 0 7px 0 rgba(42, 26, 31, 0.25);
+}
+#logo img { height: 32px; width: auto; display: block; }
+#logo span {
+  font: 800 28px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+
+/* Deterministic HUD overlay cleanly inside TikTok/Reels/Shorts safe zones */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+.hud-item {
+  position: absolute;
+  display: none;
+  transform-origin: center center;
+}
+
+.top-pill-wrap {
+  top: 295px;
+  left: 96px;
+  right: 150px;
+  text-align: center;
+}
+.comic-pill {
+  display: inline-block;
+  padding: 12px 32px;
+  border-radius: 999px;
+  border: 5px solid #2a1a1f;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.48;
+  box-shadow: 0 9px 0 #2a1a1f;
+}
+.pill-navy { background: #062175; color: #ffffff; }
+.pill-pink { background: #be185d; color: #ffffff; }
+.pill-yellow { background: #ffe14d; color: #2a1a1f; }
+.pill-red { background: #b91c1c; color: #ffffff; }
+
+/* Full-screen Incoming Video Call Phone Card (3.60 - 4.70s) */
+#hudIncomingCall {
+  top: 520px;
+  left: 135px;
+  right: 155px;
+}
+.call-phone {
+  background: #0f172a;
+  border: 8px solid #2a1a1f;
+  border-radius: 54px;
+  padding: 20px;
+  box-shadow: 0 24px 0 rgba(0, 0, 0, 0.48);
+}
+.call-screen {
+  background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+  border-radius: 38px;
+  padding: 44px 32px 40px;
+  text-align: center;
+  color: #ffffff;
+}
+.call-sub {
+  font-size: 32px;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 18px;
+}
+.call-avatar {
+  width: 148px;
+  height: 148px;
+  margin: 0 auto 20px;
+  border-radius: 999px;
+  background: #f9a8d4;
+  border: 6px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 56px;
+  color: #831843;
+}
+.call-name {
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 62px;
+  line-height: 1.35;
+  color: #ffffff;
+  margin-bottom: 28px;
+}
+.call-btns {
+  display: flex;
+  justify-content: center;
+  gap: 34px;
+}
+.call-btn {
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 5px solid #2a1a1f;
+  font-size: 30px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.btn-accept { background: #15803d; }
+.btn-decline { background: #b91c1c; }
+
+/* Live Video Call Status Pill */
+#hudVCall {
+  top: 295px;
+  left: 96px;
+  background: #047857;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 26px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: 0 7px 0 #2a1a1f;
+}
+
+/* Shhh / Quiet Alert Banner */
+#hudShhh {
+  top: 295px;
+  left: 96px;
+  right: 150px;
+  text-align: center;
+}
+
+/* Big Comic Shout Pop for Balut Vendor */
+#hudBalutPop {
+  top: 392px;
+  left: 96px;
+  right: 150px;
+  text-align: center;
+}
+.balut-stamp {
+  display: inline-block;
+  background: #ffe14d;
+  color: #2a1a1f;
+  border: 7px solid #2a1a1f;
+  border-radius: 30px;
+  padding: 12px 36px;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 54px;
+  line-height: 1.42;
+  box-shadow: 0 11px 0 #2a1a1f;
+  transform: rotate(-3deg);
+}
+
+/* Big Comic Roast Stamp for Mom */
+#hudRoastStamp {
+  top: 392px;
+  left: 96px;
+  right: 150px;
+  text-align: center;
+}
+.roast-stamp {
+  display: inline-block;
+  background: #b91c1c;
+  color: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 30px;
+  padding: 12px 36px;
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 50px;
+  line-height: 1.45;
+  box-shadow: 0 11px 0 #2a1a1f;
+  transform: rotate(2deg);
+}
+
+/* Clean Youth-Culture End Card */
+#hudOutro {
+  top: 295px;
+  left: 96px;
+  right: 96px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+.outro-card {
+  width: 100%;
+  background: #ffffff;
+  border: 7px solid #2a1a1f;
+  border-radius: 42px;
+  padding: 36px 34px 32px;
+  box-shadow: 0 16px 0 #2a1a1f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.outro-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.outro-logo-row img { height: 68px; width: auto; display: block; }
+.outro-brand {
+  font: 900 48px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #062175;
+}
+.outro-sub {
+  font-family: "KKoulen", "KBat", sans-serif;
+  font-size: 46px;
+  line-height: 1.45;
+  color: #062175;
+}
+.outro-ep {
+  background: #ffe14d;
+  color: #2a1a1f;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 10px 30px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.outro-follow {
+  background: #c2410c;
+  color: #ffffff;
+  border: 5px solid #2a1a1f;
+  border-radius: 999px;
+  padding: 12px 38px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  box-shadow: 0 8px 0 #2a1a1f;
+}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="51" data-width="1080" data-height="1920" data-fps="30">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div id="hud">
+    <div id="hudEp3" class="hud-item top-pill-wrap">
+      <div class="comic-pill pill-navy">ភាគ ៣ · មករៀន ឬមកដើរលេង?</div>
+    </div>
+
+    <div id="hudIncomingCall" class="hud-item">
+      <div class="call-phone">
+        <div class="call-screen">
+          <div class="call-sub">កំពុងខលវីដេអូ...</div>
+          <div class="call-avatar">ម៉ែ</div>
+          <div class="call-name">ម៉ែ ❤️</div>
+          <div class="call-btns">
+            <div class="call-btn btn-decline">បិទ</div>
+            <div class="call-btn btn-accept">ទទួល</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hudShhh" class="hud-item">
+      <div class="comic-pill pill-red">ស្ងាត់ៗ! ម៉ែខលមកហើយ!</div>
+    </div>
+
+    <div id="hudVCall" class="hud-item">● វីដេអូខល · ម៉ែ</div>
+
+    <div id="hudBalutPop" class="hud-item">
+      <div class="balut-stamp">ពងទាកូន! ពងទាកូន!</div>
+    </div>
+
+    <div id="hudRoastStamp" class="hud-item">
+      <div class="roast-stamp">មករៀន ឬមកដើរលេង?!</div>
+    </div>
+
+    <div id="hudOutro" class="hud-item">
+      <div class="outro-card">
+        <div class="outro-logo-row">
+          <img src="assets/sroknh-logo.webp" alt="Sroknh">
+          <div class="outro-brand">Sroknh</div>
+        </div>
+        <div class="outro-sub">រឿងកំប្លែងយុវវ័យកម្ពុជា</div>
+        <div class="outro-ep">ភាគ ៣ · មករៀន ឬមកដើរលេង?</div>
+        <div id="outroFollow" class="outro-follow">តាមដានភាគបន្ទាប់!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="captions" data-layout-ignore></div>
+
+  <div id="logo" data-layout-allow-safe-zone>
+    <img src="assets/sroknh-logo.webp" alt="Sroknh">
+    <span data-layout-allow-safe-zone>Sroknh</span>
+  </div>
+
+  <audio id="voice" data-start="0" data-duration="51" data-track-index="8" data-volume="1" src="voice/voice-timed.wav"></audio>
+  <audio id="beat" data-start="0" data-duration="51" data-track-index="9" data-volume="0.58" src="voice/beat.wav"></audio>
+</div>
+
+<script>
+const { Film, BG, PROPS, shape, INK } = Puppet;
+const DUR = 51.0;
+const film = new Film({ svg: "#stage", captions: "#captions", duration: DUR, mouth: window.MOUTH });
+
+// Universe caption colours (docs/UNIVERSE.md)
+const C_DARA   = "#ffe14d";
+const C_MENG   = "#6ee7b7";
+const C_MAE    = "#ff9fd0";
+const C_VENDOR = "#7ce8ff";
+
+/* =========================================================================
+   CUSTOM NIGHT MARKET & BALUT PROPS (THICK-OUTLINE CARTOON STYLE)
+   ========================================================================= */
+const BBQ_SKEWER = `
+  <line x1="0" y1="36" x2="0" y2="-92" stroke="#d97706" stroke-width="8" stroke-linecap="round"/>
+  ${shape("M-18,-78 H18 V-52 H-18Z", "#b91c1c", 5)}
+  ${shape("M-20,-48 H20 V-22 H-20Z", "#ea580c", 5)}
+  ${shape("M-18,-18 H18 V8 H-18Z", "#991b1b", 5)}
+  <circle cx="0" cy="-65" r="5" fill="#fde047"/>`;
+
+const PLASTIC_TABLE = `
+  <!-- Iconic red Cambodian night-market plastic table -->
+  ${shape("M-185,-95 H185 V-62 H-185Z", "#dc2626", 7)}
+  ${shape("M-158,-62 H-128 V42 H-158Z M128,-62 H158 V42 H128Z", "#b91c1c", 7)}
+  <!-- BBQ plate + dipping bowl + iced drink on table -->
+  ${shape("M-92,-106 H24 Q14,-88 -34,-88 Q-82,-88 -92,-106Z", "#ffffff", 5)}
+  <g transform="translate(-56,-116) rotate(-25) scale(.65)">${BBQ_SKEWER}</g>
+  <g transform="translate(-14,-116) rotate(20) scale(.65)">${BBQ_SKEWER}</g>
+  <g transform="translate(86,-106) scale(.72)">${PROPS.coffee}</g>`;
+
+const MARKET_STALL = (x, title, canopy1, canopy2) => `
+  <g transform="translate(${x},1235)">
+    ${shape("M-195,-445 V0 H-172 V-445Z M172,-445 V0 H195 V-445Z", "#92400e", 6)}
+    ${shape("M-195,-175 H195 V0 H-195Z", "#334155", 7)}
+    ${shape("M-220,-455 L-185,-555 H185 L220,-455Z", canopy1, 7)}
+    <path d="M-150,-555 L-165,-455 H-95 L-85,-555Z M-25,-555 L-25,-455 H45 L35,-555Z M95,-555 L110,-455 H185 L155,-555Z" fill="${canopy2}" stroke="${INK}" stroke-width="5"/>
+    <rect x="-132" y="-426" width="264" height="66" rx="14" fill="#fef08a" stroke="${INK}" stroke-width="6"/>
+    <text data-layout-ignore x="0" y="-382" text-anchor="middle" font-family="KBat" font-weight="700" font-size="34" fill="#991b1b">${title}</text>
+    <!-- Glowing warm hanging light bulb -->
+    <line x1="0" y1="-360" x2="0" y2="-312" stroke="${INK}" stroke-width="5"/>
+    <circle cx="0" cy="-296" r="24" fill="#fef08a" opacity=".45"/>
+    <circle cx="0" cy="-296" r="14" fill="#fffbeb" stroke="${INK}" stroke-width="4"/>
+  </g>`;
+
+const BULB_COLORS = ["#ff4d79", "#ffe14d", "#38bdf8", "#4ade80", "#f97316", "#c084fc"];
+
+function addNightMarketBG(s) {
+  s.prop(`<defs><linearGradient id="nmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="65%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs>
+    <rect x="-600" y="-400" width="2280" height="1750" fill="url(#nmSky)"/>
+    <circle cx="885" cy="245" r="76" fill="#fef9c3"/>
+    <circle cx="912" cy="230" r="66" fill="#141838"/>
+    ${Array.from({ length: 28 }, (_, i) => `<circle cx="${((i * 197) % 1300) - 100}" cy="${((i * 131) % 620) + 40}" r="${2 + (i % 3) * 1.6}" fill="#ffffff" opacity=".75"/>`).join("")}`, {}, 0);
+  // Stalls along the Phnom Penh night market street
+  s.prop(MARKET_STALL(185, "សាច់អាំង", "#dc2626", "#ffffff") + MARKET_STALL(895, "ម្ហូបរាត្រី", "#2563eb", "#ffe14d"), {}, 0.72);
+  // Asphalt night market ground
+  s.prop(`<rect x="-900" y="1232" width="2900" height="1200" fill="#334155"/><path d="M-900,1232 H2000" stroke="${INK}" stroke-width="7"/>
+    ${Array.from({ length: 18 }, (_, i) => `<ellipse cx="${-300 + i * 110}" cy="${1320 + (i % 3) * 95}" rx="34" ry="8" fill="#1e293b" opacity=".45"/>`).join("")}`, {}, 1);
+  // Festive drooping string wire across the top of the market
+  s.prop(`<path d="M-200,520 Q220,665 540,565 Q860,665 1280,520" fill="none" stroke="${INK}" stroke-width="7"/>`, {}, 0.85);
+  // Blinking neon fairy light bulbs!
+  for (let i = 0; i < 11; i++) {
+    const bx = 40 + i * 100;
+    const by = 562 + Math.round(Math.sin((i / 10) * Math.PI) * 58);
+    const col = BULB_COLORS[i % BULB_COLORS.length];
+    s.prop(`<circle cx="0" cy="0" r="34" fill="${col}" opacity=".35"/><circle cx="0" cy="0" r="15" fill="${col}" stroke="${INK}" stroke-width="4"/>`, {
+      x: bx, y: by,
+      loop: t => ({ alpha: (Math.sin(t * 9 + i * 1.1) > 0 ? 0 : -0.52), scale: 0.12 * Math.sin(t * 9 + i) })
+    }, 0.86);
+  }
+}
+
+const BIG_BOOK = `
+  ${shape("M-112,-82 Q-56,-102 0,-74 Q56,-102 112,-82 V72 Q56,52 0,78 Q-56,52 -112,72Z", "#ffffff", 8)}
+  ${shape("M-120,-74 L-112,-82 V72 L-120,82Z M120,-74 L112,-82 V72 L120,82Z", "#2563eb", 6)}
+  <line x1="0" y1="-74" x2="0" y2="78" stroke="${INK}" stroke-width="7"/>
+  <path d="M-86,-42 H-22 M-86,-14 H-22 M-86,14 H-22 M-86,40 H-32 M22,-42 H86 M22,-14 H86 M22,14 H86 M22,40 H72" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+  <text data-layout-ignore x="-54" y="-56" text-anchor="middle" font-family="KBat" font-weight="700" font-size="22" fill="#1d4ed8">គណិត</text>`;
+
+const BALUT_CART = `
+  <!-- Classic Cambodian balut cart with steaming bamboo basket + bright bulb + sign! -->
+  ${shape("M-122,-135 H122 V-12 H-122Z", "#f59e0b", 7)}
+  ${shape("M-134,-152 H134 V-128 H-134Z", "#b45309", 6)}
+  <!-- Steaming woven basket packed with balut eggs -->
+  ${shape("M-86,-152 Q-92,-220 -66,-226 H66 Q92,-220 86,-152Z", "#d97706", 7)}
+  <ellipse cx="-38" cy="-224" rx="22" ry="17" fill="#fef3c7" stroke="${INK}" stroke-width="5"/>
+  <ellipse cx="0" cy="-232" rx="23" ry="18" fill="#fef9c3" stroke="${INK}" stroke-width="5"/>
+  <ellipse cx="38" cy="-224" rx="22" ry="17" fill="#fef3c7" stroke="${INK}" stroke-width="5"/>
+  <!-- Red & yellow cart sign -->
+  <rect x="-102" y="-110" width="204" height="68" rx="12" fill="#dc2626" stroke="${INK}" stroke-width="5"/>
+  <text data-layout-ignore x="0" y="-66" text-anchor="middle" font-family="KBat" font-weight="700" font-size="34" fill="#ffe14d">ពងទាកូន!</text>
+  <!-- Wheels -->
+  <circle cx="-72" cy="8" r="34" fill="#334155" stroke="${INK}" stroke-width="7"/>
+  <circle cx="-72" cy="8" r="14" fill="#cbd5e1" stroke="${INK}" stroke-width="4"/>
+  <circle cx="72" cy="8" r="34" fill="#334155" stroke="${INK}" stroke-width="7"/>
+  <circle cx="72" cy="8" r="14" fill="#cbd5e1" stroke="${INK}" stroke-width="4"/>`;
+
+const MEGAPHONE = `
+  ${shape("M-24,-18 L48,-52 V38 L-24,6Z", "#ef4444", 6)}
+  ${shape("M-42,-16 H-20 V10 H-42Z", "#f8fafc", 6)}
+  ${shape("M-26,6 L-18,38 H-2 L-10,6Z", "#334155", 5)}
+  <path d="M62,-32 Q84,-8 62,18 M78,-46 Q108,-8 78,32" fill="none" stroke="#ffe14d" stroke-width="8" stroke-linecap="round"/>`;
+
+const BALUT_EGG = `
+  <!-- Steaming balut egg on tiny saucer with lime & salt! -->
+  ${shape("M-58,14 Q0,32 58,14 Q42,40 0,40 Q-42,40 -58,14Z", "#ffffff", 6)}
+  ${shape("M-32,-4 C-32,-46 32,-46 32,-4 C32,20 -32,20 -32,-4Z", "#fef3c7", 6)}
+  <path d="M-24,-22 L-8,-12 L6,-26 L22,-14" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="38" cy="6" r="14" fill="#4ade80" stroke="${INK}" stroke-width="4"/>
+  <path d="M-12,-46 Q-22,-66 -10,-82 M10,-46 Q20,-66 8,-82" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
+
+const STEAM_PUFF = `${shape("M-40,10 Q-56,-22 -24,-28 Q-12,-54 18,-36 Q48,-46 50,-14 Q68,-2 48,18 Z", "#ffffff", 6)}`;
+const ANGER_MARK = `<path d="M-36,-10 Q-12,-12 -10,-36 M36,-10 Q12,-12 10,-36 M-36,10 Q-12,12 -10,36 M36,10 Q12,12 10,36" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>`;
+const STAR = `<path d="M0,-36 L10,-12 L36,-10 L16,8 L22,34 L0,20 L-22,34 L-16,8 L-36,-10 L-10,-12Z" fill="#ffe14d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+const SPEED_LINES = `<g opacity=".24">${Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2;
+  const x1 = Math.round(Math.cos(a) * 260), y1 = Math.round(Math.sin(a) * 260);
+  const x2 = Math.round(Math.cos(a) * 980), y2 = Math.round(Math.sin(a) * 980);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="${i % 2 ? 12 : 6}" stroke-linecap="round"/>`;
+}).join("")}</g>`;
+
+/* =========================================================================
+   SCENE 1 (0.00 - 3.60): Lively Phnom Penh Night Market Hangout!
+   ========================================================================= */
+const s1 = film.scene(0, 3.60);
+addNightMarketBG(s1);
+
+const meng1 = s1.actor("meng", { x: 225, y: 1410, scale: 0.96, face: "laugh", look: 1, pose: "cheer" });
+meng1.hold(`<g transform="translate(8,14) scale(.75)">${BBQ_SKEWER}</g>`, "R");
+meng1.jump(0.75, 55).jump(2.25, 50);
+
+const dara1 = s1.actor("dara", { x: 540, y: 1415, scale: 1.02, face: "happy", look: 0, pose: "cheer" });
+dara1.hold(`<g transform="translate(8,14) scale(.75)">${BBQ_SKEWER}</g>`, "R");
+dara1.talk(0.550, 3.406).jump(0.55, 70).face(1.35, "laugh").pose(2.05, "wave").jump(2.35, 65);
+
+const bro1 = s1.actor("bro", { x: 855, y: 1410, scale: 0.96, face: "smug", look: -1, pose: "cheer", flip: -1 });
+bro1.hold(`<g transform="translate(8,16) scale(.8)">${PROPS.coffee}</g>`, "L");
+bro1.face(1.20, "laugh").jump(1.40, 55);
+
+// Red plastic night market table right in front of the friends!
+s1.prop(PLASTIC_TABLE, { x: 540, y: 1385, scale: 1.05 }, 1.05);
+
+// Floating musical notes showing the lively night market vibe
+for (let i = 0; i < 4; i++) {
+  s1.prop(PROPS.note, {
+    x: 190 + i * 235, y: 740, scale: 0.72,
+    loop: t => ({ y: -35 * Math.sin(t * 5 + i), rotate: 14 * Math.sin(t * 4 + i) })
+  }, 1.08);
+}
+
+s1.shot(0.00, 540, 965, 1.02, 0.06, 2.00)
+  .shot(2.00, 540, 1000, 1.42, 0.08, 1.60);
+
+film.caption(0.550, 3.406, "យប់នេះផ្សាររាត្រីសប្បាយណាស់!<br>ញ៉ាំសាច់អាំងជុំមិត្តភក្តិ ឡើងអែម!", C_DARA);
+
+/* =========================================================================
+   SCENE 2A (3.60 - 4.70): Dramatic Full-Screen Incoming Call From «ម៉ែ ❤️»!
+   ========================================================================= */
+const s2a = film.scene(3.60, 4.70);
+s2a.prop(`<defs><radialGradient id="ringBg" cx=".5" cy=".45" r=".7"><stop offset="0%" stop-color="#be185d"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs>
+  <rect x="-300" y="-300" width="1680" height="2520" fill="url(#ringBg)"/>`, {}, 0);
+s2a.prop(SPEED_LINES, { x: 540, y: 920, loop: t => ({ rotate: t * 38 }) }, 0.3);
+s2a.shot(3.60, 540, 960, 1.0, 0.06, 1.1).bump(3.75, 0.9).bump(4.22, 0.9);
+
+/* =========================================================================
+   SCENE 2B (4.70 - 13.65): PANIC! Bro Dives Under Table & Meng Grabs Textbook!
+   ========================================================================= */
+const s2 = film.scene(4.70, 13.65);
+addNightMarketBG(s2);
+
+const meng2 = s2.actor("meng", { x: 230, y: 1410, scale: 0.96, face: "shock", look: 1, pose: "ears" });
+meng2
+  .take(4.75, "shock")
+  .talk(4.756, 9.031)
+  .pose(5.10, "scold")
+  .jump(5.25, 65)
+  .pose(6.80, "point")
+  .face(7.20, "worried")
+  // Runs tightly behind Dara holding up the giant textbook!
+  .walk(9.90, 0.85, 455)
+  .pose(10.85, "cheer")
+  .face(11.10, "worried")
+  .shake(11.20, 2.2, 0.45);
+
+const dara2 = s2.actor("dara", { x: 545, y: 1415, scale: 1.02, face: "shock", look: -1, pose: "phone" });
+dara2.hold(PROPS.phone, "R");
+dara2
+  .take(4.78, "shock")
+  .shake(4.80, 3.8, 0.7)
+  .talk(9.331, 12.691)
+  .pose(9.35, "shrug")
+  .face(9.35, "worried")
+  .pose(11.40, "phone")
+  .face(12.85, "happy")
+  .set(12.85, 0.25, { nod: 8 }).set(13.15, 0.25, { nod: 0 });
+
+// Bro dives down cleanly behind the red plastic table in panic at 6.50 (stays well above captions!)
+const bro2 = s2.actor("bro", { x: 855, y: 1410, scale: 0.96, face: "shock", look: -1, pose: "shrug", flip: -1 });
+bro2
+  .take(4.80, "shock")
+  .walk(6.20, 0.55, 735)
+  .set(6.75, 0.35, { y: 1415, scale: 0.54, squash: 0.25 }, "in")
+  .face(7.20, "worried");
+
+s2.prop(PLASTIC_TABLE, { x: 540, y: 1385, scale: 1.05 }, 1.05);
+
+// Giant textbook pops into Meng's raised hands right behind Dara at 10.90!
+s2.prop(BIG_BOOK, { x: 430, y: 820, scale: 0, rotate: -10, loop: t => ({ rotate: 4 * Math.sin(t * 9) }) }, 1.02)
+  .set(10.88, 0.26, { scale: 1.15 }, "back");
+
+s2.shot(4.70, 540, 965, 1.02, 0.05, 1.8).bump(4.75, 0.85)
+  .shot(6.50, 320, 995, 1.46, 0.07, 2.75)
+  .shot(9.28, 560, 995, 1.48, 0.07, 1.60)
+  .shot(10.90, 540, 975, 1.06, 0.06, 1.85).bump(10.92, 0.55)
+  .shot(12.78, 545, 1005, 1.56, 0.10, 0.88);
+
+film.caption(4.756, 9.031, "ហ្អា! ម៉ែឯងខលវីដេអូមកហើយ!<br>ស្ងាត់ៗទាំងអស់គ្នា ឈប់និយាយ!", C_MENG);
+film.caption(9.331, 12.691, "អា ម៉េង ជួយលើកសៀវភៅកាន់ពីក្រោយខ្ញុំផង!<br>ធ្វើពុតជាកំពុងរៀន!", C_DARA);
+
+/* =========================================================================
+   SCENE 3 (13.65 - 29.25): SPLIT-SCREEN VIDEO CALL — MOM'S INTERROGATION!
+   Left = Dara faking study with Meng + blinking night-market lights peeking behind!
+   Right = Mom (ម៉ែ) squinting like a detective from home!
+   (Split backdrop + divider BOTH on depth=1 so they stay 100% locked on all zooms!)
+   ========================================================================= */
+const s3 = film.scene(13.65, 29.25);
+s3.prop(`<rect x="-900" y="-800" width="1600" height="3500" fill="#1e1b4b"/>
+  <path d="M590,-800 H2200 V2700 H490Z" fill="#fde68a"/>
+  <rect x="-900" y="1355" width="1600" height="1400" fill="#334155"/>
+  <path d="M526,1355 H2200 V2755 H490Z" fill="#d97706" opacity=".32"/>
+  <path d="M-900,1355 H2200" stroke="${INK}" stroke-width="6"/>`, {}, 1);
+
+// Blinking multicolored night-market lights sneaking behind Dara's shoulder!
+s3.prop(`<path d="M-140,655 Q210,750 545,660" fill="none" stroke="${INK}" stroke-width="6"/>`, {}, 1);
+for (let i = 0; i < 6; i++) {
+  const col = BULB_COLORS[i % BULB_COLORS.length];
+  s3.prop(`<circle cx="0" cy="0" r="34" fill="${col}" opacity=".48"/><circle cx="0" cy="0" r="15" fill="${col}" stroke="${INK}" stroke-width="4"/>`, {
+    x: 35 + i * 90, y: 685 + Math.round(Math.sin((i / 5) * Math.PI) * 32),
+    loop: t => ({ alpha: (Math.sin(t * 11 + i * 1.4) > 0 ? 0 : -0.62), scale: 0.16 * Math.sin(t * 11 + i) })
+  }, 1);
+}
+
+// Giant textbook shield clearly framing behind Dara & moving to hide blinking lights!
+s3.prop(BIG_BOOK, { x: 225, y: 745, scale: 1.08, rotate: -6, loop: t => ({ rotate: 4 * Math.sin(t * 8) }) }, 1)
+  .set(25.10, 0.35, { x: 285, y: 705, scale: 1.24, rotate: 6 }, "back")
+  .set(26.40, 0.35, { x: 325, y: 725, rotate: -8 }, "inOut");
+
+// Meng crouched right behind Dara holding up giant open textbook!
+const meng3 = s3.actor("meng", { x: 118, y: 1415, scale: 0.78, face: "worried", look: 1, pose: "cheer" });
+meng3.shake(20.5, 7.6, 0.45);
+
+// Dara acting ultra-studious cleanly on the left side of the video call!
+const dara3 = s3.actor("dara", { x: 315, y: 1415, scale: 1.00, face: "happy", look: 1, pose: "think" });
+dara3
+  .face(14.5, "worried")
+  .talk(17.900, 19.885)
+  .face(17.92, "happy")
+  .pose(17.95, "hips")
+  .face(21.40, "shock")
+  .face(22.20, "worried")
+  .talk(25.021, 28.370)
+  .pose(25.05, "shrug")
+  .shake(25.10, 3.2, 0.55)
+  // Quiet relief at 28.50 right before the balut disaster!
+  .face(28.52, "happy")
+  .pose(28.52, "rest");
+
+// Small open textbook in front of Dara
+s3.prop(PROPS.book, { x: 325, y: 1185, scale: 1.02 }, 1);
+
+// Mom (ម៉ែ) interrogating Dara cleanly on the right side of the split-screen!
+const mae3 = s3.actor("mae", { x: 825, y: 1415, scale: 1.04, face: "smug", look: -1, pose: "hips", flip: -1 });
+mae3
+  .talk(13.841, 17.650)
+  .pose(13.90, "scold")
+  .face(15.20, "angry")
+  .face(18.20, "smug")
+  .pose(18.25, "think")
+  .talk(20.185, 24.771)
+  .face(20.20, "angry")
+  .pose(20.25, "scold")
+  .set(22.10, 0.25, { lean: 6 })
+  .set(24.75, 0.25, { lean: 0 })
+  // Almost buys Dara's excuse during the quiet cricket pause!
+  .face(28.52, "normal")
+  .pose(28.52, "hips")
+  .set(28.65, 0.22, { nod: 9 }).set(28.95, 0.22, { nod: 0 });
+
+// Crisp white/ink split-screen divider locked at depth=1 right on top of the exact boundary!
+s3.prop(`<path d="M590,-800 L490,2700" stroke="#ffffff" stroke-width="24"/>
+  <path d="M590,-800 L490,2700" stroke="${INK}" stroke-width="8"/>`, {}, 1);
+
+s3.shot(13.65, 540, 960, 1.02, 0.05, 2.3)
+  .shot(15.95, 795, 995, 1.38, 0.07, 1.9)
+  .shot(17.88, 295, 995, 1.36, 0.07, 2.2)
+  .shot(20.15, 795, 995, 1.42, 0.08, 2.2)
+  .shot(22.35, 305, 945, 1.32, 0.08, 2.6)
+  .shot(25.00, 540, 960, 1.04, 0.06, 3.4)
+  .shot(28.45, 540, 960, 1.02, 0.04, 0.80);
+
+film.caption(13.841, 17.650, "កូននៅណា? ថ្មើរនេះហើយ<br>ម៉េចឮសំឡេងរញ៉េរញ៉ៃម្ល៉េះ?", C_MAE);
+film.caption(17.900, 19.885, "នៅបន្ទប់ ម៉ែ!<br>កំពុងរៀនត្រៀមប្រឡងស្អែក!", C_DARA);
+film.caption(20.185, 24.771, "ប្រាកដហើយ? ម៉េចម៉ែឃើញភ្លើងពណ៌<br>ភ្លឹបភ្លែតៗនៅពីក្រោយកូនអញ្ចឹង?", C_MAE);
+film.caption(25.021, 28.370, "អឺ... ហ្នឹងភ្លើងតុរៀនថ្មីរបស់កូនទេ ម៉ែ!<br>ស្ងាត់ល្អណាស់!", C_DARA);
+
+/* =========================================================================
+   SCENE 4 (29.25 - 33.45): BALUT VENDOR AMBUSH! («ពងទាកូន! ពងទាកូន!»)
+   Rolls right behind Dara LIVE on the video call while Mom watches in shock!
+   ========================================================================= */
+const s4 = film.scene(29.25, 33.45);
+s4.prop(`<rect x="-900" y="-800" width="1600" height="3500" fill="#1e1b4b"/>
+  <path d="M590,-800 H2200 V2700 H490Z" fill="#fde68a"/>
+  <rect x="-900" y="1355" width="1600" height="1400" fill="#334155"/>
+  <path d="M526,1355 H2200 V2755 H490Z" fill="#d97706" opacity=".32"/>
+  <path d="M-900,1355 H2200" stroke="${INK}" stroke-width="6"/>`, {}, 1);
+
+// Blinking night market lights
+for (let i = 0; i < 6; i++) {
+  const col = BULB_COLORS[i % BULB_COLORS.length];
+  s4.prop(`<circle cx="0" cy="0" r="30" fill="${col}" opacity=".45"/><circle cx="0" cy="0" r="14" fill="${col}" stroke="${INK}" stroke-width="4"/>`, {
+    x: 35 + i * 90, y: 685 + Math.round(Math.sin((i / 5) * Math.PI) * 32),
+    loop: t => ({ alpha: (Math.sin(t * 11 + i) > 0 ? 0 : -0.5) })
+  }, 1);
+}
+
+// BALUT VENDOR (Uncle) pushes steaming balut cart cleanly on far left with megaphone raised!
+const vendor4 = s4.actor("uncle", { x: -160, y: 1365, scale: 0.88, face: "happy", look: 1, pose: "wave" });
+vendor4.hold(`<g transform="translate(20,-26) rotate(-14) scale(.95)">${MEGAPHONE}</g>`, "R");
+vendor4
+  .walk(29.25, 0.72, 132)
+  .talk(29.520, 32.398)
+  .face(29.55, "laugh")
+  .pose(29.60, "wave")
+  .jump(30.40, 42);
+
+// Steaming balut cart sits right in front of Uncle so "ពងទាកូន!" sign is 100% readable!
+s4.prop(BALUT_CART, { x: -80, y: 1395, scale: 0.80 }, 1)
+  .set(29.25, 0.72, { x: 162 }, "out");
+
+// Meng's textbook drops straight down at 32.55!
+s4.prop(BIG_BOOK, { x: 255, y: 780, scale: 0.92, rotate: -8 }, 1)
+  .set(32.55, 0.28, { y: 1720, rotate: -65 }, "in");
+
+// Dara frozen in PURE HORROR cleanly beside the cart!
+const dara4 = s4.actor("dara", { x: 375, y: 1418, scale: 0.94, face: "happy", look: 1, pose: "rest" });
+dara4
+  .look(29.45, -1)
+  .take(29.55, "shock")
+  .pose(29.60, "ears")
+  .shake(29.60, 3.8, 0.88)
+  .face(32.55, "cry");
+
+// Mom on right goes from calm -> SHOCK -> NUCLEAR ANGRY!
+const mae4 = s4.actor("mae", { x: 825, y: 1418, scale: 1.04, face: "normal", look: -1, pose: "hips", flip: -1 });
+mae4
+  .take(29.65, "shock")
+  .pose(29.70, "shrug")
+  .face(32.55, "angry")
+  .pose(32.60, "scold")
+  .shake(32.58, 0.85, 0.95);
+
+// Comic anger mark pops above Mom ONLY at 32.58!
+s4.prop(ANGER_MARK, { x: 945, y: 845, scale: 0, alpha: 0, loop: t => ({ scale: 0.14 * Math.sin(t * 24) }) }, 1)
+  .set(32.56, 0.04, { alpha: 1 })
+  .set(32.58, 0.20, { scale: 1.0 }, "back");
+
+s4.prop(`<path d="M590,-800 L490,2700" stroke="#ffffff" stroke-width="24"/>
+  <path d="M590,-800 L490,2700" stroke="${INK}" stroke-width="8"/>`, {}, 1);
+
+s4.shot(29.25, 300, 970, 1.24, 0.07, 1.9).bump(29.55, 0.8)
+  .shot(31.15, 540, 960, 1.02, 0.06, 1.4)
+  .shot(32.55, 540, 965, 1.14, 0.09, 0.90).bump(32.55, 1.35);
+
+film.caption(29.520, 32.398, "ពងទាកូន! ពងទាកូនក្ដៅៗ!<br>៣ គ្រាប់ ៥,០០០ រៀល!", C_VENDOR);
+
+/* =========================================================================
+   SCENE 5 (33.45 - 43.75): MOM GOES NUCLEAR! («មករៀន ឬមកដើរលេង?!»)
+   ========================================================================= */
+const s5 = film.scene(33.45, 43.75);
+// Left dark night market vs Right fiery red Mom rage backdrop (depth=1 locked!)
+s5.prop(`<rect x="-900" y="-800" width="1600" height="3500" fill="#1e1b4b"/>
+  <path d="M590,-800 H2200 V2700 H490Z" fill="#fca5a5"/>
+  <rect x="-900" y="1355" width="1600" height="1400" fill="#334155"/>
+  <path d="M526,1355 H2200 V2755 H490Z" fill="#b91c1c" opacity=".32"/>
+  <path d="M-900,1355 H2200" stroke="${INK}" stroke-width="6"/>`, {}, 1);
+s5.prop(SPEED_LINES, { x: 825, y: 950, loop: t => ({ rotate: t * 28 }) }, 1);
+
+// Balut cart still rolling innocently past left edge!
+s5.prop(BALUT_CART, { x: 135, y: 1375, scale: 0.74 }, 1);
+
+const dara5 = s5.actor("dara", { x: 325, y: 1418, scale: 0.98, face: "cry", look: 1, pose: "ears" });
+dara5
+  .shake(33.50, 9.8, 0.82)
+  .pose(38.60, "beg")
+  .face(38.60, "cry")
+  .set(38.65, 0.25, { squash: 0.16 });
+
+// Mom unleashing full Khmer-Mom roast cleanly inside right panel!
+const mae5 = s5.actor("mae", { x: 830, y: 1418, scale: 1.06, face: "angry", look: -1, pose: "scold", flip: -1 });
+mae5
+  .talk(33.598, 38.336)
+  .jump(33.65, 65)
+  .pose(36.00, "hips")
+  .talk(38.586, 43.586)
+  .pose(38.60, "scold")
+  .jump(38.65, 75)
+  .shake(38.65, 4.8, 0.65)
+  .pose(41.40, "shrug");
+
+// Comic anger mark & steam puffs shooting above Mom's ears (cleanly off her face!)
+s5.prop(ANGER_MARK, { x: 960, y: 825, scale: 0.98, loop: t => ({ scale: 0.16 * Math.sin(t * 20) }) }, 1);
+for (let i = 0; i < 2; i++) {
+  s5.prop(STEAM_PUFF, {
+    x: i === 0 ? 670 : 980, y: 905, scale: 0.68,
+    loop: t => {
+      const p = (t * 1.4 + i * 0.5) % 1;
+      return { y: -p * 175, x: (i === 0 ? -1 : 1) * p * 48, alpha: p > 0.75 ? -0.9 : 0 };
+    }
+  }, 1);
+}
+
+s5.prop(`<path d="M590,-800 L490,2700" stroke="#ffffff" stroke-width="24"/>
+  <path d="M590,-800 L490,2700" stroke="${INK}" stroke-width="8"/>`, {}, 1);
+
+s5.shot(33.45, 795, 990, 1.38, 0.08, 2.5).bump(33.65, 0.8)
+  .shot(36.00, 540, 965, 1.04, 0.06, 2.5)
+  .shot(38.55, 795, 995, 1.42, 0.09, 2.5).bump(38.65, 1.05)
+  .shot(41.10, 540, 965, 1.05, 0.06, 2.65);
+
+film.caption(33.598, 38.336, "ហ្អា?! នៅបន្ទប់រៀនស្អី មានអ្នកលក់<br>ពងទាកូនដើរកាត់គ្រែដេកអញ្ចឹង?!", C_MAE);
+film.caption(38.586, 43.586, "តារា! ឯងឡើងភ្នំពេញមករៀន ឬមកដើរលេង?!<br>ឆាប់ត្រឡប់ទៅបន្ទប់ភ្លាម!", C_MAE);
+
+/* =========================================================================
+   SCENE 6 (43.75 - 48.95): THE ULTIMATE EXCUSE — BALUT BRAIN FOOD!
+   ========================================================================= */
+const s6 = film.scene(43.75, 48.95);
+s6.prop(`<rect x="-900" y="-800" width="1600" height="3500" fill="#1e1b4b"/>
+  <path d="M590,-800 H2200 V2700 H490Z" fill="#fca5a5"/>
+  <rect x="-900" y="1355" width="1600" height="1400" fill="#334155"/>
+  <path d="M526,1355 H2200 V2755 H490Z" fill="#b91c1c" opacity=".32"/>
+  <path d="M-900,1355 H2200" stroke="${INK}" stroke-width="6"/>`, {}, 1);
+
+// Meng casually slides in beside Dara grinning & holding a balut egg!
+const meng6 = s6.actor("meng", { x: -120, y: 1412, scale: 0.86, face: "smug", look: 1, pose: "hips" });
+meng6.walk(43.75, 0.45, 118).face(47.75, "laugh").pose(47.75, "shrug");
+
+// Dara pleading with puppy-dog crying eyes holding up the balut egg, then SPRINTS off-screen at 48.05!
+const dara6 = s6.actor("dara", { x: 335, y: 1418, scale: 0.98, face: "cry", look: 1, pose: "beg" });
+dara6
+  .talk(44.386, 47.673)
+  .pose(45.90, "beg")
+  .face(47.75, "shock")
+  .jump(47.78, 85)
+  .walk(48.05, 0.72, -240);
+
+// Steaming balut egg pops into Dara's hand right at 43.85!
+s6.prop(BALUT_EGG, { x: 335, y: 1125, scale: 0, loop: t => ({ y: 7 * Math.sin(t * 7) }) }, 1)
+  .set(43.85, 0.25, { scale: 1.14 }, "back")
+  .set(48.05, 0.40, { x: 155, y: 1150 }, "inOut");
+
+// Mom stunned for a split second at the shameless excuse -> VOLCANO EXPLOSION at 47.75!
+const mae6 = s6.actor("mae", { x: 825, y: 1418, scale: 1.06, face: "shock", look: -1, pose: "hips", flip: -1 });
+mae6
+  .face(45.80, "angry")
+  .pose(47.72, "cheer")
+  .jump(47.75, 95)
+  .shake(47.75, 1.1, 1.2);
+
+// Hidden completely (alpha: 0) until Mom explodes at 47.72!
+s6.prop(ANGER_MARK, { x: 955, y: 815, scale: 0, alpha: 0, loop: t => ({ scale: 0.18 * Math.sin(t * 28) }) }, 1)
+  .set(47.70, 0.04, { alpha: 1 })
+  .set(47.72, 0.16, { scale: 1.20 }, "back");
+
+s6.prop(`<path d="M590,-800 L490,2700" stroke="#ffffff" stroke-width="24"/>
+  <path d="M590,-800 L490,2700" stroke="${INK}" stroke-width="8"/>`, {}, 1);
+
+s6.shot(43.75, 305, 995, 1.34, 0.08, 2.2)
+  .shot(45.95, 540, 965, 1.04, 0.06, 1.8)
+  .shot(47.72, 540, 965, 1.08, 0.08, 1.23).bump(47.75, 1.25);
+
+film.caption(44.386, 47.673, "ម៉ែ... ពងទាកូនហ្នឹង សម្រាប់បំប៉ន<br>ខួរក្បាលពេលរៀនទេ ម៉ែ!", C_DARA);
+
+/* =========================================================================
+   SCENE 7 (48.95 - 51.00): Clean Youth-Culture Sroknh Comedy Universe Outro
+   ========================================================================= */
+const s7 = film.scene(48.95, DUR);
+s7.prop(`<defs><linearGradient id="outBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#041447"/><stop offset="60%" stop-color="#062175"/><stop offset="100%" stop-color="#c2410c"/></linearGradient></defs>
+  <rect x="-200" y="-200" width="1480" height="2320" fill="url(#outBg)"/>
+  <rect x="-200" y="1435" width="1480" height="650" fill="#f2c078" stroke="${INK}" stroke-width="8"/>`, {}, 0);
+
+for (let i = 0; i < 6; i++) {
+  s7.prop(STAR, {
+    x: 115 + i * 170, y: 170 + (i % 2) * 85, scale: 0.56,
+    loop: t => ({ rotate: t * 75 + i * 45, y: 10 * Math.sin(t * 4 + i) })
+  }, 0.5);
+}
+
+// All 4 universe cast members waving together!
+const dOut = s7.actor("dara", { x: 165, y: 1475, scale: 0.78, face: "laugh", look: 1, pose: "wave" });
+const mOut = s7.actor("mae",  { x: 415, y: 1475, scale: 0.78, face: "laugh", look: 0, pose: "cheer" });
+const gOut = s7.actor("meng", { x: 665, y: 1475, scale: 0.78, face: "laugh", look: 0, pose: "wave", flip: -1 });
+const bOut = s7.actor("bro",  { x: 915, y: 1475, scale: 0.78, face: "laugh", look: -1, pose: "cheer", flip: -1 });
+[dOut, mOut, gOut, bOut].forEach((a, i) => {
+  const y = a.c.y.start;
+  a.c.y.start = 2250;
+  a.set(48.98 + i * 0.05, 0.30, { y }, "back").jump(49.65, 50);
+});
+s7.shot(48.95, 540, 960, 1.0, 0.04, 2.05);
+
+/* =========================================================================
+   DIAGONAL SROKNH COLOUR WIPES + SUBTLE VIGNETTE OVERLAY
+   ========================================================================= */
+const topFx = film.scene(0, DUR);
+topFx.prop(`<defs><radialGradient id="vig" cx=".5" cy=".45" r=".78"><stop offset=".64" stop-color="#0b0918" stop-opacity="0"/><stop offset="1" stop-color="#0b0918" stop-opacity=".24"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#vig)"/>`, {}, 0);
+[[13.65, 0.36], [48.80, 0.30]].forEach(([t, dur]) => {
+  [["#062175", 0], ["#f4772a", 0.04]].forEach(([c, d]) => {
+    topFx.prop(`<path d="M-900,-100 H700 L900,2020 H-700Z" fill="${c}"/>`, { x: -1500 }, 0)
+      .set(t - dur / 2 + d, dur, { x: 2700 }, "linear");
+  });
+});
+
+/* =========================================================================
+   DETERMINISTIC HUD SYNC
+   ========================================================================= */
+const el = id => document.getElementById(id);
+const showPop = (node, t, a, b) => {
+  const on = t >= a && t < b;
+  node.style.display = on ? "block" : "none";
+  if (on) {
+    const p = Math.min(1, (t - a) / 0.22);
+    const sc = 0.74 + 0.26 * (1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2));
+    node.style.transform = `scale(${sc.toFixed(3)})`;
+  }
+};
+
+const origDraw = film.draw.bind(film);
+film.draw = function (t) {
+  origDraw(t);
+  el("logo").style.display = t < 48.95 ? "flex" : "none";
+
+  showPop(el("hudEp3"), t, 0.15, 3.45);
+
+  // Shaking incoming video call phone card (3.60 - 4.70s)
+  const callOn = t >= 3.60 && t < 4.70;
+  el("hudIncomingCall").style.display = callOn ? "block" : "none";
+  if (callOn) {
+    const rot = 4.2 * Math.sin(t * 48);
+    const sc = 0.96 + 0.05 * Math.sin(t * 18);
+    el("hudIncomingCall").style.transform = `scale(${sc.toFixed(3)}) rotate(${rot.toFixed(2)}deg)`;
+  }
+
+  showPop(el("hudShhh"), t, 4.75, 7.60);
+
+  // Video call live badge across Scenes 3–6
+  el("hudVCall").style.display = (t >= 13.85 && t < 48.70) ? "block" : "none";
+
+  showPop(el("hudBalutPop"), t, 29.55, 32.35);
+  showPop(el("hudRoastStamp"), t, 39.20, 42.40);
+
+  // Clean centered Youth-Culture End Card (full 2.00s read window!)
+  const outroOn = t >= 48.98 && t <= DUR;
+  el("hudOutro").style.display = outroOn ? "flex" : "none";
+  if (outroOn) {
+    const p = Math.min(1, (t - 48.98) / 0.24);
+    el("hudOutro").style.transform = `scale(${(0.84 + 0.16 * p).toFixed(3)})`;
+    const pulse = 1 + 0.04 * Math.sin(((t - 48.98) / 0.6) * Math.PI);
+    el("outroFollow").style.transform = `scale(${pulse.toFixed(3)})`;
+  }
+};
+
+film.start();
+</script>
+</body>
+</html>

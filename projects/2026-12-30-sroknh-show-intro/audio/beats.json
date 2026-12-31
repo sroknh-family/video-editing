@@ -1,0 +1,58 @@
+{
+  "bpm": 120.0,
+  "beat_s": 0.5,
+  "bar_s": 2.0,
+  "duration_s": 22.5,
+  "acts": [
+    {
+      "id": "brand",
+      "start": 0.0,
+      "end": 4.0,
+      "label": "Sroknh Presents"
+    },
+    {
+      "id": "studio",
+      "start": 4.0,
+      "end": 10.0,
+      "label": "ON AIR + Host Leap"
+    },
+    {
+      "id": "team",
+      "start": 10.0,
+      "end": 16.0,
+      "label": "Production Team + Krama Fox"
+    },
+    {
+      "id": "finale",
+      "start": 16.0,
+      "end": 22.5,
+      "label": "The Sroknh Show Finale"
+    }
+  ],
+  "cues": {
+    "logo_hit": 0.5,
+    "presents_in": 1.5,
+    "wipe_to_studio": 3.7,
+    "studio_drop": 4.0,
+    "on_air_glow": 4.5,
+    "host_reveal": 6.0,
+    "host_lower_third": 6.5,
+    "wipe_to_team": 9.65,
+    "team_drop": 10.0,
+    "team_names": [
+      10.5,
+      11.0,
+      11.5,
+      12.0,
+      12.5
+    ],
+    "riser_start": 15.0,
+    "finale_drop": 16.0,
+    "word_sroknh": 16.5,
+    "word_show": 17.0,
+    "tagline_in": 18.0,
+    "host_badge_in": 19.0,
+    "button_chord": 20.0,
+    "fade_out": 21.85
+  }
+}
