@@ -18,8 +18,9 @@ Sroknh's content feels like **Cambodian youth culture**, not a rental advertisem
 | **ម៉ែ (Mom)** | `mae` | Loving but extremely investigative Khmer mother (packs 3 months of prahok, asks 7 questions in 5 seconds). Floral blouse, sampot, bun. | Narrator / short snappy cues | `#ff9fd0` (pink) |
 | **ពូម្ចាស់ផ្ទះ (Landlord)** | `uncle` | Funny, traditional Cambodian landlord. Red-and-white krama, big belly, quirky rules. | `funny-a` | `#7ce8ff` (sky blue) |
 | **Bro (ប្រូ)** | `bro` | Young employee who looks rich on Facebook/TikTok Stories (flashy dark streetwear + gold chain) but eats instant noodles on a plastic chair at home. | `funny-a` | `#ffb067` (Sroknh orange) |
+| **Ly Chhenghour / "Thang Phu Hour" / Pu Hour (លី ឆេងហ៊ួរ / ថាងផូហ៊ួរ / ពូហ៊ួរ)** | `hour` | Ah Songha's tall best friend (yellow bucket hat, purple banana shirt, red crossbody bag). Tells everyone not to call him **លី ឆេងហ៊ួរ** (Ly Chhenghour) and insists on the cool alias **ថាងផូហ៊ួរ** (Thang Phu Hour) — which everyone mishears and shortens to **ពូហ៊ួរ** (Pu Hour / "Uncle Hour"), treating him like a polite elderly uncle. | `funny-a` | `#ffe14d` (yellow) |
 
-Extra studio characters kept in `puppet.js`: `songha` (Sroknh orange team member), `grandma` (elderly homeowner), `auntie`, `sophea`.
+Extra studio characters kept in `puppet.js` / 3D village cast: `songha` (Sroknh orange team member), `grandma` (elderly homeowner / យាយ), `teacher` (អ្នកគ្រូ), `mc` (festival announcer), `auntie`, `sophea`.
 
 ## Reusable youth-culture props (`PROPS` in `puppet.js`)
 

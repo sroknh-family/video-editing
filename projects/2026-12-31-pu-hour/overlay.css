@@ -1,0 +1,7 @@
+@font-face { font-family: "KBat"; src: url("assets/fonts/KhmerOSBattambang-Bold.ttf"); font-weight: 700; unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC; }
+@font-face { font-family: "KKoulen"; src: url("assets/fonts/KhmerOSKoulen.ttf"); font-weight: 400 700; unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC; }
+@font-face { font-family: "Latin"; src: url("assets/fonts/Inter-700.woff2"); font-weight: 400 700; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #0b0d2c; }
+#root { position: relative; }
+#scene, #over { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }

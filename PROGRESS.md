@@ -2,16 +2,28 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 29 December 2026, by Claude Code
-**Stage:** Uncle Mao rooster story final rendered (`output/2026-12-28-uncle-mao-rooster-v2.mp4`, 37.0 s, -14.1 LUFS); checks passed, not listened to
+**Last updated:** 31 December 2026, by Antigravity
+**Stage:** Built the New Year's Eve Royal Palace story *Alone in Front of the Palace* (`output/2026-12-31-songha-palace-nye-v1.mp4` and `-v1-no-music.mp4`), featuring Ah Songha, Lina, Pu Hour, Uncle Vendor, Dara, Nita, Teacher, and a High-School Student across three 3D high-shader locations. Waiting for the user to watch, listen, and confirm Khmer wording.
 
 ## Next step
+
+Alone in Front of the Palace (Antigravity): user watches and listens to `output/2026-12-31-songha-palace-nye-v1.mp4` (and `-v1-no-music.mp4` if adding a TikTok track), checks the Khmer wording and new made-up voices (`lina`, `uncle`, `dara`, `student`), then approves it or asks for v2. Not on GitHub yet.
+
+Call me Thang Phu Hour! (Antigravity): user watches and listens to `output/2026-12-31-pu-hour-v1.mp4` (and `-v1-no-music.mp4` if adding a TikTok song), checks the Khmer wording and pronunciation of `លី ឆេងហ៊ួរ`, `ថាងផូហ៊ួរ`, and `ពូហ៊ួរ`, then approves it or asks for v2. Not on GitHub yet.
+
+The mic is still on (Claude Code): user watches and listens to `output/2026-12-31-the-mic-is-on-v2.mp4`, checks the Khmer and the spelling of ឆេងហួរ, then approves it or asks for v3. Not on GitHub yet.
+
+The Sroknh Show intro (Antigravity): user watches and listens to `output/2026-12-30-sroknh-show-intro-v1.mp4`, approves it or asks for v2 edits. Not on GitHub yet.
+
+3D village (Claude Code): user watches `output/2026-12-30-village-map-tour-v1.mp4`, looks at `projects/_village-map/map.png`, says what to change, and picks the first story. Not on GitHub yet.
+
+Hospital roast (Claude Code): user watches and listens to `output/2026-12-29-hospital-roast-v1.mp4`, mainly the new woman's voice `woman-a` and the last line, then approves it or asks for v2. Not on GitHub yet.
 
 Uncle Mao rooster story (Claude Code): user watches and listens to `output/2026-12-28-uncle-mao-rooster-v2.mp4`, then approves it or asks for v3. Its project files are on GitHub; the finished video is not.
 
 Login guide (Claude Code): finished and approved, `output/2026-12-29-sroknh-login-guide-v3.mp4`. The user posts it.
 
-Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep02-five-min-payday-v1.mp4` (and Ep. 1 `output/2026-12-29-ep01-provincial-student-v1.mp4`) to confirm audio and Khmer wording, approves or asks for v2, and picks the next episode (#3–#10 in `docs/STORIES.md`). Also waiting on user review of `output/2026-12-29-sroknh-team-mission-v2.mp4`.
+Comedy Universe (Antigravity): Ep. 3 final rendered (`output/2026-12-30-ep03-moms-video-call-v1.mp4`, 51.0s, -15.0 LUFS, 3-speaker with `woman-a` for Mom; all QA passed, not listened to). User watches and listens to Ep. 1, Ep. 2, and Ep. 3 to confirm audio + Khmer wording, approves or asks for v2, and picks Episode #4–#10 (`docs/STORIES.md`). Also waiting on user review of `output/2026-12-29-sroknh-team-mission-v2.mp4`.
 
 ## Working
 
@@ -21,6 +33,7 @@ Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep
 - [x] Animated video with Khmer text: HyperFrames and Remotion
 - [x] Reference downloads: yt-dlp
 - [x] Moving characters: puppet kit in `projects/_motion-template/`. Example `output/2026-12-29-motion-example-v1.mp4` (11.5 s, draft quality) passed the HyperFrames check, FFprobe and a look at still pictures. Nobody has listened to it, and its Khmer is not confirmed.
+- [x] Reusable 3D village: Blender 5.1.2 (already on this Mac) to `village.glb` to Three.js inside HyperFrames. Guide: `projects/_village-map/MAP.md`. `add_to_village.py` was tested on a copy: it added a house, moved a cart and refused a used name.
 - [x] Several speakers in one script: `tools/khmer_voice.py`, tested with `funny-a` and `funny-b`
 - [ ] Daily schedule in Antigravity: the user must create and enable it
 - [ ] Editing a real clip from the user: not tried yet
@@ -34,12 +47,22 @@ Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep
 | Voice test | `projects/2026-12-28-voice-test/` | Draft 1, old edge-tts voices | None, kept as a HyperFrames example |
 | Narrator voices | `projects/2026-12-28-narrator-voices/` | Approved | None |
 | Uncle Mao and the rooster | `projects/2026-12-28-uncle-mao-rooster/` | Final v2 rendered (`output/2026-12-28-uncle-mao-rooster-v2.mp4`, 37.0 s, 1080x1920, 30 fps, -14.1 LUFS). Script and voice approved, voice file unchanged. Music and crows made by `build_audio.py`. HyperFrames check, FFprobe, black/silence checks, stills and caption text match passed. The 0.7 s quiet at 0:32 is on purpose, before the joke. Not listened to. | User watches and listens, approves or asks for v3. Do not post v1 (one caption colour was hard to read). |
+| Village map | `projects/_village-map/` | Map v1 and tour v1 (`output/2026-12-30-village-map-tour-v1.mp4`, 19.0 s, 1080x1920, 30 fps, no sound on purpose). 396 named objects, day, sunset and night light. HyperFrames check passed (warnings: no sound, picture fills the frame), FFprobe, black/frozen checks and stills passed. Khmer signs not confirmed: ផ្សារភូមិ, កាហ្វេ, សាលាបឋមសិក្សា, វត្តភូមិ. Not built: rooms inside houses, walking people, side views of people. | User gives an opinion and picks a story |
+| 3D night market test | `projects/2026-12-30-3d-night-market-test/` | Test v1 rendered (`output/2026-12-30-3d-night-market-test-v1.mp4`, 10.0 s, 1080x1920, 30 fps, no sound on purpose). Style only from a Wobble-Clips TikTok; our own market, Dara and Mae as stick people. Three.js 0.188.0 (MIT) is in the project's `assets/three/`, drawn inside HyperFrames. `market.js` = place, `people.js` = characters, `film.js` = camera path. HyperFrames check (1 edge warning: the picture fills the frame on purpose), FFprobe, black/frozen checks and stills passed. Khmer signs not confirmed. | User gives an opinion on the style |
+| Hospital roast | `projects/2026-12-29-hospital-roast/` | Final v1 rendered (`output/2026-12-29-hospital-roast-v1.mp4`, 35.0 s, 1080x1920, 30 fps, -15.5 LUFS). Our own story, characters and jokes, inspired by a TGM Cartoon TikTok. New made-up voice `woman-a` with `funny-b`. Krama read-back 2.6% different; it never heard ជិត in the last line in 13 takes. `build_audio.py` writes the timing, captions and music. HyperFrames check, FFprobe, black/silence checks, stills and caption text match passed. Not listened to. | User watches and listens, approves or asks for v2 |
+| Mom roasts Dara | `projects/2026-12-29-mom-roasts-dara/` | Brief and script only. The user wanted the hospital story instead | Parked. Use only if the user asks |
 | Phnom Penh room hunt (`sroknh.com`) | `projects/2026-12-29-phnom-penh-room-hunt/` | Final v1 rendered (`output/2026-12-29-phnom-penh-room-hunt-v1.mp4`), pushed to GitHub | Kept as still-art v1; superseded by moving cartoon version |
 | Phnom Penh room hunt — Cartoon Motion (`sroknh.com`) | `projects/2026-12-29-phnom-penh-room-hunt-motion/` | Final v1 rendered (`output/2026-12-29-phnom-penh-room-hunt-motion-v1.mp4`, 59.7s, -16.0 LUFS), puppet kit + lip-sync + full visual/audio QA passed | User listens to audio, checks Khmer wording, approves or asks for v2 / push |
 | Sroknh Team Mission — Built With Care (`sroknh.com`) | `projects/2026-12-29-sroknh-team-mission/` | Final v2 rendered (`output/2026-12-29-sroknh-team-mission-v2.mp4`, 60.6 s, -15.3 LUFS). Same script and voice as v1, about 39 shots instead of 8, new insert scenes and sound effects. HyperFrames check, FFprobe, black/frozen/silence checks and stills passed. Not listened to. | User listens, checks the Khmer, approves or asks for v3. v1 source is only on this Mac in `drafts/v1-source/`. |
 | Login guide for older people (`sroknh.com`) | `projects/2026-12-29-sroknh-login-guide/` | Approved. Final v3 (`output/2026-12-29-sroknh-login-guide-v3.mp4`, 75.5 s, -14.5 LUFS, narrator `my-voice`), Telegram login only, 6 steps. HyperFrames check, FFprobe, loudness, black/silence checks and stills passed. Steps 5 and 6 are cartoons; no agent has seen the Telegram app screen. | User posts v3. Do not post v1 or v2 (password way). If the website later brings people back after Telegram, remove step 6. |
 | Ep. 1: កូនអ្នកខេត្តចូលភ្នំពេញ — The Provincial Student | `projects/2026-12-29-ep01-provincial-student/` | Final v1 rendered (`output/2026-12-29-ep01-provincial-student-v1.mp4`, 49.5s, 1080×1920, 30 fps, -14.8 LUFS, 0 black/freeze/silence issues). HyperFrames check (0 errors, 7/7 WCAG AA), 2-fps contact sheet + full-size stills + final Krama ASR caption sync passed. Not listened to. | User listens to audio, checks Khmer, approves or asks for v2; then pick Ep. #2–#10 |
 | Ep. 2: ប្រាក់ខែចេញបាន៥នាទី — Five Minutes After Payday | `projects/2026-12-29-ep02-five-min-payday/` | Final v1 rendered (`output/2026-12-29-ep02-five-min-payday-v1.mp4`, 53.5s, 1080×1920, 30 fps, -14.3 LUFS, 0 black/freeze/silence issues). Live draining payday balance meter (`$350` → `$11.50`), HyperFrames check (0 errors), 2-fps contact sheets + full-size stills + final Krama ASR caption sync passed. Not listened to. | User listens to audio, checks Khmer, approves or asks for v2; then pick Ep. #3–#10 |
+| Ep. 3: មករៀន ឬមកដើរលេង? — Mom's Video Call | `projects/2026-12-30-ep03-moms-video-call/` | Final v1 rendered (`output/2026-12-30-ep03-moms-video-call-v1.mp4`, 51.0s, 1080×1920, 30 fps, -15.0 LUFS, 0 black/freeze/silence issues). 3-speaker dialogue with `woman-a` for Mom, HyperFrames check (0 errors, 10/10 WCAG AA, 0 craft/safe-zone warnings), 2-fps contact sheets + full-size stills + final Krama ASR caption sync passed. Not listened to. | User listens to audio (especially `woman-a`), checks Khmer, approves or asks for v2; then pick Ep. #4–#10 |
+| The Sroknh Show — Talk Show Intro | `projects/2026-12-30-sroknh-show-intro/` | Final v1 rendered (`output/2026-12-30-sroknh-show-intro-v1.mp4`, 22.5s, 1920×1080, 30 fps, 5.6 Mbps, -13.6 LUFS, 0 black/freeze/silence issues). Rebuilt from user upload `sroknh_show_full_intro_v2.mp4` in Sleek Late-Night TV Motion Graphics style (`Oswald` + `Montserrat`), unified geometric artworks (Host Leap studio + Phnom Penh skyline, geometric Krama Fox + Khmer-roof Ferris wheel, hero mic emblem), new 120 BPM late-night funk/jazz theme + SFX (`build_audio.py`), HyperFrames check passed (0 errors, 13/13 WCAG AA, 0 craft/motion/audio warnings) and stills checked. | User watches and listens, approves or asks for v2 edits |
+| New Year in the village (`edu.sroknh.com`) | `projects/2026-12-31-new-year-village/` | **Rejected by the user, do not post.** Final v2 (`output/2026-12-31-new-year-village-v2.mp4`, 140.5 s, 1080x1920, 30 fps, -13.9 LUFS, 179 MB). Script approved. 3D village with reflections, flat stick people, 7 speakers, our own Khmer-style music. HyperFrames check passed (1 warning: picture fills the frame on purpose), FFprobe, black, frozen and silence checks and stills at the scene changes passed. Krama heard v1 back (same sound as v2): most lines match; weakest are the two countdowns, 26 and 27. Not listened to. Do not post v1. The phone screen is a drawing of Sroknh Edu, not a screenshot. | User watches and listens, approves or asks for v3 |
+| The mic is still on (`edu.sroknh.com`) | `projects/2026-12-31-the-mic-is-on/` | Final v2 (`output/2026-12-31-the-mic-is-on-v2.mp4`, 129 s, 1080x1920, 30 fps, -13.7 LUFS, peak -0.8 dB) and `-v2-no-music.mp4`. HyperFrames check passed (1 warning: picture fills the frame on purpose). No black or frozen parts. Stills looked at across the whole film. Krama read the finished sound back: 25 of 32 lines nearly exact, 7 less clear (3, 9, 10, 11, 13, 29, 31), partly because the loudspeaker effect and the crowd are on them. Nobody has listened. Do not use v1 (sound). |
+| Call me Thang Phu Hour! «ហៅខ្ញុំថា ថាងផូហ៊ួរ!» (Part 2 — New Year 2027) | `projects/2026-12-31-pu-hour/` | Final v1 (`output/2026-12-31-pu-hour-v1.mp4`, 128.5 s, 1080×1920, 30 fps, 10.3 Mbps, -14.0 LUFS, -2.1 dBTP) and `-v1-no-music.mp4` (-15.6 LUFS). Direct sequel to *The mic is still on!* with upgraded 3D shaders (luminous bokeh DoF, wet brick & rippling canal reflections, new Khmer arched canal bridge, volumetric stage spotlight, stall steam), shades/goldfan/teacup/angpao/stool props, `sompeah` pose, and viral live-stream phone POV. HyperFrames check passed (0 errors, 1 expected full-bleed canvas warning), FFprobe, loudness, black/frozen/silence checks (0 issues), and 24-scene + final MP4 stills passed. Krama v3 final-mix read-back: 21/27 lines ≤ 0.12 CER (lines 2, 8, 9, 10, 19, 26 higher due to horn effect, crowd, or rare name `ថាងផូហ៊ួរ`). Nobody has listened. | User watches and listens (especially `ថាងផូហ៊ួរ` / `ពូហ៊ួរ`), confirms Khmer wording, approves or asks for v2. |
+| Alone in Front of the Palace «ផឹកម្នាក់ឯងមុខវាំង» (New Year 2027 — `sroknh.com` & `edu.sroknh.com`) | `projects/2026-12-31-songha-palace-nye/` | Final v1 (`output/2026-12-31-songha-palace-nye-v1.mp4`, 183.5 s, 1080×1920, 30 fps, 10.2 Mbps, -15.0 LUFS, -1.5 dBTP) and `-v1-no-music.mp4` (-16.2 LUFS). Fun-and-sad NYE story across 3 high-shader 3D locations (Phnom Penh Royal Palace Moonlight Pavilion + Throne Hall golden spire + Chaktomuk River reflections + volumetric floodlights, 12 Dec dev coding desk, 14 Dec date café) with 8 featured characters (`songha`, `lina`, `hour`, `uncle`, `dara`, `nita`, `teacher`, `student`) + 16 riverside visitors. Krama v3 scored all 30 spoken lines (29/30 ≤ 0.07 error, 19 exact `0.00`). HyperFrames check (0 errors, 1 expected full-bleed canvas warning), FFprobe, loudness, black/frozen/silence checks (0 issues), subtitle-voice sync, and pre/post-render stills all passed. Nobody has listened. | User watches and listens (especially new voices `lina`, `uncle`, `dara`, `student`), confirms Khmer wording, approves or asks for v2. |
 
 ## User decisions, 28 December 2026
 
@@ -56,11 +79,32 @@ Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep
 - Wants moving characters like the two new Facebook references, not still pictures.
 - Asked for a character named "ah songha" (អា សង្ហា). Added as look `songha`. His personality is Claude's suggestion, not confirmed.
 - Defined the **Sroknh Comedy Universe** (`docs/UNIVERSE.md`): Cambodian youth-culture comedy (not rental ads — not every episode mentions renting), 6 recurring characters (`dara`, `meng`, `nita`, `mae`, `uncle`, `bro`) added to `projects/_motion-template/puppet.js`, and the approved 10-episode slate saved in `docs/STORIES.md`.
-- `edu.sroknh.com` is still in design, so do not promote it yet.
+- `edu.sroknh.com` is still in design, so do not promote it yet. (Changed for one video on 31 December, see below.)
 
 - Gave a recording to copy as a narrator, saying it is their own voice. Private: `voices/my-voice*` is not in Git. Cleaned sample: `voices/my-voice.wav`. Second recording, more lively: `voices/my-voice-b.wav`. Six tests: `voices/candidates/my-voice-1.wav` to `-3.wav` (first recording) and `-4.wav` to `-6.wav` (second). User liked test 6, but said it is not 100% like them. Tests 7 to 9 are closer versions of it, without noise removal: sound from `my-voice-light-a.wav` (7, 8) or `my-voice-light-ab.wav` (9), prompt from `my-voice-light-b.wav`, 16 steps, cfg 2.0, 2.8 and 2.4. Their tone differs from the real voice by about 1.5 dB, and test 6 by 3.1 dB. If none is close enough, the next option is training on 5 to 10 minutes of speech; not approved, and not checked on this Mac. **User chose test 6.** Saved as narrator `my-voice` and tested in `tools/khmer_voice.py`.
 
 - Asked to push everything on 29 December. The login guide's narration files were kept out of Git because they contain the user's own voice. Add them only if the user says yes.
+
+- Approved the hospital roast script and a new made-up woman's voice (`woman-a`), then asked to go straight to the finished video. The voice sound itself is not approved yet.
+- Asked to translate and reuse a TGM Cartoon TikTok. Claude made an original version instead and did not remove the name from their video.
+
+## User decisions, 30 December 2026
+
+- Wants the look of the Wobble-Clips TikTok: 3D place, flat stick people, flying camera. Approved a 10-second test: one night market, two stick people, one camera shot, no voice. The user then said it is good.
+- Wants one permanent village map made in Blender by the agent. Each new story uses that map or adds to it.
+
+## User decisions, 31 December 2026
+
+- Asked for a video about Sroknh Edu, and the website was open that day, so this video promotes `edu.sroknh.com`. The user has not said if daily videos may promote it too: ask. The old rule is still in `.agents/skills/daily-video/SKILL.md`.
+- Wants 3D places with clean, realistic light and reflections, flat stick people, clean camera moves and Khmer-culture music.
+- Prefers a funnier script with more slang, and approved it.
+- Gave the song «គាំង» (Nick IT ft. Chan Sreykhouch) as Songha's sad song. It is someone else's recording, so the video uses our own sad tune.
+
+- Rejected New Year in the village v2: graphics, characters and camera not like the reference, story not interesting or funny enough. Told Claude to redo everything and decide alone, so the new script was not approved first.
+- Wants the 3D detailed and clean like TikTok ZSth3737Q, with character and camera movement like it, and new music.
+- Sent TikTok 7717669692457979142 (the song «គាំង») for the music only. The video has our own tune in that mood. The real song can be added inside TikTok to the no-music version.
+- Defined permanent character lore for **Ly Chhenghour (`លី ឆេងហ៊ួរ`)** in `docs/UNIVERSE.md`: he tells everyone not to call him Ly Chhenghour and to call him **Thang Phu Hour (`ថាងផូហ៊ួរ`)**, and instead everyone calls him **Pu Hour (`ពូហ៊ួរ` — Uncle Hour)**. Requested a funny Khmer New Year sequel continuing from *The mic is still on!* with upgraded 3D shaders.
+- Requested a fun-and-sad high-shader 3D + 2D New Year's Eve story about Ah Songha drinking alone in front of the Royal Palace of Cambodia after making his girlfriend upset back in mid-December because he was too busy updating `sroknh.com` for high-school students and building `edu.sroknh.com` (Sroknh Edu) for teachers to manage tuition classes; told the agent to manage the story, hooks, and cast freely.
 
 ## Known fix
 
@@ -68,7 +112,7 @@ Comedy Universe (Antigravity): User watches and listens to `output/2026-12-29-ep
 
 ## Open questions
 
-- `output/` has a file whose name is only spaces and `.mp4`. It has the same size as team mission v2, whose named file is missing. Ask the user before renaming it.
+- `output/2026-12-29-sroknh-team-mission-v2.mp4` is not currently in `output/` (and the spaces-only `.mp4` previously noted here is gone on disk). Check with the user if v2 needs re-exporting.
 - What should be copied from the TikTok reference?
 - What is the first real video, and who will watch it?
 - Where will the team share large videos?
