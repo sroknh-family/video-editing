@@ -1,6 +1,6 @@
 # Team guide: make a video with one message
 
-You write the idea. The AI does everything else and gives you **one finished video with voices and music**.
+You write the idea. The AI does everything else and gives you **one finished video with voices and music, and a caption to copy**.
 
 ## 1. Open
 
@@ -22,9 +22,9 @@ More examples:
 
 > Make the same video again, but at the school, and Mae is angrier.
 
-## 3. Get one file
+## 3. Get the video and the caption
 
-It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If you ask for a change, you get `2027-01-05-lost-phone-v2.mp4`. Use the newest number.
+Copy the caption, take the video, and post. The video is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If you ask for a change, you get `2027-01-05-lost-phone-v2.mp4`. Use the newest number.
 
 ## 4. Before you post
 

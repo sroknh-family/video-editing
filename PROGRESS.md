@@ -13,6 +13,10 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**One prompt gives one video and one caption (Claude Code, 1 January 2027).** Songha: "they can just give one prompt then got the video and caption to post". Changed in the daily-video skill, `AGENTS.md` and `docs/TEAM-GUIDE.md`. Only the rules changed; no new video was made with them yet.
+
+- **Windows cannot make the video with the version on GitHub:** `tools/story.py` looks for the voice tools in `bin/python`, and Windows has `Scripts/python.exe`, so every story becomes WAITING. A teammate's Claude has Windows changes that are only on that computer (+466 -15 lines). Next: get them as a patch file, check them on this Mac, then save them for everyone.
+
 **Automatic saving and "done" (Claude Code, 1 January 2027).** Songha wants one teammate's finished stories to go to GitHub without asking, and wants "done" to mean "I stop, another person can continue".
 
 - New: `tools/save_story.py` (off on every computer until someone runs it with `--on`), one file to hand over a story (`--pack` and `--open`), rules in `AGENTS.md` and the daily-video skill, section 5 in `docs/TEAM-GUIDE.md`.

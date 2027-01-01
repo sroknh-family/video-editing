@@ -61,17 +61,18 @@ python3 tools/story.py make projects/NAME
 It can take several minutes, so run it in the background. It builds voices, music and video, runs the FFprobe/loudness/black/white-flash/silence checks from `AGENTS.md`, and saves one file in `output/`.
 
 - If it says **NOT ready**, fix the cause and run `make` again.
-- If it says **WAITING**, this computer has no voice tools: the strong computer makes the video later (`python3 tools/story.py make-waiting`). Run `python3 tools/save_story.py projects/NAME "Add waiting story: short name"`. If it was saved, tell the person in one line. If automatic saving is off, give them the one file to send (`note.md`, then `--pack`, see "done" in `AGENTS.md`).
+- If it says **WAITING**, this computer has no voice tools: the strong computer makes the video later (`python3 tools/story.py make-waiting`). First write `note.md` with the caption (step 5). Then run `python3 tools/save_story.py projects/NAME "Add waiting story: short name"`. Give the person the caption and say in one line that the video comes later from the strong computer. If automatic saving is off, also give them the one file to send (`--pack`, see "done" in `AGENTS.md`).
 - Open the final `projects/NAME/look.jpg` (captured from the finished MP4) to verify every scene.
 
 ## 5. Give and hand over
 
-Give **only one file**, and in the same message:
+The person wants to copy, paste and post. Songha decided this on 1 January 2027. Give **only these**, with no report and no list of steps:
 
-1. The name of the video.
-2. A short Khmer caption for Facebook with 3 to 5 hashtags.
-3. The Khmer lines with an English meaning, so they can check the wording.
-4. "Please listen once before you post. I cannot hear."
+1. **The video:** one file from `output/`, with voices and music. Only the newest one. Show or attach it if your app can, and give its full path.
+2. **The caption**, alone in a code block so it is copied with one click: one short Khmer hook from this story, one line that makes people comment or tag a friend, then 3 to 5 hashtags. Do not tell the ending. Name `sroknh.com` only if the story does.
+3. One line: "Listen once and read the Khmer before you post. I cannot hear."
+
+Give the Khmer lines with English meaning only if they ask. Write the caption also in `projects/NAME/note.md` under `## Caption`, so it is not lost. For "make the waiting videos", give each video with its own caption from its note.
 
 Then add one row under "Already made" in `docs/STORIES.md` and update `PROGRESS.md` (with one clear next step). Then run `python3 tools/save_story.py projects/NAME "Add story: short name"`: it saves to GitHub by itself only on a computer where that is switched on, and does nothing on the others. Tell the person in one line if it was saved. Apart from that, do not commit, push or post unless asked.
 

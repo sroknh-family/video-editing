@@ -17,9 +17,9 @@ A studio for editing videos, generating designed videos, and making Khmer voice-
 ## Approval
 
 - `PROGRESS.md` records what the user has approved. Ask before installing more tools or building more than that.
-- **One message, one finished video.** When anyone gives a story idea or says "make me a video", follow `.agents/skills/daily-video/SKILL.md` to the end without stopping for approval. Give back only one file, finished, with voices and music. The user decided this on 1 January 2027.
+- **One message, one finished video.** When anyone gives a story idea or says "make me a video", follow `.agents/skills/daily-video/SKILL.md` to the end without stopping for approval. Give back only one finished video with voices and music, and one Khmer caption ready to copy. Nothing else to read. The user decided this on 1 January 2027.
 - Name it `output/YYYY-MM-DD-short-english-name.mp4`, and `-v2`, `-v3` for changes. No drafts, parts or extra versions in `output/`.
-- After giving it, ask them to listen and to check the Khmer before posting.
+- After giving it, say in one line: listen and check the Khmer before posting.
 - For a video that is not a story (editing a clip, a guide, a poster), follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step.
 - Update the status in `brief.md` after each step.
 - Ask before using a paid service or uploading the user's media anywhere.
@@ -66,7 +66,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 **When someone says "done":** they stop working on a story, finished or not, and another person may continue it. Songha decided this on 1 January 2027. Without more questions:
 
 1. Run `python3 tools/story.py check projects/NAME` on the story from this session.
-2. Write `projects/NAME/note.md`, short and simple: what is finished, what happens next in the story, what is not decided, and the name of the newest video.
+2. Write `projects/NAME/note.md`, short and simple: what is finished, what happens next in the story, what is not decided, the name of the newest video, and the caption under `## Caption`.
 3. Run `python3 tools/save_story.py projects/NAME "Save story: short name"`.
 4. If it was saved, say so in one line. If automatic saving is off or it was not saved, run `python3 tools/save_story.py --pack projects/NAME` and give the person that **one file** (show its full path and open its folder if you can). Say: "Send this file to the team on Telegram."
 
