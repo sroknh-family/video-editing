@@ -37,3 +37,6 @@ voices/candidates/
 
 # HyperFrames history: contains paths from this Mac
 .hyperframes/
+
+# Blender automatic backups
+*.blend1

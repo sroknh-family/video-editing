@@ -2,10 +2,14 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 31 December 2026, by Claude Code
+**Last updated:** 1 January 2027, by Claude Code
 **Stage:** Part 3 of the palace story, *Songha Waits*, is finished as v1. Waiting for the user to watch and listen.
 
 ## Next step
+
+New Year 2027 boat video (Claude Code): user watches and listens to `output/2027-01-01-new-year-boat-v1.mp4` (15.0 s, 1080x1920, 30 fps, -14.6 LUFS), then posts it or asks for v2. Script approved. FFprobe, black/frozen/silence checks, stills and Khmer read-back passed. Not listened to by a person. Small known faults are in its `brief.md`. Not on GitHub yet.
+
+New Year 2027 poster (Claude Code, one still picture): user looks at `output/2026-12-31-new-year-poster-v1-facebook.jpg` (post), `-v1-story.jpg` (story) and `-v1-big.png` (4320x5400), confirms the Khmer on the poster and in `projects/2026-12-31-new-year-poster/caption.txt`, then posts it at 00:00 or asks for v2. Checked: sizes and a close look at the finished pictures. Not on GitHub yet.
 
 Two Friends, One Song (Claude Code, Part 2 of the palace story): user watches and listens to `output/2027-01-01-songha-hour-sad-night-v1.mp4`, checks the Khmer and the singer credit, then approves it or asks for v2. Project files are on GitHub (31 December 2026); the finished videos and the song files are not.
 

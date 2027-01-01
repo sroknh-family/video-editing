@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="km"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><title>New Year boat</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:Moul;src:url(assets/fonts/KhmerOSMoulLight.ttf)}@font-face{font-family:Bat;font-weight:700;src:url(assets/fonts/KhmerOSBattambang-Bold.ttf)}
+*{margin:0;box-sizing:border-box}body{background:#0b1c3d}#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+video{position:absolute;inset:0;width:1080px;height:1920px}
+.c{position:absolute;left:60px;width:960px;top:262px;text-align:center;font:700 58px/1.75 Bat;color:#fff3d6;text-shadow:0 0 6px #0b1530,0 3px 16px #0b1530,0 0 34px #0b1530;opacity:0}
+#t{position:absolute;left:0;width:1080px;top:246px;text-align:center;opacity:0}
+h1{font:400 138px/1.6 Moul;color:#fff3d6;text-shadow:0 0 46px #ff9a3c99,0 4px 18px #0b1c4a}
+#t img{display:block;width:1080px;height:110px;margin-top:-18px}
+#c1{top:1300px}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1080" data-height="1920" data-fps="30">
+<video id="film" src="assets/boat-film.mp4" data-start="0" data-duration="15" data-track-index="0" muted playsinline></video>
+<audio id="mix" src="voice/mix.wav" data-start="0" data-duration="15" data-track-index="10" data-volume="1"></audio>
+<div class="c" id="c1">ឆ្នាំចាស់ កំពុងអុំទូកចេញទៅ។</div>
+<div class="c" id="c2">ឆ្នាំថ្មី កំពុងភ្លឺមកដល់។</div>
+<div class="c" id="c3">សូមឱ្យលោកតា លោកយាយ<br>និងគ្រួសារទាំងអស់</div>
+<div class="c" id="c4">មានសុខភាពល្អ អាយុយឺនយូរ។</div>
+<div id="t"><h1>សួស្តីឆ្នាំថ្មី</h1><img src="assets/happy-new-year.png" alt="Happy New Year"></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+[["#c1",.7,2.9],["#c2",3.1,5.6],["#c3",5.95,8.1],["#c4",8.25,10.45]].forEach(([s,a,b])=>{tl.to(s,{opacity:1,duration:.25},a);tl.to(s,{opacity:0,duration:.25},b-.1)});
+tl.fromTo("#t",{opacity:0,y:26},{opacity:1,y:0,duration:.9,ease:"power2.out"},10.7);
+tl.to({},{duration:.01},14.98);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>
