@@ -1,12 +1,14 @@
-# The village map
+# The village and town map
 
-One 3D Khmer village for many stories. Made in Blender, used by HyperFrames through Three.js. See `map.png` for the places.
+One 3D Khmer village and town for many stories. **For a normal story, do not work here: use `../_story-kit/README.md`.** Made in Blender, used by HyperFrames through Three.js. See `map.png` for the places.
 
 | File | What it is |
 |---|---|
 | `village.blend` | The map. Open it in Blender to look or change things by hand |
 | `assets/village.glb` | The copy the video tool reads. Export again after a change in Blender |
 | `build_village.py` | Built the first map. Do not run it with `--force` once the map has been changed: it replaces everything |
+| `parts.py` | The parts library: every reusable decoration, once, with a name |
+| `additions/` | What was added, in order: `01_town`, `02_rooms`, `03_decor`, `04_life`, `05_shops_and_rooms` (each shop and room has its own architecture), `06_homes` (poor, middle and very rich family). Already in the map, do not run them again |
 | `add_to_village.py` | Adds new things and keeps the rest. Saves the old map in `drafts/` first |
 | `village.js` | Loads the map: light, sky, drawn lines, Khmer signs, camera path |
 | `people.js` | The flat stick people: `dara`, `mae` |
@@ -20,6 +22,15 @@ One 3D Khmer village for many stories. Made in Blender, used by HyperFrames thro
 4. A place every story can use goes in the main map here. A thing for one story goes in that story's copy.
 
 Blender uses x = east, y = north, z = up, in metres. The video uses x = east, y = up, z = **south**. So Blender (4, 11, 0) is video (4, 0, -11).
+
+## Add something that everyone can use again
+
+Needs Blender. Do it on the strong computer, then save the new `village.glb` to GitHub so every laptop has it.
+
+1. Write the new part in `parts.py`: `@kind("name")` and a function that builds it round (0, 0, 0), front facing south.
+2. Write a file in `additions/` that starts with `exec(open(PARTS).read())`, then `put("name", x, y)` or `hang("name", x, y, z, rz)`. A part must stand on the map at least once, because stories take it from there.
+3. Run it as shown below. The old map is saved in `drafts/` first.
+4. A new place also needs a `spot_name` here and one line in `../_story-kit/places.js`.
 
 ## Add something
 
@@ -46,8 +57,16 @@ Every house door (`house_mae_door`), `boat_01` to `03`, `motorbike_01` to `04`, 
 
 Khmer words are written by `village.js`, not Blender, because Blender does not join Khmer letters well. Signs: `sign_market`, `sign_market_back`, `sign_coffee`, `sign_school`, `sign_pagoda`. Change one with `loadVillage(scene, { signs: { sign_coffee: ["text", "#5b3424", "#fff1d0"] } })`.
 
+Homes by money: `spot_poor_house`, `spot_middle_house`, `spot_middle_house_porch`, `spot_rich_gate`, `spot_rich_house`, `spot_rich_steps`. The middle and rich houses follow two photos from the user.
+
+The town is east of the river (x = 106 to 300). The rooms stand at y = 400.
+
 ## Limits
 
-- Houses have no rooms inside yet. People have only a front view and do not walk yet.
+- Mountains (`additions/07_mountains.py`), north of the village: `mountain, forest, waterfall, hanging_bridge, camp, viewpoint, mountain_hut, lake`. Water runs downhill: spring, waterfall, pool, stream, lake.
+- `08_gravity.py` gives a cord or a post to everything that hung in the air. Run it again after big changes (rename its `gravity_rods` first).
+- `10_photo_bridge.py` is the photo bridge (37 m) in place of the old one, x 36 to 73, y 0. Places: `bridge, bridge_gate, bridge_umbrellas, bridge_flowers, bridge_heart, bridge_swing, bridge_view`. `bridge_view` is the photo deck at the pier, with the whole middle of the bridge behind the people.
+- `09_parts_store.py` keeps one of every new part far away at (900, 900), so stories can use it.
+- The doors of the houses do not lead inside. Rooms are separate places.
 - Check the camera path with many stills. It can fly through walls and trees.
 - To make `map.png` again, copy this folder to a temporary place, rename `map-page.txt` to `index.html` there, and take a snapshot.

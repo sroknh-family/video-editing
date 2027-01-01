@@ -40,3 +40,7 @@ voices/candidates/
 
 # Blender automatic backups
 *.blend1
+
+# Working files of a story: made again by tools/story.py
+projects/*/build/
+projects/*/look.jpg

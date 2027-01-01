@@ -20,7 +20,7 @@ for m in bpy.data.materials: B.MATS[m.name], B.SIZE[m.name] = m, m.get("size", 1
 for c in bpy.context.scene.collection.children: B.COLL[c.name] = c
 B.lamp.__defaults__ = ([sum(o.name.startswith("lamp_") for o in bpy.data.objects)],)
 before = set(o.name for o in bpy.data.objects)
-runpy.run_path(os.path.abspath(args[0]), init_globals={**{k: v for k, v in vars(B).items() if not k.startswith("__")}, "get": get})
+runpy.run_path(os.path.abspath(args[0]), init_globals={**{k: v for k, v in vars(B).items() if not k.startswith("__")}, "get": get, "PARTS": os.path.join(os.path.dirname(os.path.abspath(__file__)), "parts.py"), "B_tiles": B.tiles, "B_planks": B.planks, "WARES2": ["red", "orange", "leaf_light", "blue", "pink", "skin_banana"]})
 new = sorted(set(o.name for o in bpy.data.objects) - before); clash = [n for n in new if n[-4:-3] == "." and n[-3:].isdigit()]
 if clash: sys.exit(f"These names are already used, nothing was saved: {clash}")
 os.makedirs(os.path.join(HERE, "drafts"), exist_ok=True); shutil.copy2(B.BLEND, os.path.join(HERE, "drafts", time.strftime("village-before-%Y%m%d-%H%M%S.blend")))
