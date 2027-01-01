@@ -51,6 +51,10 @@ def kind(name):
 def bloom(m, x, y, z, c, s=.06, mid="petal_yellow"):
     for k in range(5): a = k * 2 * pi / 5; m.ball((x + s * .8 * math.cos(a), y + s * .8 * math.sin(a), z), (s * .62, s * .62, s * .4), c, 6, 4)
     m.ball((x, y, z + s * .25), (s * .42, s * .42, s * .36), mid if c != mid else "petal_white", 6, 4)
+def petals(m, p, c, s):      # a light flower for the ground: five open petals, made of few faces because there are more than 1000 of them
+    d = Vector((U(-.5, .5), U(-.5, .5), 1)).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); p = Vector(p)
+    for k in range(5): a, b = k * 2 * pi / 5 - .5, k * 2 * pi / 5 + .5; f = lambda q, r, z: p + (u * math.cos(q) + w * math.sin(q)) * r * s + d * z * s; v = [p, f(a, .72, .2), f((a + b) / 2, 1.15, .3), f(b, .72, .2)]; m.add(v, [(0, 1, 2, 3)], c); m.add(v, [(3, 2, 1, 0)], c)
+    m.ball(p + d * s * .16, (s * .27, s * .27, s * .22), "petal_yellow" if c != "petal_yellow" else "petal_orange", 5, 3)
 def blade(m, x, y, h, lean, c, w=.035): a = U(0, 6.3); dx, dy = math.cos(a), math.sin(a); m.add([(x - dy * w, y + dx * w, 0), (x + dy * w, y - dx * w, 0), (x + dx * lean, y + dy * lean, h)], [(0, 1, 2), (2, 1, 0)], c)
 for i in range(3):
     @kind(f"tuft{i}")
@@ -58,7 +62,7 @@ for i in range(3):
 for i, c in enumerate(PET):
     @kind(f"flowers{i}")
     def _(m):
-        for _ in range(7): x, y, h = U(-.28, .28), U(-.28, .28), U(.2, .42); m.cyl((x, y, 0), (x, y, h), .012, .01, "stem", 4); bloom(m, x, y, h, c, U(.05, .075)); blade(m, x, y, h * .7, .1, "leaf_light")
+        for _ in range(8): x, y, h = U(-.28, .28), U(-.28, .28), U(.2, .42); m.cyl((x, y, 0), (x, y, h), .012, .01, "stem", 3); petals(m, (x, y, h), c, U(.085, .115)); blade(m, x, y, h * .7, .1, "leaf_light"); blade(m, x, y, h * .5, .14, "leaf")
 def pot(m, x, y, s, c, plant, p):
     m.cyl((x, y, 0), (x, y, .30 * s), .15 * s, .21 * s, c, 12); m.cyl((x, y, .30 * s), (x, y, .36 * s), .24 * s, .24 * s, c, 12); m.cyl((x, y, .355 * s), (x, y, .365 * s), .2 * s, .2 * s, "soil", 10); z = .36 * s
     if plant == "flower":
@@ -155,17 +159,6 @@ def _(m): m.box((0, 0, .2), (1.3, .5, .4), "trunk_pale"); m.box((0, 0, .41), (1.
 @kind("cartwheel")
 def _(m): m.tube([(.5 * math.cos(a), 0, .52 + .5 * math.sin(a)) for a in [k * pi / 8 for k in range(17)]], .05, "trunk", 1, 6); [m.cyl((0, 0, .52), (.48 * math.cos(a), 0, .52 + .48 * math.sin(a)), .025, .025, "trunk_pale", 5) for a in [k * pi / 4 for k in range(8)]]; m.ball((0, 0, .52), (.1, .08, .1), "trunk", 8, 6)
 
-# ---------- animals ----------
-def animal(m, fur, belly, ear):
-    m.ball((0, .1, .34), (.15, .3, .15), fur, 10, 7); m.ball((0, -.22, .54), (.16, .15, .15), fur, 10, 7); m.ball((0, -.35, .50), (.07, .07, .055), belly, 7, 5); m.ball((0, -.42, .53), (.025, .02, .02), "black", 6, 4); [m.ball((e * .06, -.345, .585), (.02, .015, .025), "black", 6, 4) for e in (-1, 1)]
-    [m.cyl((e * .09, y, .3), (e * .09, y, 0), .045, .04, fur, 7) for e in (-1, 1) for y in (-.08, .28)]; m.tube([(0, .38, .4), (0, .5, .5), (.04, .5, .7)], .035, fur, .6, 6)
-    for e in (-1, 1): m.cyl((e * .09, -.2, .64), (e * .11, -.2, .78), .05, .008, fur, 6) if ear else m.ball((e * .15, -.2, .53), (.035, .06, .1), "fur_brown", 7, 5)
-for n, a in dict(dog=("fur_cream", "petal_white", False), dog2=("fur_brown", "fur_cream", False), cat=("petal_orange", "petal_white", True), cat2=("fur_grey", "petal_white", True)).items():
-    @kind(n)
-    def _(m): animal(m, *a)
-@kind("ducks")
-def _(m): [(m.ball((x, y, .17 * k), (.11 * k, .17 * k, .11 * k), c, 9, 6), m.ball((x, y - .14 * k, .34 * k), (.075 * k,) * 3, c, 8, 6), m.ball((x, y - .23 * k, .33 * k), (.045 * k, .06 * k, .02 * k), "petal_orange", 6, 4), [m.cyl((x + e * .04 * k, y, .08 * k), (x + e * .04 * k, y, 0), .012, .02, "petal_orange", 5) for e in (-1, 1)]) for x, y, k, c in ((0, 0, 1.25, "petal_white"), (.1, .5, .7, "petal_yellow"), (-.1, .82, .7, "petal_yellow"), (.12, 1.12, .7, "petal_yellow"))]
-
 # ---------- town things ----------
 @kind("aboard")
 def _(m): [m.box((0, e * .17, .5), (.62, .04, 1.0), "wood_dark", (e * .16, 0, 0)) for e in (-1, 1)]; m.box((0, -.20, .52), (.5, .03, .82), "board", (-.16, 0, 0)); [m.box((U(-.03, .03), -.235 + .025 * i, .74 - i * .15), (.34 - .06 * (i % 2), .012, .03), "petal_white") for i in range(4)]
@@ -248,8 +241,6 @@ def _(m):
     for k in range(10): a, b = pi / 2 + k * pi / 5, pi / 2 + (k + 1) * pi / 5; p, q = (.34, .14)[k % 2], (.14, .34)[k % 2]; [m.add([(0, e * .1, 0), (p * math.cos(a), 0, p * math.sin(a)), (q * math.cos(b), 0, q * math.sin(b))], [(0, 1, 2), (2, 1, 0)], "lantern_red" if k % 2 else "lantern_gold") for e in (-1, 1)]
 
 # ---------- on the river ----------
-@kind("lotuspads")
-def _(m): [(m.cyl((x, y, .01), (x, y, .025), s, s, LEAF[k % 3], 12)) for k, (x, y, s) in enumerate([(0, 0, .5), (.8, .3, .38), (-.7, .5, .42), (.2, .9, .33), (-.4, -.7, .36), (.7, -.6, .45)])]; [[m.ball((x + .1 * math.cos(a), y + .1 * math.sin(a), .22), (.07, .07, .15), "petal_pink", 7, 5) for a in [k * 1.05 for k in range(6)]] + [m.ball((x, y, .22), (.07, .07, .08), "petal_yellow", 7, 5)] for x, y in ((.1, .1), (-.6, .55), (.75, -.5))]
 def hull(m, L, W, c, trim):
     n = 14; f = lambda t: (W * (1 - abs(t) ** 2.6) ** .7 + .03, .34 + .55 * abs(t) ** 3.2)
     for i in range(n):
@@ -395,10 +386,6 @@ def vase(m, c, pet, n=9, h=.3):
 for n, c, p in (("vase_roses", "pot_white", "tint_red"), ("vase_sunny", "pot_blue", "tint_yellow"), ("vase_pink", "pot_green", "tint_pink")):
     @kind(n)
     def _(m): vase(m, c, p)
-@kind("vase_lotus")
-def _(m):
-    m.cyl((0, 0, 0), (0, 0, .3), .09, .13, "gold", 14)
-    for k in range(5): a = k * 1.257; r = .13 if k else 0; x, y, z = r * math.cos(a), r * math.sin(a), .62 + .06 * (k % 2); m.cyl((0, 0, .3), (x, y, z), .009, .009, "stem", 4); m.ball((x, y, z + .07), (.055, .055, .1), "tint_pink", 8, 7); [m.ball((x + .045 * math.cos(b), y + .045 * math.sin(b), z + .05), (.035, .035, .07), "tint_pink", 6, 5) for b in ring(1, 0) and (0, 1.57, 3.14, 4.7)]
 @kind("bouquet")
 def _(m): m.cyl((0, 0, 0), (0, 0, .3), .03, .19, "tint_pink", 12); cloud(m, [(r * math.cos(a), r * math.sin(a), .36 - r * .35) for r, n in ((0, 1), (.1, 5), (.19, 9)) for a in [k * 2 * pi / n for k in range(n)]], "petal_red", .065)
 @kind("flower_basket")
@@ -573,18 +560,6 @@ for i, cs in enumerate([("petal_lilac", "petal_purple", "petal_white"), ("petal_
                 a, b = arc(k * pi / 14 + U(-.06, .06), -.05); m.ball((a, y, b), (.24, .24, .17), LEAF[R2.randrange(3)], 6, 4); [m.ball((a + U(-.16, .16), y + U(-.16, .16), b + U(.02, .18)), (.11, .11, .1), PK(cs), 5, 4) for _ in range(3)]
                 if 1 < k < 13 and R2.random() < .8: strand(m, a * .96, y, b - .1, U(.3, .5) + .32 * abs(math.cos(k * pi / 14)), PK(cs[:2]))
         m.cyl((0, 0, 3.1), (0, 0, 2.86), .012, .012, "rope", 4); m.ball((0, 0, 2.7), (.16, .16, .19), "lantern_gold" if i else "lantern_pink", 9, 6); m.cyl((0, 0, 2.5), (0, 0, 2.38), .02, .05, "gold", 6)
-@kind("naga")
-def _(m):      # the naga that guards a bridge: five heads like an open fan. Looks to the south (-y)
-    m.box((0, .1, .18), (1.05, 1.0, .36), "stone"); m.box((0, .1, .39), (.86, .82, .08), "gold"); m.tube([(0, 1.3, .95), (0, .8, .75), (0, .35, .62), (0, .12, .95), (0, .05, 1.35)], .2, "temple_gold" if "temple_gold" in MATS else "gold", 1.0, 9)
-    fan = [(.52 * math.cos(a) * (1 if k % 2 else 1.06), 1.62 + .78 * math.sin(a) * (1 if k % 2 else 1.1)) for k, a in enumerate([-.55 + i * (pi + 1.1) / 10 for i in range(11)])] + [(-.14, .98), (.14, .98)]; fan = fan[:11] + fan[11:]; n = len(fan)
-    m.add([(x, .02, z) for x, z in fan] + [(x, .16, z) for x, z in fan], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], "lacquer")
-    for k in range(5):
-        a = .25 + k * (pi - .5) / 4; x, z = .40 * math.cos(a), 1.62 + .58 * math.sin(a); s = 1.15 if k == 2 else .95
-        m.tube([(0, .0, 1.1), (x * .6, -.06, 1.1 + (z - 1.1) * .6), (x, -.1, z)], .085, "gold", .9, 7); m.ball((x, -.19, z + .02), (.105 * s, .17 * s, .10 * s), "gold", 9, 6); m.ball((x, -.31, z - .01), (.07, .07, .05), "lacquer", 6, 4)
-        for e in (-1, 1): m.ball((x + e * .06, -.27, z + .075), (.028, .028, .028), "white", 6, 4); m.ball((x + e * .062, -.293, z + .078), (.014, .012, .014), "black", 5, 3)
-        m.cyl((x, -.14, z + .09), (x * 1.18, -.08, z + .3 * s), .05, .004, "gold", 6)
-    for k in range(5): m.ball((0, -.12 + .012 * k, .72 + .13 * k), (.14, .07, .06), "ivory", 7, 4)
-    [cluster(m, e * .5, -.3, .12, .2, ["petal_yellow", "petal_orange", "petal_white"], 5) for e in (-1, 1)]
 @kind("rail_bridge")
 def _(m):      # 2 m of white and red railing with lotus tops
     for x in (-1, 0): m.box((x, 0, .55), (.16, .16, 1.1), "ivory"); m.box((x, 0, 1.12), (.22, .22, .06), "gold"); m.ball((x, 0, 1.24), (.1, .1, .11), "petal_pink" if x else "gold", 8, 5); m.cyl((x, 0, 1.3), (x, 0, 1.44), .05, .004, "petal_rose" if x else "gold", 6)
@@ -603,3 +578,784 @@ def _(m):      # a lamp post with an open lotus on top
     m.cyl((0, 0, 0), (0, 0, .2), .17, .12, "gold", 8); m.cyl((0, 0, .2), (0, 0, 2.3), .05, .04, "ivory", 8); m.ball((0, 0, 1.2), (.08, .08, .08), "gold", 7, 5); m.ball((0, 0, 2.5), (.12, .12, .15), "lantern_gold", 8, 6)
     for r, t, z in ((.2, .5, 2.36), (.13, .2, 2.4)):
         for k in range(8): a = k * pi / 4 + t; c, s_ = math.cos(a), math.sin(a); m.add([(.05 * c - .07 * s_, .05 * s_ + .07 * c, z), (.05 * c + .07 * s_, .05 * s_ - .07 * c, z), (r * c * 1.2 + .055 * s_, r * s_ * 1.2 - .055 * c, z + .14), (r * c * 1.45, r * s_ * 1.45, z + .3), (r * c * 1.2 - .055 * s_, r * s_ * 1.2 + .055 * c, z + .14)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], "petal_pink" if r > .15 else "petal_rose")
+
+# ================= VEHICLES =================
+# Front looks east (+x). The main paint is a "coat_" material, so a story can change it: "color": "pink".
+# Wheels use the material "spoke": everything in it turns when the thing drives.
+for n, c in dict(blue="#2f62b8", green="#2f7a57", red="#cf2f2c", black="#2b2833", white="#f4f1ea", silver="#b9c0c8", yellow="#f2b92e", teal="#2c9a98", orange="#ee7a2a", wine="#8c2438", navy="#243a66", mint="#8fd2bb").items():
+    if "coat_" + n not in MATS: mat("coat_" + n, c, two=True, rough=.3)
+for n, c in dict(chrome="#cfd6dd", spoke="#c3cad2", tyre="#26232b", seat_black="#2c2931", seat_brown="#8a5636", engine="#8b9098", plate="#f3f4f6", glass_dark="#4d6a80").items():
+    if n not in MATS: mat(n, c, two=n in ("seat_black", "glass_dark"), rough=.35)
+def sgn(a, p): return math.copysign(abs(a) ** p, a)
+def torus(m, c, R_, r, mt, n=28, k=7, a0=0, a1=2 * pi, sq=1):      # a ring that stands like a wheel (axle along y)
+    full = a1 - a0 > 6.28; N_ = n if full else n + 1; vs = []
+    for i in range(N_):
+        a = a0 + (a1 - a0) * i / n
+        for j in range(k): b = j * 2 * pi / k; q = R_ + r * math.cos(b) * sq; vs.append((c[0] + q * math.cos(a), c[1] + r * math.sin(b), c[2] + q * math.sin(a)))
+    m.add(vs, [(i * k + j, i * k + (j + 1) % k, (i + 1) % N_ * k + (j + 1) % k, (i + 1) % N_ * k + j) for i in range(n) for j in range(k)], mt, True)
+def loft(m, rings, mt, smooth=True, cap=True):      # skin over a row of closed outlines
+    n = len(rings[0]); vs = [Vector(p) for r in rings for p in r]; mid = sum(vs, Vector()) / len(vs); fs = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(rings) - 1) for j in range(n)]
+    i = (len(rings) - 1) // 2; f = fs[i * n]; ctr = (sum((Vector(p) for p in rings[i]), Vector()) + sum((Vector(p) for p in rings[i + 1]), Vector())) / (2 * n); nr = (vs[f[1]] - vs[f[0]]).cross(vs[f[3]] - vs[f[0]]); out = nr.dot((vs[f[0]] + vs[f[2]]) / 2 - ctr) > 0
+    m.add(vs, fs if out else [tuple(reversed(f)) for f in fs], mt, smooth)
+    if cap:
+        for r, e in ((rings[0], -1), (rings[-1], 1)):
+            a, b, c = (Vector(r[0]), Vector(r[n // 3]), Vector(r[2 * n // 3])); d = (sum((Vector(p) for p in rings[-1]), Vector()) - sum((Vector(p) for p in rings[0]), Vector())) * e; f = tuple(range(n)); m.add(r, [f if (b - a).cross(c - a).dot(d) > 0 else tuple(reversed(f))], mt)
+def carhull(x, w, z0, z1, e=5, n=20, y=0): return [(x, y + w * sgn(math.cos(a), 2 / e), (z0 + z1) / 2 + (z1 - z0) / 2 * sgn(math.sin(a), 2 / e)) for a in (i * 2 * pi / n for i in range(n))]
+def guard(m, c, R_, w, a0, a1, mt, n=12, drop=.03):      # mudguard
+    vs = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        for y, d in ((-w / 2, drop), (-w * .3, .006), (0, 0), (w * .3, .006), (w / 2, drop)): vs.append((c[0] + (R_ - d) * math.cos(a), c[1] + y, c[2] + (R_ - d) * math.sin(a)))
+    m.add(vs, [(i * 5 + j, i * 5 + j + 1, (i + 1) * 5 + j + 1, (i + 1) * 5 + j) for i in range(n) for j in range(4)], mt, True)
+def pipe(m, pts, r, mt, taper=1, n=6): m.tube(pts, r, mt, taper, n)
+def rods(m, pts, r, mt, n=6): [m.cyl(a, b, r, r, mt, n) for a, b in zip(pts, pts[1:])]
+def wire_wheel(m, x, z, R_, ty, n=24, hub=.035, w=.05, y=0):
+    torus(m, (x, y, z), R_ - ty, ty, "tyre", 30, 7); torus(m, (x, y, z), R_ - ty * 1.95, ty * .45, "spoke", 26, 5); m.cyl((x, y - w, z), (x, y + w, z), hub, hub, "chrome", 10)
+    for k in range(n): a = k * 2 * pi / n; b = a + (.42 if k % 2 else -.42); e = w * .8 * (1 if k % 4 < 2 else -1); m.cyl((x + hub * math.cos(b), y + e, z + hub * math.sin(b)), (x + (R_ - ty * 2) * math.cos(a), y, z + (R_ - ty * 2) * math.sin(a)), .0035, .0035, "spoke", 3)
+    m.box((x + R_ * .55, y, z), (.05, .012, .02), "orange")
+def alloy(m, x, y, z, R_, w, e, n=5):      # car wheel, e = which side is outside
+    torus(m, (x, y, z), R_ - w * .42, w * .42, "tyre", 26, 8, sq=.9); m.cyl((x, y - w * .36, z), (x, y + w * .36, z), R_ - w * .5, R_ - w * .5, "tyre", 20); f = y + e * w * .43; m.cyl((x, y, z), (x, f - e * .012, z), R_ * .68, R_ * .68, "engine", 22); torus(m, (x, f, z), R_ * .66, .018, "spoke", 24, 5); m.cyl((x, f, z), (x, f + e * .025, z), R_ * .17, R_ * .13, "spoke", 12)
+    for k in range(n):
+        for d in (-.13, .13): a = k * 2 * pi / n + .3; m.cyl((x + R_ * .12 * math.cos(a), f + e * .012, z + R_ * .12 * math.sin(a)), (x + R_ * .66 * math.cos(a + d), f, z + R_ * .66 * math.sin(a + d)), .02, .016, "spoke", 4)
+def mirror_(m, a, b, r=.06): pipe(m, [a, [(a[i] + b[i]) / 2 + (.02 if i == 2 else 0) for i in range(3)], b], .007, "chrome", 1, 5); m.cyl((b[0] - .012, b[1], b[2] + r * .6), (b[0] + .014, b[1], b[2] + r * .6), r, r * .8, "tyre", 12); m.cyl((b[0] - .016, b[1], b[2] + r * .6), (b[0] - .013, b[1], b[2] + r * .6), r * .86, r * .86, "glass", 12)
+def bicycle(m, c, old):
+    W_, Z = .53, .345; wire_wheel(m, -W_, Z, .345, .02, 28); wire_wheel(m, W_ + .03, Z, .345, .02, 24); f = W_ + .03
+    bb, st, hd, hb = (-.06, 0, .31), (-.2, 0, .80), (.37, 0, .86), (.41, 0, .70)
+    if old: rods(m, [bb, st], .017, c, 8); rods(m, [(-.19, 0, .77), hd], .016, c, 8); rods(m, [(-.17, 0, .69), hb], .014, c, 8); rods(m, [bb, hb], .018, c, 8)
+    else: rods(m, [bb, (-.22, 0, .84)], .017, c, 8); pipe(m, [hd, (.24, 0, .62), (.1, 0, .43), bb], .02, c, 1, 8); pipe(m, [hb, (.22, 0, .5), (.08, 0, .36), bb], .015, c, 1, 8); st = (-.21, 0, .80)
+    m.cyl(hb, (.36, 0, .92), .024, .024, c, 9); [m.cyl(p, q, .029, .029, "chrome", 9) for p, q in (((.413, 0, .69), (.408, 0, .715)), ((.367, 0, .885), (.363, 0, .91)))]
+    for e in (-1, 1):
+        rods(m, [(-W_, e * .055, Z), (bb[0], e * .03, bb[2])], .010, c); rods(m, [(-W_, e * .055, Z), (st[0] + .01, e * .02, st[2] - .05)], .009, c); pipe(m, [(.415, e * .035, .69), (.455, e * .045, .56), (f, e * .05, Z)], .012, c, .7); m.cyl((-W_, e * .05, Z), (-W_, e * .075, Z), .016, .016, "chrome", 6); m.cyl((f, e * .045, Z), (f, e * .07, Z), .016, .016, "chrome", 6)
+        y = e * .07; a = (bb[0] + e * .13, e * .075, bb[2] - e * .105); rods(m, [(bb[0], e * .07, bb[2]), a], .010, "chrome"); m.box((a[0], e * .12, a[2]), (.09, .08, .022), "tyre"); m.box((a[0] + .046, e * .12, a[2]), (.006, .06, .014), "orange")
+    guard(m, (-W_, 0, Z), .385, .06, .15, 3.55, c if old else "chrome", 16, .018); guard(m, (f, 0, Z), .385, .06, .55, 2.75, c if old else "chrome", 12, .018); [rods(m, [(-W_, e * .05, Z), (-W_ + .38 * math.cos(3.1), e * .03, Z + .38 * math.sin(3.1))], .004, "chrome", 4) for e in (-1, 1)]; [rods(m, [(f, e * .05, Z), (f + .38 * math.cos(2.6), e * .03, Z + .38 * math.sin(2.6))], .004, "chrome", 4) for e in (-1, 1)]
+    # chain, chain wheel, cover
+    torus(m, (bb[0], -.045, bb[2]), .085, .007, "chrome", 20, 4); [rods(m, [(bb[0], -.045, bb[2]), (bb[0] + .085 * math.cos(k * 1.257), -.045, bb[2] + .085 * math.sin(k * 1.257))], .006, "chrome", 4) for k in range(5)]; m.cyl((-W_, -.05, Z), (-W_, -.038, Z), .035, .035, "chrome", 10); rods(m, [(-W_, -.045, Z + .035), (bb[0], -.045, bb[2] + .088)], .004, "tyre", 4); rods(m, [(-W_, -.045, Z - .035), (bb[0], -.045, bb[2] - .088)], .004, "tyre", 4)
+    if not old: m.add([(-W_ - .02, -.062, Z + .05), (bb[0] + .05, -.062, bb[2] + .12), (bb[0] + .1, -.062, bb[2] + .05), (bb[0] + .05, -.062, bb[2] - .02), (-W_, -.062, Z - .02)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], "chrome")
+    # saddle, rack
+    m.cyl(st, (st[0] - .025, 0, .905), .012, .012, "chrome", 8); loft(m, [[(x, w * math.cos(k * pi / 5), .925 + dz + h_ * math.sin(k * pi / 5)) for k in range(10)] for x, w, h_, dz in ((-.36, .05, .02, .02), (-.33, .095, .035, .022), (-.25, .10, .04, .012), (-.15, .05, .032, .008), (-.05, .026, .026, .012), (-.03, .012, .014, .012))], "seat_brown" if old else "seat_black"); [torus(m, (-.3, e * .05, .885), .022, .006, "chrome", 9, 4) for e in (-1, 1)]
+    for e in (-1, 1): rods(m, [(-.27, e * .05, .735), (-.86, e * .06, .745), (-.87, e * .02, .745)], .007, c if old else "chrome"); rods(m, [(-W_, e * .06, Z), (-.66, e * .06, .745)], .006, c if old else "chrome", 5); rods(m, [(-W_, e * .06, Z), (-.5, e * .06, .745)], .006, c if old else "chrome", 5)
+    if old: [m.box((-.58, -.07 + k * .035, .758), (.56, .026, .014), "wood") for k in range(5)]
+    else: [rods(m, [(-.3 - k * .11, -.055, .742), (-.3 - k * .11, .055, .742)], .005, "chrome", 4) for k in range(6)]; m.box((-.58, 0, .765), (.44, .15, .035), "seat_black")
+    m.box((-.89, 0, .66), (.02, .07, .05), "lantern_red"); m.box((-.9, 0, .58), (.012, .1, .06), "plate") if old else None
+    # handlebar, grips, brakes, bell, lamp, stand
+    m.cyl((.36, 0, .91), (.35, 0, 1.0), .012, .012, "chrome", 8)
+    for e in (-1, 1):
+        B = [(.35, 0, 1.0), (.37, e * .1, 1.02), (.33, e * .22, 1.05), (.2, e * .27, 1.045)] if not old else [(.35, 0, 1.0), (.39, e * .1, 1.0), (.36, e * .22, 1.03), (.21, e * .27, 1.02)]; pipe(m, B, .010, "chrome", 1, 7); m.cyl((.27, e * .255, B[3][2] + .002), (.17, e * .276, B[3][2]), .017, .016, "tyre", 8); rods(m, [(.33, e * .225, B[2][2] - .01), (.28, e * .262, B[3][2] - .035), (.19, e * .275, B[3][2] - .03)], .005, "chrome", 4); pipe(m, [(.34, e * .21, 1.04), (.45, e * .1, .99), (.43, e * .03, .8), (.47, e * .03, .7)], .004, "tyre", 1, 4)
+    m.ball((.35, .1, 1.045), (.025, .025, .02), "chrome", 8, 5); m.box((-.1, .05, .2), (.02, .012, .01), "chrome"); rods(m, [(-.5, .06, .33), (-.44, .2, .01)], .008, "chrome", 5)
+    if old: rods(m, [(.38, 0, .9), (.47, 0, .9)], .008, "chrome", 5); m.cyl((.46, 0, .91), (.55, 0, .91), .035, .055, "chrome", 12); m.ball((.55, 0, .91), (.02, .05, .05), "lamp", 9, 6)
+    else:      # basket of wire
+        for z, k in ((.76, .8), (.84, .87), (.92, .94), (1.0, 1.0)): P = [(.47, -.15 * k), (.47 + .25 * k, -.15 * k), (.47 + .25 * k, .15 * k), (.47, .15 * k), (.47, -.15 * k)]; rods(m, [(a, b, z) for a, b in P], .007 if z < 1 else .010, "tyre", 4)
+        for t in range(6): u = t / 5; rods(m, [(.47 + .2 * u, -.12, .76), (.47 + .25 * u, -.15, 1.0)], .004, "tyre", 3); rods(m, [(.47 + .2 * u, .12, .76), (.47 + .25 * u, .15, 1.0)], .004, "tyre", 3); rods(m, [(.67, -.12 + .24 * u, .76), (.72, -.15 + .3 * u, 1.0)], .004, "tyre", 3); rods(m, [(.47, -.12 + .24 * u, .76), (.47, -.15 + .3 * u, 1.0)], .004, "tyre", 3); rods(m, [(.47 + .2 * u, -.12, .76), (.47 + .2 * u, .12, .76)], .004, "tyre", 3)
+        m.cyl((.55, 0, .68), (.6, 0, .68), .028, .035, "chrome", 10); m.ball((.6, 0, .68), (.014, .032, .032), "lamp", 8, 5); rods(m, [(f, .05, Z), (.66, .1, .76)], .005, "chrome", 4); rods(m, [(f, -.05, Z), (.66, -.1, .76)], .005, "chrome", 4)
+@kind("bike_city")
+def _(m): bicycle(m, "coat_blue", False)
+@kind("bike_old")
+def _(m): bicycle(m, "coat_green", True)
+@kind("bike_pink")
+def _(m): bicycle(m, "coat_mint", False)
+def motorbike(m, c, c2="coat_white", scooter=False):
+    R_ = .30 if not scooter else .265; B_x, F_x = -.64, .66
+    for x in (B_x, F_x):
+        if scooter: torus(m, (x, 0, R_), R_ - .055, .055, "tyre", 26, 8); m.cyl((x, -.03, R_), (x, .03, R_), .05, .05, "chrome", 10); torus(m, (x, 0, R_), R_ - .11, .016, "spoke", 22, 5); [m.cyl((x + .04 * math.cos(a), e * .02, R_ + .04 * math.sin(a)), (x + (R_ - .11) * math.cos(a + .25), e * .012, R_ + (R_ - .11) * math.sin(a + .25)), .012, .010, "spoke", 4) for a in (k * 2 * pi / 6 for k in range(6)) for e in (-1, 1)]
+        else: wire_wheel(m, x, R_, R_, .034, 24, .055, .05)
+    torus(m, (F_x, .045, R_), .085, .006, "chrome", 18, 4); m.box((F_x + .02, .06, R_ + .09), (.06, .03, .07), "engine")
+    # fork, front mudguard, leg shield
+    for e in (-1, 1): m.cyl((F_x, e * .075, R_), (.5, e * .07, .74), .019, .022, "chrome", 8); m.cyl((.57, e * .073, .52), (.49, e * .07, .78), .029, .032, c, 8)
+    guard(m, (F_x, 0, R_), R_ + .045, .13, .15, 2.55, c, 12, .045)
+    G = []      # the curved shield in front of the legs
+    for i, (z, w, x) in enumerate(((.33, .10, .33), (.42, .18, .37), (.55, .235, .42), (.7, .25, .43), (.84, .23, .42), (.95, .15, .41), (1.0, .07, .41))): G += [(x - .11 * (abs(t) ** 1.7), t * w, z) for t in (-1, -.75, -.4, 0, .4, .75, 1)]
+    F = [(i * 7 + j, (i + 1) * 7 + j, (i + 1) * 7 + j + 1, i * 7 + j + 1) for i in range(6) for j in range(6)]; m.add([(x + .012, y, z) for x, y, z in G], F, c, True); m.add([(x - .012, y, z) for x, y, z in G], [tuple(reversed(f)) for f in F], c2, True)
+    rods(m, [(G[i * 7][0], G[i * 7][1], G[i * 7][2]) for i in range(7)], .012, "chrome", 5); rods(m, [(G[i * 7 + 6][0], G[i * 7 + 6][1], G[i * 7 + 6][2]) for i in range(7)], .012, "chrome", 5); m.add([(.438, -.05, .68), (.438, .05, .68), (.445, .035, .8), (.445, -.035, .8)], [(0, 1, 2, 3), (3, 2, 1, 0)], "chrome")
+    # body to the tail
+    if scooter: S_ = [(.3, .14, .27, .36), (.05, .15, .27, .37), (-.08, .16, .27, .45), (-.2, .17, .30, .68), (-.45, .175, .38, .76), (-.75, .14, .5, .8), (-.95, .07, .62, .82), (-1.0, .03, .68, .78)]
+    else: S_ = [(.36, .05, .56, .68), (.2, .065, .5, .6), (.02, .085, .44, .58), (-.14, .11, .42, .68), (-.35, .12, .46, .74), (-.62, .11, .56, .78), (-.86, .07, .66, .80), (-.95, .03, .70, .77)]
+    loft(m, [carhull(x, w, a, b, 3.4, 16) for x, w, a, b in S_], c); [m.ball((-.5, e * (.165 if scooter else .112), .63), (.2, .012, .035), c2, 10, 4) for e in (-1, 1)]
+    for e in (-1, 1): m.ball((-.66, e * .12, .74), (.045, .02, .03), "orange", 7, 5)
+    loft(m, [carhull(x, w, a, b, 3, 14) for x, w, a, b in ((.0, .045, .66, .70), (-.06, .095, .66, .745), (-.2, .125, .69, .775), (-.36, .125, .70, .775), (-.42, .13, .71, .80), (-.66, .12, .735, .83), (-.8, .08, .75, .825), (-.83, .03, .77, .81))], "seat_black"); rods(m, [(-.06, .09, .69), (-.4, .128, .73), (-.78, .08, .78)], .007, "chrome", 4); rods(m, [(-.06, -.09, .69), (-.4, -.128, .73), (-.78, -.08, .78)], .007, "chrome", 4)
+    # engine with fins, pedals, exhaust, chain case, springs
+    if not scooter:
+        m.cyl((-.02, -.11, .33), (-.02, .11, .33), .115, .115, "engine", 14); m.box((-.12, 0, .34), (.2, .18, .15), "engine"); m.cyl((.05, 0, .36), (.24, 0, .40), .065, .06, "engine", 10); [m.cyl((.08 + .025 * k, 0, .365 + .005 * k), (.088 + .025 * k, 0, .367 + .005 * k), .085, .085, "chrome", 10) for k in range(6)]; m.cyl((-.02, .11, .33), (-.02, .125, .33), .08, .07, "chrome", 12); m.cyl((-.02, -.125, .33), (-.02, -.11, .33), .09, .1, "chrome", 12); m.ball((.02, .1, .48), (.05, .035, .04), "tyre", 7, 5)
+        m.box((-.36, .075, .32), (.5, .03, .085), c2); m.cyl((-.62, .06, .3), (-.62, .09, .3), .06, .06, c2, 10)
+    else: m.box((-.45, .11, .29), (.46, .09, .16), "engine"); m.cyl((-.25, .1, .29), (-.25, .165, .29), .1, .09, "chrome", 12); m.cyl((-.6, .1, .28), (-.6, .165, .28), .08, .07, "chrome", 12); m.box((.12, 0, .385), (.34, .27, .02), "tyre"); [m.box((.0 + .06 * k, 0, .4), (.02, .24, .012), "engine") for k in range(5)]
+    pipe(m, [(.2, -.06, .36), (.14, -.11, .24), (-.1, -.125, .2), (-.35, -.13, .24)], .018, "chrome", 1, 7); m.cyl((-.34, -.135, .24), (-.92, -.15, .32), .038, .05, "chrome", 12); m.cyl((-.92, -.15, .32), (-.95, -.151, .324), .03, .03, "tyre", 10); m.box((-.55, -.195, .285), (.26, .012, .05), "engine", (0, .13, 0)); m.cyl((-.94, -.15, .322), (-.9, -.15, .318), .052, .052, "chrome", 12)
+    for e in (-1, 1): m.cyl((B_x, e * .1, R_ + .02), (-.5, e * .115, .62), .014, .014, "chrome", 6); [m.cyl((B_x + .14 * t, e * (.1 + .015 * t), R_ + .02 + .3 * t), (B_x + .14 * t + .009, e * (.1 + .015 * t), R_ + .038 + .3 * t), .03, .03, c2 if scooter else "chrome", 8) for t in (.25, .35, .45, .55, .65, .75)]; rods(m, [(-.05, e * .1, .27), (-.05, e * .22, .27)], .010, "chrome", 5); m.cyl((-.05, e * .15, .27), (-.05, e * .25, .27), .019, .019, "tyre", 7); rods(m, [(-.38, e * .1, .36), (-.38, e * .2, .36)], .009, "chrome", 5); m.cyl((-.38, e * .14, .36), (-.38, e * .21, .36), .016, .016, "tyre", 7); m.box((-.38, e * .06, R_), (.52, .025, .045), "engine")
+    rods(m, [(.08, .12, .27), (.12, .17, .2), (.18, .17, .215)], .009, "chrome", 5); rods(m, [(-.1, .1, .25), (-.2, .22, .01), (-.26, .23, .01)], .011, "tyre", 5)
+    guard(m, (B_x, 0, R_), R_ + .06, .14, 1.35, 3.25, "tyre", 9, .03); m.box((-.985, 0, .47), (.014, .17, .12), "plate", (0, -.25, 0)); m.box((-.994, 0, .495), (.014, .14, .02), "coat_blue", (0, -.25, 0)); m.ball((-.965, 0, .69), (.035, .075, .04), "lantern_red", 9, 6); [(m.cyl((-.9, 0, .64), (-.92, e * .13, .64), .007, .007, "chrome", 4), m.ball((-.92, e * .145, .64), (.03, .025, .022), "orange", 7, 5)) for e in (-1, 1)]
+    for e in (-1, 1): rods(m, [(-.5, e * .12, .72), (-.72, e * .125, .835), (-.98, e * .09, .855), (-.98, 0, .855)], .010, "chrome", 5)
+    [rods(m, [(x, -.11, .853), (x, .11, .853)], .007, "chrome", 4) for x in (-.86, -.92)]
+    # handlebar, lamp, dials, mirrors
+    m.cyl((.5, 0, .74), (.43, 0, .97), .028, .028, "engine", 8); loft(m, [carhull(x, w, a, b, 2.6, 14) for x, w, a, b in ((.33, .07, .94, 1.0), (.38, .12, .92, 1.03), (.46, .13, .90, 1.04), (.53, .10, .91, 1.03), (.55, .08, .93, 1.01))], c); m.ball((.55, 0, .97), (.022, .078, .05), "lamp", 11, 7); [m.ball((.53, e * .115, .955), (.03, .025, .025), "orange", 7, 5) for e in (-1, 1)]
+    m.add([(.34, -.06, 1.008), (.34, .06, 1.008), (.42, .06, 1.045), (.42, -.06, 1.045)], [(0, 1, 2, 3), (3, 2, 1, 0)], "plate"); [m.cyl((.375, y, 1.022), (.372, y, 1.032), .024, .024, "tyre", 10) for y in (-.03, .03)]
+    for e in (-1, 1): pipe(m, [(.43, e * .08, .99), (.41, e * .17, 1.02), (.34, e * .3, 1.01)], .011, "chrome", 1, 6); m.cyl((.375, e * .245, 1.015), (.325, e * .345, 1.006), .019, .018, "tyre", 8); rods(m, [(.42, e * .17, 1.01), (.39, e * .3, .995)], .006, "chrome", 4); mirror_(m, (.4, e * .18, 1.02), (.37, e * .27, 1.19), .058); pipe(m, [(.41, e * .16, 1.0), (.5, e * .09, .93), (.52, e * .05, .8)], .006, "tyre", 1, 4)
+    rods(m, [(.3, 0, .8), (.25, 0, .79)], .008, "chrome", 5)
+@kind("moto_dream")
+def _(m): motorbike(m, "coat_wine")
+@kind("moto_scooter")
+def _(m): motorbike(m, "coat_teal", "coat_black", True)
+@kind("moto_basket")
+def _(m):      # old village motorbike with a wire basket and a box of ice on the seat
+    motorbike(m, "coat_black", "coat_silver")
+    for z, k in ((.72, .85), (.82, .93), (.92, 1)): P = [(.6, -.17 * k), (.6 + .24 * k, -.17 * k), (.6 + .24 * k, .17 * k), (.6, .17 * k), (.6, -.17 * k)]; rods(m, [(a, b, z) for a, b in P], .007, "chrome", 4)
+    for t in range(6): u = t / 5; rods(m, [(.6 + .2 * u, -.145, .72), (.6 + .24 * u, -.17, .92)], .004, "chrome", 3); rods(m, [(.6 + .2 * u, .145, .72), (.6 + .24 * u, .17, .92)], .004, "chrome", 3); rods(m, [(.8, -.145 + .29 * u, .72), (.84, -.17 + .34 * u, .92)], .004, "chrome", 3); rods(m, [(.6 + .2 * u, -.145, .72), (.6 + .2 * u, .145, .72)], .004, "chrome", 3)
+    m.box((-.8, 0, .98), (.36, .42, .24), "orange"); m.box((-.8, 0, 1.11), (.38, .44, .035), "coat_white"); [m.box((-.8, e * .215, .98), (.1, .012, .03), "tyre") for e in (-1, 1)]; rods(m, [(-.8, -.22, .86), (-.8, -.225, 1.13), (-.8, .225, 1.13), (-.8, .22, .86)], .008, "tyre", 4)
+def car(m, c, shape="sedan"):
+    suv, pick = shape == "suv", shape == "pickup"; up = .1 if suv or pick else 0; R_ = .33 + up * .5; A = 1.32 if not pick else 1.5; T = .96 + up * 1.3; W_ = .86
+    L_ = [(-2.14, .55, .50, .82), (-2.1, .74, .40, .93), (-1.95, .82, .31, .985), (-1.5, .855, .25, 1.0), (-.8, .865, .22, .985), (0, .865, .21, .965), (.75, .865, .21, .955), (1.15, .86, .22, .94), (1.6, .845, .25, .89), (1.95, .79, .30, .82), (2.1, .70, .36, .75), (2.15, .50, .44, .66)] if not pick else [(-2.55, .74, .42, .95), (-2.5, .84, .33, .98), (-1.5, .86, .25, .98), (-.5, .865, .22, .975), (.5, .865, .21, .97), (1.2, .86, .22, .97), (1.8, .85, .25, .95), (2.2, .80, .30, .90), (2.36, .70, .38, .82), (2.4, .5, .46, .72)]
+    L_ = [(x, w, a + up * 1.2, b + up * 1.3 + (.05 * (x > .6) if suv else 0)) for x, w, a, b in L_]; loft(m, [carhull(x, w, a, b, 5.5, 24) for x, w, a, b in L_], c)
+    def wat(x):      # half width of the body at x
+        for p, q in zip(L_, L_[1:]):
+            if p[0] <= x <= q[0]: return p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0])
+        return L_[0][1]
+    for x in (-A, A):
+        for e in (-1, 1):
+            cz = R_ + .02; r0 = R_ + .07; A0 = -math.asin(min(.9, (cz - .24 - up * 1.1) / r0)); Q = [A0 + (pi - 2 * A0) * k / 18 for k in range(19)]; P = [(x + r0 * math.cos(t), e * (wat(x + r0 * math.cos(t)) + .006), cz + r0 * math.sin(t)) for t in Q]; f = tuple(range(19)); m.add(P, [f, tuple(reversed(f))], "tyre")      # the dark hole above the wheel
+            for (u, v, w1), (u2, v2, w2) in zip(P, P[1:]): m.cyl((u, v - e * .012, w1), (u2, v2 - e * .012, w2), .032, .032, "tyre" if suv or pick else c, 6)
+            alloy(m, x, e * (wat(x) - .055), R_, R_, .2, e, 5 if not pick else 6)
+    # windows, pillars, roof
+    zb, zt = T - .03, T + .47 + up * .9; hb, ht = .775, .60
+    if pick: B0, B1, T0, T1 = -.62, 1.12, -.5, .5
+    elif suv: B0, B1, T0, T1 = -2.0, 1.12, -1.72, .42
+    else: B0, B1, T0, T1 = -1.72, 1.12, -.95, .32
+    q = [(B0, -hb, zb), (B1, -hb, zb), (B1, hb, zb), (B0, hb, zb), (T0, -ht, zt), (T1, -ht, zt), (T1, ht, zt), (T0, ht, zt)]; m.add(q, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "glass_dark")
+    for (a, b) in ((0, 4), (1, 5), (2, 6), (3, 7)): m.cyl(Vector(q[a]) * 1.0, q[b], .05, .038, c, 7)
+    rf = [(T0 - .07, ht - .1, -.03, .0), (T0, ht + .01, -.04, .035), (T0 + .25, ht + .03, -.04, .055), ((T0 + T1) / 2, ht + .035, -.04, .07), (T1 - .2, ht + .03, -.04, .055), (T1, ht + .01, -.045, .03), (T1 + .08, ht - .06, -.05, -.01)]; loft(m, [carhull(x, w, zt + a, zt + b, 3.2, 18) for x, w, a, b in rf], c)
+    side = lambda x, t, e, o=.006: (x, e * (hb + (ht - hb) * t + o), zb + (zt - zb) * t)
+    for e in (-1, 1):
+        for xb in ((-.28,) if not (suv) else (-.28, -1.25)) if not pick else (.22,): m.cyl(side(xb, 0, e), side(xb + .02, 1, e), .036, .03, "tyre", 5)
+        rods(m, [side(B0 + .04, 0, e, .02), side(B1 - .02, 0, e, .02)], .013, "chrome", 5); rods(m, [side(B0 + (T0 - B0) * .96, .96, e, .012), side(B1 + (T1 - B1) * .96, .96, e, .012)], .010, "chrome", 4)
+        for x in ((.92, -.28, -1.16) if not pick else (.95, .22, -.6)):      # doors
+            y = e * (wat(x) + .001); m.box((x, y, (T + .32 + up) / 2), (.012, .012, T - .42 - up), "tyre")
+        for x in ((.02, -1.02) if not pick else (.42, -.42)): m.box((x - .06, e * (wat(x) + .014), T - .16), (.17, .022, .032), "chrome"); m.ball((x - .06, e * (wat(x) + .002), T - .16), (.07, .008, .035), "tyre", 8, 4)
+        m.box((0, e * (wat(0) - .005), .27 + up * 1.2), (2.0, .05, .075), "tyre"); rods(m, [(-A + .48, e * (wat(-.8) + .004), T - .30), (A - .48, e * (wat(.8) + .004), T - .30)], .008, c, 4)
+        mx = .86; m.cyl((mx, e * .78, zb + .05), (mx + .0, e * .9, zb + .08), .018, .018, "tyre", 5); m.ball((mx - .02, e * .97, zb + .1), (.065, .1, .068), c, 9, 6); m.box((mx - .082, e * .97, zb + .1), (.008, .15, .085), "glass")
+        X1 = L_[-1][0]; X0 = L_[0][0]; lz = .66 + up * 1.7
+        m.ball((X1 - .16, e * (.60 if not pick else .62), lz + .03), (.16, .17, .075), "chrome", 12, 7); m.ball((X1 - .125, e * .60, lz + .03), (.14, .145, .062), "lamp", 12, 7); m.ball((X1 - .19, e * .745, lz + .025), (.1, .05, .045), "orange", 8, 5); m.ball((X1 - .08, e * .55, .44 + up), (.05, .065, .045), "window", 8, 5)
+        if pick: m.box((X0 - .005, e * .76, .86 + up), (.05, .1, .26), "lantern_red"); m.box((X0 - .01, e * .76, .76 + up), (.05, .1, .07), "plate")
+        elif suv: m.ball((X0 + .1, e * .70, .92 + up), (.1, .09, .16), "lantern_red", 9, 7); m.ball((X0 + .06, e * .68, .8 + up), (.08, .07, .045), "orange", 8, 5)
+        else: m.ball((X0 + .09, e * .62, .84), (.1, .17, .07), "lantern_red", 10, 6); m.ball((X0 + .06, e * .5, .82), (.085, .06, .045), "plate", 8, 5)
+        if suv: rods(m, [(T0 + .2, e * .5, zt + .05), (T0 + .28, e * .5, zt + .115), (T1 - .28, e * .5, zt + .115), (T1 - .18, e * .5, zt + .05)], .02, "chrome", 6)
+        m.cyl((X0 + .15, e * .45, .33 + up), (X0 - .02, e * .45, .33 + up), .035, .035, "chrome", 10); m.ball((.4, e * .28, zb + .1), (.12, .17, .2), "tyre", 8, 6)
+    # nose and tail
+    gz = .62 + up * 1.7; m.box((X1 - .03, 0, gz + .03), (.06, .62 if not pick else .74, .15 + up), "tyre"); [m.box((X1 + .005, 0, gz - .03 - up / 2 + k * (.05 + up * .25)), (.03, .6 if not pick else .7, .014), "chrome") for k in range(4)]; m.ball((X1 + .015, 0, gz + .04), (.018, .05, .05), "chrome", 9, 6); m.box((X1 - .02, 0, .42 + up), (.07, .9, .12), "tyre"); rods(m, [(X1 - .1, -.62, .52 + up), (X1 + .015, -.4, .52 + up), (X1 + .015, .4, .52 + up), (X1 - .1, .62, .52 + up)], .016, c, 6)
+    m.box((X1 + .03, 0, .46 + up), (.012, .34, .1), "plate"); m.box((X1 + .034, 0, .49 + up), (.012, .3, .02), "coat_blue"); m.box((X0 - .012, 0, .68 + up), (.02, .36, .1), "plate"); m.box((X0 - .016, 0, .71 + up), (.02, .32, .02), "coat_blue"); m.box((X0 + .03, 0, .42 + up), (.09, 1.15, .12), "tyre"); rods(m, [(X0 - .005, -.3, .80 + up), (X0 - .005, .3, .80 + up)], .014, "chrome", 5)
+    for y in (-.32, .2): rods(m, [(B1 - .03, y, zb + .03), (B1 - .33, y + .32, zb + .2)], .009, "tyre", 4)
+    rods(m, [(T0 + .15, 0, zt + .05), (T0 - .02, 0, zt + .2)], .006, "tyre", 4); m.box(((L_[-4][0] + 1.1) / 2, 0, 0.3), (.1, .1, .02), "tyre")
+    if pick:      # the open box behind
+        z = T + .0; m.box((-1.6, 0, z + .012), (1.72, 1.42, .02), "tyre"); [m.box((-1.6, e * .79, z + .1), (1.84, .1, .2), c) for e in (-1, 1)]; m.box((-2.47, 0, z + .1), (.1, 1.66, .2), c); m.box((-.72, 0, z + .1), (.08, 1.6, .2), c); [rods(m, [(-2.4, e * .79, z + .215), (-.8, e * .79, z + .215)], .022, "tyre", 6) for e in (-1, 1)]; [m.box((-1.6, -.6 + k * .2, z + .028), (1.7, .05, .014), "engine") for k in range(7)]; rods(m, [(-.76, -.7, z + .2), (-.82, -.62, zt + .03), (-.82, .62, zt + .03), (-.76, .7, z + .2)], .03, "chrome", 7)
+@kind("car_sedan")
+def _(m): car(m, "coat_silver")
+@kind("car_suv")
+def _(m): car(m, "coat_black", "suv")
+@kind("car_pickup")
+def _(m): car(m, "coat_red", "pickup")
+def tuktuk(m, c="coat_red", c2="coat_green"):      # Khmer tuk-tuk: a motorbike pulls a small room with two soft benches
+    m.at(1.25); motorbike(m, "coat_navy", "coat_silver"); m.at(); X, R_ = -.82, .30
+    for e in (-1, 1): wire_wheel(m, X, R_, R_, .04, 20, .05, .05, e * .66); guard(m, (X, e * .66, R_), R_ + .06, .16, .1, 3.04, c, 12, .03); torus(m, (X, e * .745, R_), R_ + .055, .008, "gold", 14, 4, .1, 3.04)
+    m.box((X, 0, .44), (1.86, 1.16, .07), "wood"); m.box((X, 0, .385), (1.9, 1.2, .05), "tyre"); rods(m, [(.1, 0, .44), (.55, 0, .6), (.7, 0, .74)], .03, "engine", 7); m.box((.16, 0, .36), (.2, .9, .05), "engine"); m.cyl((X, -.6, R_), (X, .6, R_), .025, .025, "engine", 7)
+    for s in (-1, 1):      # two benches that look at each other
+        bx = X + s * .66; m.box((bx, 0, .60), (.44, 1.1, .26), c); m.box((bx, 0, .755), (.46, 1.12, .09), "seat_brown"); m.box((bx + s * .22, 0, .98), (.09, 1.12, .44), "seat_brown"); [m.ball((bx + s * .17, -.4 + .27 * j, .88 + .18 * k), (.012, .014, .014), "gold", 5, 4) for j in range(4) for k in range(2)]; m.box((bx + s * .285, 0, .84), (.03, 1.16, .74), c); [m.box((bx + s * .302, y, .84), (.008, .46, .46), c2) for y in (-.29, .29)]; rods(m, [(bx + s * .3, -.56, 1.215), (bx + s * .3, .56, 1.215)], .018, "gold", 6)
+        for e in (-1, 1): m.add([(bx - .22, e * .575, .47), (bx + .28, e * .575, .47), (bx + .28, e * .575, .98), (bx - s * .0 + (.05 if s > 0 else -.05) - .02, e * .575, .98), (bx - .22, e * .575, .8)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], c)
+    for x in (X - .93, X + .93):
+        for e in (-1, 1): m.cyl((x, e * .57, .45), (x, e * .57, 1.98), .022, .022, "chrome", 7); m.ball((x, e * .57, 1.25), (.035, .035, .035), "gold", 7, 5)
+    rf = [[(x, .76 * t, 1.99 + .17 * (1 - t * t) + lift - q) for q, ts in ((0, [-1, -.7, -.35, 0, .35, .7, 1]), (.05, [1, .7, .35, 0, -.35, -.7, -1])) for t in ts] for x, lift in ((X - 1.22, .07), (X - 1.0, .02), (X - .5, 0), (X, 0), (X + .5, 0), (X + 1.0, .02), (X + 1.26, .08))]; loft(m, rf, c2, False)
+    for e in (-1, 1):
+        for k in range(20): x = X - 1.14 + k * .12; m.add([(x - .06, e * .765, 1.985), (x + .06, e * .765, 1.985), (x + .03, e * .77, 1.87), (x, e * .77, 1.84), (x - .03, e * .77, 1.87)], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], "cloth_red" if k % 2 else "gold_cloth")
+        rods(m, [(X - 1.2, e * .765, 2.0), (X + 1.22, e * .765, 2.0)], .012, "gold", 5)
+        for x, d in ((X - .9, 1), (X + .9, -1)): [m.cyl((x + d * (.02 + .045 * j), e * .6, 1.96), (x + d * (.01 + .018 * j), e * .6, 1.42), .026, .02, "cloth_red", 6) for j in range(4)]; m.cyl((x + d * .0, e * .6, 1.43), (x + d * .08, e * .6, 1.43), .04, .04, "gold", 7)
+    for x in (X - 1.2, X + 1.24): [m.ball((x, -.6 + .2 * k, 1.97), (.03, .03, .035), ("lantern_gold", "lantern_red")[k % 2], 7, 5) for k in range(7)]
+    for e in (-1, 1): m.box((X - 1.0, e * .5, .60), (.03, .12, .07), "lantern_red"); m.box((X - 1.0, e * .5, .52), (.03, .12, .05), "orange")
+    m.box((X - .99, 0, .42), (.02, .34, .1), "plate"); m.box((X, 0, 1.96), (.3, .3, .03), "ivory"); m.ball((X, 0, 1.93), (.06, .06, .05), "lamp", 8, 5); m.box((X, .60, .35), (.5, .14, .03), "chrome"); m.box((X, -.60, .35), (.5, .14, .03), "chrome")
+@kind("tuktuk_khmer")
+def _(m): tuktuk(m)
+@kind("bus_city")
+def _(m):
+    c, c2 = "coat_orange", "coat_white"; W_, zt = 1.25, 3.0
+    loft(m, [carhull(x, w, a, b, 9, 28) for x, w, a, b in ((-4.8, 1.12, .55, 2.8), (-4.74, 1.22, .45, 2.95), (-4.4, W_, .38, zt), (0, W_, .36, zt), (4.3, W_, .38, zt), (4.68, 1.22, .42, 2.94), (4.84, 1.12, .5, 2.7), (4.88, 1.0, .58, 2.3))], c); loft(m, [carhull(x, w, .36, .98, 9, 24) for x, w in ((-4.83, 1.1), (-4.76, 1.235), (4.4, 1.262), (4.72, 1.235), (4.91, 1.08))], c2); [rods(m, [(-4.4, e * 1.266, z), (4.3, e * 1.266, z)], .022, mm, 5) for e in (-1, 1) for z, mm in ((1.02, "gold"), (1.28, c2), (1.36, "coat_wine"))]
+    for e in (-1, 1):
+        m.box((-.25 if e < 0 else -.1, e * 1.252, 2.06), (7.7, .025, .92), "glass_dark"); [m.box((-4.1 + k * 1.3, e * 1.262, 2.06), (.09, .03, .96), "tyre") for k in range(7)]; rods(m, [(-4.1, e * 1.265, 1.58), (3.7, e * 1.265, 1.58)], .018, "chrome", 5); rods(m, [(-4.1, e * 1.265, 2.53), (3.7, e * 1.265, 2.53)], .018, "chrome", 5)
+        for k in range(6): x = -3.5 + k * 1.3; m.box((x, e * 1.268, 2.34), (1.1, .006, .012), "chrome"); [m.cyl((x + d * (.44 - .035 * j), e * 1.266, 2.5), (x + d * (.5 - .016 * j), e * 1.266, 1.66), .024, .016, "cloth_red", 5) for d in (-1, 1) for j in range(4)]
+        for x in (-2.7, 3.0): Q = [-.25 + (pi + .5) * k / 20 for k in range(21)]; f_ = tuple(range(21)); m.add([(x + .6 * math.cos(t), e * 1.272, .52 + .6 * math.sin(t)) for t in Q], [f_, tuple(reversed(f_))], "tyre"); torus(m, (x, e * 1.262, .52), .6, .03, "chrome", 18, 5, -.1, pi + .1); alloy(m, x, e * 1.175, .47, .47, .3, e, 8); [m.ball((x + .17 * math.cos(k * .785), e * 1.315, .47 + .17 * math.sin(k * .785)), (.022, .015, .022), "spoke", 6, 4) for k in range(8)]
+        m.ball((4.8, e * .88, .78), (.13, .2, .13), "chrome", 12, 7); m.ball((4.84, e * .88, .78), (.12, .17, .105), "lamp", 12, 7); m.ball((4.72, e * 1.1, .8), (.13, .09, .08), "orange", 8, 5); m.box((-4.8, e * .98, 1.15), (.06, .2, .5), "lantern_red"); m.box((-4.8, e * .98, .82), (.06, .2, .12), "orange"); pipe(m, [(4.6, e * 1.15, 2.85), (5.0, e * 1.28, 2.8), (5.12, e * 1.34, 2.5)], .028, "tyre", 1, 6); m.ball((5.12, e * 1.34, 2.28), (.07, .13, .24), c, 9, 7); m.box((5.05, e * 1.34, 2.28), (.01, .18, .36), "glass")
+        [m.box((-3.9 + k * .09, e * 1.264, .7), (.03, .02, .3), "tyre") for k in range(7)]; m.box((.1, e * 1.266, .68), (2.2, .012, .02), "tyre"); [m.box((.1 + d, e * 1.266, .67), (.02, .012, .46), "tyre") for d in (-1.1, 0, 1.1)]
+    m.add([(4.9, -1.04, 1.32), (4.9, 1.04, 1.32), (4.895, 1.04, 2.2), (4.865, 1.02, 2.56), (4.865, -1.02, 2.56), (4.895, -1.04, 2.2)], [(0, 1, 2, 3, 4, 5), (5, 4, 3, 2, 1, 0)], "glass_dark"); rods(m, [(4.905, 0, 1.33), (4.9, 0, 2.2), (4.87, 0, 2.56)], .018, "tyre", 5); rods(m, [(4.9, -1.06, 1.31), (4.9, 1.06, 1.31), (4.895, 1.06, 2.2), (4.865, 1.04, 2.58), (4.865, -1.04, 2.58), (4.895, -1.06, 2.2), (4.9, -1.06, 1.31)], .02, "tyre", 5); [rods(m, [(4.93, y, 1.36), (4.925, y + .55, 1.95)], .012, "tyre", 4) for y in (-.85, .1)]; m.box((4.84, 0, 2.74), (.1, 1.5, .18), "lantern_gold", (0, -.25, 0)); m.box((4.93, 0, .86), (.05, 1.1, .2), "tyre"); [m.box((4.95, 0, .8 + k * .06), (.03, 1.06, .016), "chrome") for k in range(3)]; m.box((4.955, 0, .56), (.02, .44, .12), "plate"); m.ball((4.95, 0, 1.12), (.03, .1, .1), "chrome", 10, 6)
+    m.box((3.98, -1.256, 1.55), (.8, .03, 1.95), "glass_dark"); [m.box((3.98 + d, -1.266, 1.55), (.05, .03, 1.98), "chrome") for d in (-.42, 0, .42)]; m.box((3.98, -1.36, .5), (.8, .24, .05), "tyre"); m.box((-4.83, 0, 2.1), (.03, 1.7, .8), "glass_dark"); m.box((-4.84, 0, .7), (.03, .44, .12), "plate"); m.box((-4.84, 0, 1.25), (.03, 1.5, .5), "tyre"); [m.box((-4.86, 0, 1.06 + k * .08), (.03, 1.46, .03), c) for k in range(6)]; rods(m, [(-4.86, .7, .4), (-4.98, .7, .4)], .05, "chrome", 8)
+    loft(m, [carhull(x, w, zt - .03, zt + h_, 6, 16) for x, w, h_ in ((-2.2, .6, .05), (-2.0, .78, .2), (-.2, .78, .2), (.1, .6, .05))], c2); [m.box((-1.9 + k * .16, 0, zt + .205), (.05, 1.2, .012), "tyre") for k in range(11)]; rods(m, [(.6, -.9, zt + .1), (3.8, -.9, zt + .1), (3.8, .9, zt + .1), (.6, .9, zt + .1), (.6, -.9, zt + .1)], .022, "chrome", 5); m.box((1.5, .1, zt + .18), (.8, .6, .3), "wood_pale"); m.box((2.5, -.2, zt + .2), (.7, .8, .32), "cloth_blue"); m.ball((3.2, .3, zt + .18), (.3, .3, .2), "straw", 9, 6)
+
+# ================= TREES =================
+# A trunk with roots, real branches that get thinner, and single leaves turned to the light.
+for n, c in dict(leaf_t1="#3f8f42", leaf_t2="#5aa845", leaf_t3="#7cbc4a", leaf_t4="#2c6f3c", leaf_y1="#c9d04a", leaf_p1="#3c8a42", leaf_p2="#5ca548", leaf_p3="#8fbf55").items():
+    if n not in MATS: mat(n, c, two=True)
+for n, c in dict(trunk_bark="#8a6a52", trunk_dark="#5f4638", trunk_coco="#b09a7e").items():
+    if n not in MATS: mat(n, c)
+def leafcard(m, p, out, L, w, mt, droop=.25):      # one leaf: two faces with a fold in the middle
+    n = Vector(out).normalized(); t = n.orthogonal().normalized(); t.rotate(Matrix.Rotation(R2.uniform(0, 6.28), 3, n)); t = (t + n * .12 - Vector((0, 0, droop))).normalized(); s = t.cross(n).normalized() * w; p = Vector(p)
+    m.add([p, p + t * L * .45 + s - n * .02, p + t * L, p + t * L * .45 - s - n * .02], [(0, 1, 2), (0, 2, 3)], mt)
+def puff(m, c, r, mts, n=44, L=.34, w=.085, flat_=.82, core="leaf_t1", cen=None, flowers=None, fn=0):      # leaves round one branch end
+    m.ball(c, (r * .68, r * .68, r * .68 * flat_), core, 8, 5); c = Vector(c); cen = Vector(cen or (0, 0, c.z - 1))
+    for k in range(n):
+        z = 1 - 1.75 * (k + .5) / n; q = math.sqrt(max(0, 1 - z * z)); a = k * 2.39996 + R2.uniform(-.25, .25); d = Vector((q * math.cos(a), q * math.sin(a), z)); p = c + Vector((d.x, d.y, d.z * flat_)) * r * R2.uniform(.72, 1.02); o = (d + (c - cen).normalized() * .35 + Vector((R2.uniform(-.35, .35), R2.uniform(-.35, .35), R2.uniform(0, .5)))); leafcard(m, p, o, L * R2.uniform(.75, 1.15), w * R2.uniform(.85, 1.15), mts[min(len(mts) - 1, int(max(0, (d.z + 1) / 2 * len(mts) + R2.uniform(-.7, .7))))])
+    for k in range(fn): a = R2.uniform(0, 6.28); z = R2.uniform(-.1, 1); q = math.sqrt(1 - z * z); m.ball(c + Vector((q * math.cos(a), q * math.sin(a), z * flat_)) * r * 1.03, (.085, .085, .065), R2.choice(flowers), 5, 3)
+def roots(m, r, mt, n=6, h=.55, spread=2.3):
+    for k in range(n): a = k * 2 * pi / n + R2.uniform(-.2, .2); x, y = math.cos(a), math.sin(a); m.tube([(x * r * .45, y * r * .45, h), (x * r * 1.0, y * r * 1.0, h * .35), (x * r * spread, y * r * spread, -.04)], r * .42, mt, .3, 6)
+def tree_(m, seed, h=2.5, r=.24, arms=5, spread=1.55, rise=1.35, mts=("leaf_t1", "leaf_t2", "leaf_t3"), n=72, pr=.8, flat_=.8, flowers=None, fn=0, trunk="trunk_bark", L=.5, top=True):
+    R2.seed(seed); b = R2.uniform(-.14, .14); m.tube([(0, 0, -.05), (b, .05, h * .45), (0, b, h)], r * 1.15, trunk, .72, 10); roots(m, r, trunk)
+    for k in range(3): a = R2.uniform(0, 6.28); z = h * R2.uniform(.3, .7); m.ball((r * .95 * math.cos(a) + b * .7, r * .95 * math.sin(a), z), (.06, .06, .08), "trunk_dark", 6, 4)
+    ends = []; cen = (0, 0, h + .6)
+    for i in range(arms):
+        a = i * 2 * pi / arms + R2.uniform(-.22, .22); s = spread * R2.uniform(.85, 1.1); u = rise * R2.uniform(.75, 1.1); x, y = math.cos(a), math.sin(a); e = (x * s, y * s, h + u); mid_ = (x * s * .5, y * s * .5, h + u * .62); m.tube([(x * .05, y * .05, h * .84), mid_, e], r * .55, trunk, .42, 7); ends.append(e)
+        for d in (-.62, .62):
+            q = s * R2.uniform(.75, .95); w = (q * math.cos(a + d), q * math.sin(a + d), h + u * R2.uniform(.5, .9)); m.tube([mid_, ((mid_[0] + w[0]) / 2, (mid_[1] + w[1]) / 2, (mid_[2] + w[2]) / 2 + .1), w], r * .26, trunk, .4, 5)
+            if d > 0: ends.append(w)
+    if top: m.tube([(0, 0, h * .9), (.08, -.06, h + rise * .8), (0, 0, h + rise * 1.35)], r * .5, trunk, .4, 7); ends.append((0, 0, h + rise * 1.45)); ends.append((.3, -.25, h + rise * .95))
+    for e in ends: puff(m, e, pr * R2.uniform(.88, 1.12), mts, n, L, L * .26, flat_=flat_, cen=cen, flowers=flowers, fn=fn)
+@kind("tree_round")
+def _(m): tree_(m, 1)
+@kind("tree_shade")      # wide like an umbrella
+def _(m): tree_(m, 2, 2.6, .27, 6, 2.0, .95, n=76, pr=.88, flat_=.62)
+@kind("tree_tall")
+def _(m): tree_(m, 3, 3.0, .22, 4, 1.15, 1.7, ("leaf_t4", "leaf_t1", "leaf_t2"), 74, .84, .95)
+@kind("tree_golden")      # covered with yellow flowers
+def _(m): tree_(m, 4, 2.3, .2, 5, 1.35, 1.4, ("leaf_t2", "petal_yellow", "petal_yellow", "petal_orange"), 84, .8, .9, ("petal_yellow", "petal_yellow", "petal_orange"), 10, L=.42)
+@kind("tree_flame")      # wide, with red flowers on top
+def _(m): tree_(m, 5, 2.4, .24, 6, 1.95, .85, ("leaf_t1", "leaf_t2", "petal_red", "petal_red"), 76, .86, .58, ("petal_red", "petal_orange"), 9)
+@kind("tree_fruit")      # mango tree with fruit that hangs
+def _(m):
+    tree_(m, 6, 1.9, .25, 5, 1.5, 1.3, ("leaf_t4", "leaf_t1", "leaf_t2", "leaf_y1"), 74, .88, .88, L=.56)
+    for k in range(16): a = k * 2.4; q = R2.uniform(1.3, 2.1); z = R2.uniform(2.25, 2.75); x, y = q * math.cos(a), q * math.sin(a); m.cyl((x, y, z), (x, y, z + .3), .008, .008, "stem", 4); m.ball((x, y, z - .07), (.075, .065, .1), ("skin_banana", "petal_orange", "leaf_y1")[k % 3], 7, 5)
+@kind("tree_big")      # the old tree of the village: thick trunk, hanging roots
+def _(m):
+    R2.seed(7); m.tube([(0, 0, -.05), (.12, .04, .8), (-.05, .1, 1.7), (0, 0, 2.4)], .5, "trunk_bark", .74, 14); roots(m, .46, "trunk_bark", 9, .9, 2.5); [m.tube([(.42 * math.cos(a), .42 * math.sin(a), 0), (.36 * math.cos(a + .2), .36 * math.sin(a + .2), 1.1), (.28 * math.cos(a + .5), .28 * math.sin(a + .5), 2.2)], .1, "trunk_dark" if i % 3 == 0 else "trunk_bark", .6, 6) for i, a in enumerate(k * .785 for k in range(8))]; ends = []
+    for i in range(8):
+        a = i * pi / 4 + R2.uniform(-.15, .15); s = R2.uniform(1.75, 2.35); u = R2.uniform(.55, 1.15); x, y = math.cos(a), math.sin(a); mid_ = (x * s * .5, y * s * .5, 2.3 + u * .6); e = (x * s, y * s, 2.3 + u); m.tube([(x * .1, y * .1, 2.0), mid_, e], .2, "trunk_bark", .4, 8); ends.append(e)
+        for d in (-.4, .4): w = (s * 1.05 * math.cos(a + d), s * 1.05 * math.sin(a + d), 2.35 + u * .7); m.tube([mid_, w], .09, "trunk_bark", .5, 5); ends.append(w) if d > 0 else None
+        for d in (.35, .6, .85): X, Y = x * s * d, y * s * d; m.tube([(X, Y, 2.2 + u * d), (X + .03, Y, 1.5), (X, Y + .03, R2.uniform(.5, 1.2))], .016, "trunk_dark", .5, 4)
+    for i in range(5): a = i * 1.257 + .3; ends.append((.95 * math.cos(a), .95 * math.sin(a), 3.75))
+    ends.append((0, 0, 4.15))
+    for e in ends: puff(m, e, .86 * R2.uniform(.9, 1.12), ("leaf_t4", "leaf_t1", "leaf_t2", "leaf_t3"), 100, .44, .115, .74, cen=(0, 0, 2.4))
+    m.cyl((0, 0, .98), (0, 0, 1.24), .565, .55, "cloth_red", 16); m.cyl((0, 0, 1.06), (0, 0, 1.12), .575, .57, "gold_cloth", 16)      # cloth for the spirit of the tree
+@kind("tree_wild")      # a light tree for forests
+def _(m):
+    R2.seed(8); m.tube([(0, 0, -.5), (.08, 0, 1.3), (0, .05, 2.7)], .2, "trunk_bark", .6, 7); [m.tube([(0, 0, 1.9), (x * .5, y * .5, 2.5), (x, y, z)], .09, "trunk_bark", .5, 5) for x, y, z in ((.75, .1, 3.0), (-.6, .55, 3.1), (-.25, -.7, 3.15))]
+    for x, y, z, r in ((.75, .1, 3.1, .98), (-.6, .55, 3.15, .95), (-.25, -.7, 3.25, .92), (.05, .05, 4.0, .9)): puff(m, (x, y, z), r, ("leaf_t4", "leaf_t1", "leaf_t2"), 62, .66, .18, .85, cen=(0, 0, 2.6))
+for k_, (cs, s_) in enumerate(((("leaf_pine", "leaf_pine2", "leaf_pine3"), 1.0), (("leaf_pine2", "leaf_pine", "leaf_pine3"), 1.35))):
+    @kind(f"tree_pine{k_}")
+    def _(m, s=s_, cs=cs):      # pine: every row is a ring of hanging branches
+        R2.seed(20); m.cyl((0, 0, -.5), (0, 0, 5.1 * s), .17 * s, .03 * s, "trunk_bark", 7)
+        for j in range(8):
+            z = (1.0 + .56 * j) * s; r = (1.55 - .175 * j) * s; n = 11 - j // 2
+            for k in range(n): a = k * 2 * pi / n + j * .5; x, y = math.cos(a), math.sin(a); w = r * .30; m.add([(x * .05, y * .05, z + .42 * s), (x * r * .6 - y * w, y * r * .6 + x * w, z + .05 * s), (x * r, y * r, z - .2 * s), (x * r * .6 + y * w, y * r * .6 - x * w, z + .05 * s), (x * r * .6, y * r * .6, z + .17 * s)], [(0, 4, 1), (4, 2, 1), (0, 3, 4), (4, 3, 2)], cs[(j + k) % 3])
+@kind("palm_khmer")      # the sugar palm: round fan leaves, black fruit
+def _(m):
+    R2.seed(9); m.tube([(0, 0, -.05), (.06, .03, 3), (-.03, 0, 6), (0, 0, 8.7)], .3, "trunk_dark", .68, 12); [m.cyl((0, 0, .35 + i * .42), (0, 0, .40 + i * .42), .315 - i * .0045, .31 - i * .0045, "trunk_bark", 12) for i in range(19)]; [m.tube([(.2 * math.cos(a), .2 * math.sin(a), 0), (.38 * math.cos(a), .38 * math.sin(a), -.03)], .07, "trunk_dark", .5, 5) for a in (k * .7 for k in range(9))]
+    for i in range(14): a = i * 2.4; z = 7.6 + .07 * i; m.tube([(.18 * math.cos(a), .18 * math.sin(a), z), (.42 * math.cos(a), .42 * math.sin(a), z + .32)], .045, "trunk_bark", .4, 4)
+    for i in range(34):
+        a, e = i * 2.39996, -.62 + 2.05 * (i / 33) ** .9; d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))); o = Vector((0, 0, 8.72)); c = o + d * 1.25; m.cyl(o, c, .03, .022, "leaf_p2" if i > 7 else "palm_dry", 4); u = Vector((0, 0, 1)).cross(d); u = u.normalized() if u.length > .1 else Vector((1, 0, 0)); u.rotate(Matrix.Rotation(R2.uniform(-.5, .5), 3, d)); n = d.cross(u); N_ = 18; mt = "palm_dry" if i < 7 else R2.choice(("leaf_p1", "leaf_p1", "leaf_p2"))
+        for k in range(N_): t = -2.0 + 4.0 * (k + .5) / N_; h_ = 4.0 / N_ / 2; f = lambda q, r, z: c + (d * math.cos(q) + u * math.sin(q)) * r + n * z; L = 1.15 * (1 - .16 * abs(t) / 2) * R2.uniform(.93, 1.05); m.add([c, f(t - h_, L * .62, .0), f(t, L, -.10 - .05 * R2.random()), f(t + h_, L * .62, .0), f(t, L * .6, .055)], [(0, 1, 4), (1, 2, 4), (0, 4, 3), (4, 2, 3)], mt)
+    for g in range(3):
+        a = g * 2.1 + .4; m.tube([(.15 * math.cos(a), .15 * math.sin(a), 8.5), (.5 * math.cos(a), .5 * math.sin(a), 8.35), (.55 * math.cos(a), .55 * math.sin(a), 7.9)], .03, "leaf_p2", .6, 5); [(m.ball((.5 * math.cos(a) + .17 * math.cos(k * 1.3), .5 * math.sin(a) + .17 * math.sin(k * 1.3), 8.22 - .13 * k), (.135, .135, .125), "black", 8, 6), m.ball((.5 * math.cos(a) + .17 * math.cos(k * 1.3), .5 * math.sin(a) + .17 * math.sin(k * 1.3), 8.34 - .13 * k), (.07, .07, .03), "leaf_y1", 6, 4)) for k in range(6)]
+def frond(m, o, a, L, e, drop, mt, n=20, w=.62, rib="leaf_p3"):      # one long leaf with many small ones
+    x, y = math.cos(a), math.sin(a); f = lambda t: Vector(o) + Vector((x * L * t * (1 - .1 * t * t), y * L * t * (1 - .1 * t * t), e * t - drop * t * t)); m.tube([f(0), f(.33), f(.66), f(1)], .035, rib, .2, 5); s = Vector((-y, x, 0))
+    for k in range(n):
+        t = .14 + .86 * k / (n - 1); p = f(t); d = (f(min(1, t + .03)) - f(max(0, t - .03))).normalized(); q = w * math.sin(pi * (.16 + .80 * t)) ** .7 * R2.uniform(.9, 1.06)
+        for g in (-1, 1): tip = p + s * g * q * .88 + d * q * .45 - Vector((0, 0, q * (.42 + .2 * R2.random()))); mid_ = p + (tip - p) * .45 + Vector((0, 0, .05)); m.add([p - d * .03, mid_ - d * .035, tip, mid_ + d * .045, p + d * .03], [(0, 1, 3, 4), (1, 2, 3)], mt)
+@kind("palm_coco")
+def _(m):
+    R2.seed(10); P = [(0, 0, -.05), (.35, 0, 1.8), (.75, 0, 4.0), (.95, 0, 6.0), (1.0, 0, 7.4)]; m.tube(P, .21, "trunk_coco", .6, 11); [m.tube([(.15 * math.cos(a), .15 * math.sin(a), .25), (.38 * math.cos(a), .38 * math.sin(a), -.03)], .09, "trunk_coco", .5, 5) for a in (k * .9 for k in range(7))]
+    for i in range(26): t = i / 26; z = .3 + 6.9 * t; x = 1.0 * (1 - (1 - z / 7.4) ** 1.75); m.cyl((x, 0, z), (x + .01, 0, z + .035), .205 - .075 * t + .012, .205 - .075 * t + .012, "trunk_bark", 11)
+    o = (1.0, 0, 7.45)
+    for i in range(17): a = i * 2.39996; u = i / 16; frond(m, o, a, 3.05 * R2.uniform(.92, 1.05) * (1 - .22 * u), .35 + 2.5 * u, 2.75 - .9 * u, "palm_dry" if i == 0 else R2.choice(("leaf_p1", "leaf_p1", "leaf_p2")), 21)
+    m.cyl((1, 0, 7.4), (1, 0, 8.3), .05, .01, "leaf_p3", 6)
+    for i in range(8): a = i * .785; m.ball((1.0 + .27 * math.cos(a), .27 * math.sin(a), 7.16 - .09 * (i % 2)), (.15, .15, .18), ("leaf_p2", "leaf_y1", "clay")[i % 3], 9, 7)
+@kind("palm_banana")
+def _(m):
+    R2.seed(11)
+    def plant(X, Y, k, n):
+        m.tube([(X, Y, -.03), (X + .03, Y, .9 * k), (X, Y, 1.95 * k)], .17 * k, "leaf_p3", .68, 9); [m.cyl((X + .1 * k * math.cos(j * 2), Y + .1 * k * math.sin(j * 2), .05), (X + .06 * k * math.cos(j * 2), Y + .06 * k * math.sin(j * 2), (1.2 + .2 * j) * k), .09 * k, .06 * k, ("leaf_p2", "palm_dry", "leaf_p3")[j], 7) for j in range(3)]
+        for i in range(n):
+            a = i * 2.4 + X; u = i / max(1, n - 1); L = 2.1 * k * (1 - .25 * u); e, dr = (1.0 + 1.9 * u) * k, (2.1 - .9 * u) * k; x, y = math.cos(a), math.sin(a); f = lambda t: Vector((X + x * L * t, Y + y * L * t, 1.9 * k + e * t - dr * t * t)); s = Vector((-y, x, 0)); m.tube([f(0), f(.35), f(.7), f(1)], .032 * k, "leaf_p3", .25, 5); mt = "palm_dry" if i == 0 else ("leaf_p2", "leaf_t3", "leaf_p1")[i % 3]; N_ = 13
+            for q in range(N_):      # the wind tears a banana leaf into strips
+                t0, t1 = .16 + .84 * q / N_, .16 + .84 * (q + 1) / N_ - (.014 if R2.random() < .5 else 0); W = [.36 * k * math.sin(pi * (.05 + .93 * t)) ** .55 for t in (t0, t1)]
+                for g in (-1, 1): dz = R2.uniform(.06, .17) * k; p0, p1 = f(t0), f(t1); m.add([p0, p1, p1 + s * g * W[1] * .55 + Vector((0, 0, .035)), p1 + s * g * W[1] - Vector((0, 0, dz)), p0 + s * g * W[0] - Vector((0, 0, dz)), p0 + s * g * W[0] * .55 + Vector((0, 0, .035))], [(0, 1, 2, 5), (5, 2, 3, 4)], mt)
+    plant(0, 0, 1, 10); plant(.55, .3, .62, 6); plant(-.35, .45, .45, 5)
+    m.tube([(0, 0, 1.95), (.3, -.1, 2.1), (.45, -.15, 1.7), (.46, -.16, 1.0)], .035, "leaf_p3", .8, 6)
+    for j in range(5):
+        for k in range(8): a = k * .785 + j * .3; z = 1.72 - .14 * j; m.tube([(.455 + .04 * math.cos(a), -.155 + .04 * math.sin(a), z), (.455 + .13 * math.cos(a), -.155 + .13 * math.sin(a), z + .01), (.455 + .15 * math.cos(a), -.155 + .15 * math.sin(a), z + .1)], .024, "skin_banana" if j < 2 else "leaf_y1", .6, 4)
+    m.ball((.46, -.16, .92), (.07, .07, .13), "petal_purple", 8, 6)
+@kind("bush_flower")
+def _(m):
+    R2.seed(12); [m.tube([(0, 0, 0), (.25 * math.cos(a), .25 * math.sin(a), .35)], .025, "trunk_bark", .6, 4) for a in (k * 1.05 for k in range(6))]
+    for k in range(5): a = k * 1.257; puff(m, (.4 * math.cos(a), .4 * math.sin(a), .36 + .1 * (k % 2)), .38, ("leaf_t4", "leaf_t1", "leaf_t2"), 52, .3, .085, .9, cen=(0, 0, 0))
+    puff(m, (0, 0, .62), .4, ("leaf_t1", "leaf_t2", "leaf_t3"), 52, .3, .085, .9, cen=(0, 0, 0))
+    for k in range(13):
+        a = k * 2.4; z = .34 + .044 * k; q = .76 * math.sqrt(max(.01, 1 - ((z - .3) / .62) ** 2)); c = Vector((q * math.cos(a), q * math.sin(a), z)); [m.ball(c + Vector((.045 * math.cos(j * 1.257), .045 * math.sin(j * 1.257), .01)), (.034, .034, .024), ("petal_pink", "petal_orange", "petal_white")[k % 3], 5, 3) for j in range(5)]; m.ball(c + Vector((0, 0, .025)), (.02, .02, .02), "petal_yellow", 5, 3)
+@kind("leaf_umbrella")      # a big taro leaf, used like an umbrella
+def _(m):
+    m.tube([(0, 0, 0), (.02, 0, .5), (-.03, 0, 1.0), (.02, 0, 1.22)], .016, "leaf_p3", .7, 6); N_ = 18; c = Vector((.02, 0, 1.22)); P = []
+    for k in range(N_): a = k * 2 * pi / N_; r = .42 * (1 + .28 * math.cos(a)) * (.72 if abs(a - pi) < .2 else 1); P.append(c + Vector((r * math.cos(a), r * math.sin(a) * .95, -.13 * (r / .42) ** 2 + .02 * math.cos(a * 5))))
+    I = [c + (p - c) * .55 + Vector((0, 0, .025)) for p in P]; m.add([c] + I + P, [(0, 1 + k, 1 + (k + 1) % N_) for k in range(N_)] + [(1 + k, 1 + N_ + k, 1 + N_ + (k + 1) % N_, 1 + (k + 1) % N_) for k in range(N_)], "leaf_t2"); [m.tube([c + Vector((0, 0, .008)), I[k] + Vector((0, 0, .01)), P[k] + Vector((0, 0, .008))], .008, "leaf_p3", .4, 4) for k in (0, 2, 4, 6, 8, 10, 12, 14, 16)]
+@kind("bush_green")
+def _(m):
+    R2.seed(13); [puff(m, (.34 * math.cos(a), .34 * math.sin(a), .36 + .08 * (k % 2)), .4, ("leaf_t4", "leaf_t1", "leaf_t2"), 46, .32, .07, .95, cen=(0, 0, -.3)) for k, a in enumerate(j * 2.09 for j in range(3))]; puff(m, (0, 0, .66), .36, ("leaf_t1", "leaf_t2", "leaf_t3"), 40, .32, .07, .95, cen=(0, 0, 0))
+
+# ================= LOTUS AND TULIPS =================
+# Every petal is one curved piece: white at the bottom, colour in the middle, darker at the tip.
+for n, c in dict(petal_lw="#fff3ee", petal_lp="#ffb3cd", petal_ld="#f0679c", petal_cream="#fff6d6", petal_lilac="#b98ae0", petal_wine="#8e2550", leaf_l1="#3f9a62", leaf_l2="#58b070", leaf_l3="#a6d48a", leaf_tu="#5d9f63", leaf_tv="#7ab877").items():
+    if n not in MATS: mat(n, c, two=True)
+def petal(m, o, a, L, w, t0, t1, mts, cup=.35, r0=.0, nu=4, nv=3, lean=(0, 0), tip=.10):
+    """One petal from point o, looking to direction a. t0, t1 = how far it leans out at the bottom and at the tip (0 = straight up, 1.57 = flat)."""
+    x, y = math.cos(a), math.sin(a); r, z, P = r0, 0, []
+    for i in range(nu + 1):
+        t = i / nu; th = t0 + (t1 - t0) * t; W = w * (math.sin(math.pi * min(1, .14 + .80 * t ** 1.15)) ** .75) * (1 if i < nu else tip)
+        for j in range(nv + 1): s = -1 + 2 * j / nv; q = cup * W * s * s; rr, zz = r - q * math.cos(th), z + q * math.sin(th); P.append((o[0] + lean[0] * zz + x * rr - y * W * s, o[1] + lean[1] * zz + y * rr + x * W * s, o[2] + zz))
+        r += math.sin(th) * L / nu; z += math.cos(th) * L / nu
+    for i in range(nu): m.add([P[i * (nv + 1) + j] for j in range(nv + 1)] + [P[(i + 1) * (nv + 1) + j] for j in range(nv + 1)], [(j, j + 1, nv + 2 + j, nv + 1 + j) for j in range(nv)], mts[min(len(mts) - 1, int(i * len(mts) / nu))], True)
+PINK_L, WHITE_L = ("petal_lw", "petal_lp", "petal_lp", "petal_ld"), ("petal_cream", "petal_lw", "petal_lw", "petal_lp")
+def lotus(m, x, y, z, s=.2, open_=1.0, mts=PINK_L, full=True):
+    """One lotus. open_: 0 is a closed bud, .5 half open, 1 wide open with the yellow middle."""
+    rings = ((8, 1.0, .30, 1.28, 1.52), (8, .96, .28, .95, 1.02), (7, .84, .25, .58, .55), (5, .66, .2, .3, .1)) if full else ((7, 1.0, .33, 1.22, 1.42), (6, .9, .3, .66, .6))
+    for k, (n, L, w, a0, a1) in enumerate(rings):
+        for i in range(n): a = i * 2 * pi / n + k * .42; petal(m, (x, y, z + k * .012 * s), a, L * s, w * s, a0 * open_ + .42 * (1 - open_), a1 * open_ - .62 * (1 - open_), mts, .42, .07 * s)
+    if open_ > .55:
+        m.cyl((x, y, z + .05 * s), (x, y, z + .34 * s), .09 * s, .2 * s, "leaf_y1", 12); [m.ball((x + .12 * s * math.cos(i * 1.05) * (i < 6), y + .12 * s * math.sin(i * 1.05) * (i < 6), z + .345 * s), (.026 * s, .026 * s, .02 * s), "leaf_l1", 5, 3) for i in range(7)]
+        for i in range(18 if full else 7): a = i * 2.4; q = .30 * s + .05 * s * (i % 3); m.tube([(x + .12 * s * math.cos(a), y + .12 * s * math.sin(a), z + .06 * s), (x + q * math.cos(a), y + q * math.sin(a), z + .32 * s)], .010 * s, "petal_yellow", 1, 3); full and m.ball((x + q * math.cos(a), y + q * math.sin(a), z + .34 * s), (.022 * s, .022 * s, .035 * s), "petal_orange", 5, 3)
+def lotusleaf(m, x, y, z, r, up=True, tilt=0, a0=0, foot=-.15):
+    """A round lotus leaf with light lines. up: it stands above the water like a bowl; if not, it swims on the water with a small cut."""
+    N_ = 20; gap = 0 if up else .22; A = [a0 + gap / 2 + (2 * pi - gap) * k / N_ for k in range(N_ + 1)]; f = lambda a, u: (x + r * u * math.cos(a), y + r * u * math.sin(a), z + ((.30 * u * u - .05) * r + .05 * r * u * math.sin(a * 5 + a0) if up else .05 * r * max(0, u - .85) * 5 + .004) + tilt * r * u * math.cos(a - a0))
+    c = f(0, 0); U_ = (.45, .85, 1.0); V_ = [c] + [f(a, u) for u in U_ for a in A]; n = N_ + 1; m.add(V_, [(0, 1 + k, 2 + k) for k in range(N_)] + [(1 + k, 1 + n + k, 2 + n + k, 2 + k) for k in range(N_)], "leaf_l2", True); m.add(V_, [(1 + n + k, 1 + 2 * n + k, 2 + 2 * n + k, 2 + n + k) for k in range(N_)], "leaf_l1", True)
+    for k in range(0, N_, 2): a = A[k] + .02; p, q = Vector(f(a, .06)), Vector(f(a, .9)); md = Vector(f(a, .45)); s = Vector((-math.sin(a), math.cos(a), 0)) * r * .016; h = Vector((0, 0, .006)); m.add([p + h, md + s + h, q + h, md - s + h], [(0, 1, 2, 3)], "leaf_l3")
+    m.cyl((x, y, c[2]), (x, y, c[2] + .012), r * .06, r * .05, "leaf_l3", 8)
+    if up: m.tube([(x + .05 if foot < 0 else 0, y if foot < 0 else 0, foot), (x + .02 if foot < 0 else x * .6, y if foot < 0 else y * .6, z * .5 + foot * .5), (x, y, c[2])], .014, "leaf_tu", .8, 5)
+def lstem(m, x, y, z): m.tube([(x + .04, y - .03, -.15), (x + .02, y, z * .5), (x, y, z)], .012, "leaf_tu", .9, 5)
+def podlotus(m, x, y, z, s=.1): lstem(m, x, y, z); m.cyl((x, y, z), (x, y, z + s), s * .22, s * .75, "leaf_tv", 12); m.cyl((x, y, z + s), (x, y, z + s * 1.08), s * .75, s * .7, "leaf_y1", 12); [m.ball((x + s * .42 * math.cos(i) * (i > 0), y + s * .42 * math.sin(i) * (i > 0), z + s * 1.1), (s * .1, s * .1, s * .07), "leaf_l1", 5, 3) for i in range(7)]
+@kind("lotuspads")      # lotus on the water: leaves that swim, leaves that stand, flowers, a bud
+def _(m):
+    R2.seed(31)
+    for x, y, r in ((0, .05, .5), (.85, .35, .4), (-.75, .5, .44), (.2, .98, .34), (-.45, -.72, .38), (.72, -.6, .46)): lotusleaf(m, x, y, .012, r, False, 0, x * 5 + y)
+    for x, y, z, r in ((-.15, .5, .34, .33), (.42, -.12, .42, .30)): lotusleaf(m, x, y, z, r, True, .12, x * 7)
+    for x, y, z, s, o_, c in ((.08, .12, .40, .25, 1, PINK_L), (-.62, .12, .30, .22, .85, WHITE_L), (.75, -.25, .34, .2, .5, PINK_L)): lstem(m, x, y, z); lotus(m, x, y, z, s, o_, c, False)
+    lstem(m, -.2, -.38, .36); lotus(m, -.2, -.38, .36, .17, .0, PINK_L, False)
+@kind("lotus_bed")      # 2.4 m of thick lotus field: big leaves and many flowers
+def _(m):
+    R2.seed(32)
+    for k in range(17): a = k * 2.4; q = .28 * math.sqrt(k + .4); lotusleaf(m, q * math.cos(a), q * math.sin(a), (.012, .38, .55, .3)[k % 4] + .05 * R2.random(), R2.uniform(.30, .42), k % 4 > 0, .15, a)
+    for k in range(8): a = k * 2.4 + 1; q = .2 + .36 * math.sqrt(k); x, y, z = q * math.cos(a), q * math.sin(a), R2.uniform(.55, .85); lstem(m, x, y, z); lotus(m, x, y, z, R2.uniform(.2, .27), (1, .9, .5, 1, 0, .8, 1, .3)[k], (PINK_L, PINK_L, PINK_L, WHITE_L)[k % 4], False)
+    podlotus(m, .5, .5, .66); podlotus(m, -.7, -.2, .58)
+@kind("lotus_open")      # one big lotus for close pictures, 60 cm wide, with a leaf
+def _(m): lotusleaf(m, .1, .05, .012, .55, False); lotusleaf(m, -.42, .28, .34, .34, True, .1); lstem(m, 0, 0, .3); lotus(m, 0, 0, .3, .32)
+@kind("vase_lotus")      # offering of lotus: open flowers in front, buds behind
+def _(m):
+    m.cyl((0, 0, 0), (0, 0, .05), .1, .085, "gold", 16); m.cyl((0, 0, .05), (0, 0, .2), .08, .135, "gold", 16); m.cyl((0, 0, .2), (0, 0, .3), .135, .10, "gold", 16); m.cyl((0, 0, .3), (0, 0, .325), .115, .12, "gold", 16); [m.ball((.137 * math.cos(k * .524), .137 * math.sin(k * .524), .2), (.016, .016, .024), "petal_red", 6, 4) for k in range(12)]
+    for k, (x, y, z, s, o_) in enumerate(((0, -.03, .58, .15, 1), (.17, .02, .66, .12, .75), (-.17, .03, .64, .12, .7), (.08, .1, .78, .12, .1), (-.07, .11, .8, .12, 0), (.2, .1, .56, .1, 0), (-.21, .08, .54, .1, .2))): m.tube([(0, 0, .28), (x * .55, y * .55, .45), (x, y, z)], .009, "leaf_tu", 1, 5); lotus(m, x, y, z, s, o_, WHITE_L if k in (1,) else PINK_L, k == 0)
+    for a in (-.6, .9, 2.2, 3.9): lotusleaf(m, .16 * math.cos(a), .16 * math.sin(a), .36, .12, True, .2, a, .29)
+def tulip(m, x, y, h, c, s=.055, open_=.4, fine=False, lean=(0, 0)):
+    nu, nv = (5, 4) if fine else (2, 2); dark = {"petal_yellow": "petal_orange", "petal_white": "petal_cream", "petal_pink": "petal_ld", "petal_red": "petal_wine", "petal_orange": "petal_red", "petal_lilac": "petal_purple", "petal_purple": "petal_lilac", "tint_pink": "petal_lw"}.get(c, c); X, Y = x + lean[0], y + lean[1]; m.tube([(x, y, 0), (x + lean[0] * .4, y + lean[1] * .4, h * .55), (X, Y, h)], .008, "leaf_tv", .9, 5 if fine else 3)
+    for k in range(2): [petal(m, (X, Y, h - .01), i * 2.094 + k * 1.047 + x * 9, s * (2.35 - .1 * k), s * (.86 - .05 * k), .92 - .1 * k, -.52 + .62 * open_ - .1 * k, ((c, c, c, c, dark) if fine else (c, c)) if c != "tint_pink" else (c,), .5, .004, nu, nv, tip=.25) for i in range(3)]
+    if fine: m.cyl((X, Y, h), (X, Y, h + s * .9), .007, .009, "leaf_y1", 6); [m.ball((X + .018 * math.cos(i), Y + .018 * math.sin(i), h + s * .85), (.005, .005, .014), "trunk_dark", 4, 3) for i in range(6)]
+    for i in range(2 + fine):      # long leaves that hold the stem
+        a = x * 13 + y * 7 + i * 2.5; L = h * R2.uniform(.7, .95); petal(m, (x, y, 0), a, L, .022 + .006 * fine, .12, .75 + .2 * i, ("leaf_tu", "leaf_tv") if i % 2 else ("leaf_tu",), .5, .004, 4 if fine else 2, 2 if fine else 1, tip=.05)
+TUL = dict(red="petal_red", yellow="petal_yellow", pink="petal_pink", white="petal_white", orange="petal_orange", lilac="petal_lilac")
+for n_t, c_t in TUL.items():
+    @kind(f"tulip_row_{n_t}")      # 2 m of tulips in one colour: put many next to each other for a field
+    def _(m, c=c_t):
+        R2.seed(len(c)); m.box((0, 0, .02), (2.0, .62, .05), "soil")
+        for i in range(10):
+            for j in range(3): tulip(m, -.9 + i * .2 + R2.uniform(-.04, .04), -.2 + j * .2 + R2.uniform(-.03, .03), R2.uniform(.34, .46), c, R2.uniform(.048, .06), R2.uniform(.1, .7), False, (R2.uniform(-.03, .03), R2.uniform(-.03, .03)))
+@kind("tulips")      # a group of tulips in many colours, for close pictures
+def _(m):
+    R2.seed(41)
+    for k in range(13): a = k * 2.4; q = .09 * math.sqrt(k); tulip(m, q * math.cos(a), q * math.sin(a), R2.uniform(.34, .5), list(TUL.values())[k % 6], R2.uniform(.052, .066), R2.uniform(.1, .9), True, (q * .3 * math.cos(a), q * .3 * math.sin(a)))
+@kind("tulip_pot")
+def _(m):
+    R2.seed(42); m.cyl((0, 0, 0), (0, 0, .3), .17, .23, "pot_white", 18); m.cyl((0, 0, .26), (0, 0, .32), .245, .25, "pot_blue", 18); m.cyl((0, 0, .31), (0, 0, .325), .22, .22, "soil", 14); T0 = m.T.copy(); m.T = T0 @ Matrix.Translation((0, 0, .31)); [tulip(m, .15 * math.cos(k * 2.4) * (k > 0), .15 * math.sin(k * 2.4) * (k > 0), R2.uniform(.3, .42), "tint_pink", .062, .35, True, (.06 * math.cos(k * 2.4), .06 * math.sin(k * 2.4))) for k in range(8)]; m.T = T0
+@kind("vase_tulips")
+def _(m):
+    R2.seed(43); m.cyl((0, 0, 0), (0, 0, .24), .07, .085, "glass", 14); m.cyl((0, 0, .01), (0, 0, .15), .062, .07, "window", 12); T0 = m.T.copy(); m.T = T0 @ Matrix.Translation((0, 0, .08)); [tulip(m, 0, 0, .36 + .03 * (k % 3), "tint_pink" if k % 3 else "petal_white", .055, .4, True, (.05 * k ** .5 * math.cos(k * 2.4), .05 * k ** .5 * math.sin(k * 2.4))) for k in range(8)]; m.T = T0
+
+# ================= NAGA, LIKE AT A KHMER PAGODA =================
+# One body of a snake, one wide hood, seven heads. Scales on the neck and the back, wide plates on the belly,
+# open mouths with teeth and a tongue, a flame crest on every head, flame leaves round the hood.
+for n, c in dict(naga_gold="#e9b23c", naga_deep="#b9781f", naga_green="#2f8a6a", naga_teal="#4fb08a", naga_red="#b3262e", naga_belly="#ffe2a0", naga_mouth="#8f1626").items():
+    if n not in MATS: mat(n, c, two=True, rough=.45)
+def flame(m, p, d, side, h, w, mt="naga_gold", th=.03, curl=.35):
+    """A Khmer flame leaf: wide at the bottom, one small hook at the side, a tip that bends. d = where it points, side = where it bends."""
+    p, d, s = Vector(p), Vector(d).normalized(), Vector(side).normalized(); n = d.cross(s).normalized(); f = lambda a, b, c=0: p + d * h * a + s * w * b + n * c
+    L = [(0, -.5), (.18, -.62), (.42, -.50), (.66, -.16), (.86, .18 * curl * 2), (1.0, .55 * curl * 2)]; Rr = [(0, .5), (.16, .66), (.30, .78), (.34, .46), (.50, .44), (.68, .30), (.84, .34 * curl * 2 + .06)]; out = L + Rr[::-1]; k = len(out)
+    V = [f(a, b, th / 2) for a, b in out] + [f(a, b, -th / 2) for a, b in out] + [f(.36, -.02, th * 1.15), f(.36, -.02, -th * 1.15)]; m.add(V, [(i, (i + 1) % k, 2 * k) for i in range(k)] + [(k + (i + 1) % k, k + i, 2 * k + 1) for i in range(k)] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], mt)
+def scale_(m, p, n, d, w, l, mt):      # one scale: a small shield that lies on the skin and stands up a little at the tip
+    p, n, d = Vector(p), Vector(n).normalized(), Vector(d).normalized(); s = n.cross(d).normalized(); m.add([p - s * w * .5, p + s * w * .5, p + s * w * .46 + d * l * .55 + n * .012, p + d * l + n * .022, p - s * w * .46 + d * l * .55 + n * .012, p + d * l * .45 + n * .034], [(0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 4, 5), (4, 0, 5)], mt)
+def nagahead(m, p, yaw, pitch, s):
+    """A head that looks to -y, turned by yaw, tipped by pitch. p = where the neck ends."""
+    T0 = m.T.copy(); m.T = T0 @ Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(pitch, 4, "X") @ Matrix.Scale(s, 4); E_ = 10; ring_ = lambda y, w, z0, z1: [(w * math.cos(a), y, (z0 + z1) / 2 + (z1 - z0) / 2 * math.sin(a)) for a in (k * 2 * pi / E_ for k in range(E_))]
+    loft(m, [ring_(*q) for q in ((.16, .085, -.07, .09), (.06, .125, -.06, .145), (-.05, .135, -.02, .16), (-.15, .105, .01, .125), (-.25, .078, .035, .10), (-.33, .062, .05, .115), (-.385, .04, .065, .135), (-.40, .012, .09, .125))], "naga_gold")      # skull and upper jaw
+    loft(m, [ring_(*q) for q in ((.10, .09, -.10, -.01), (-.02, .095, -.125, -.045), (-.14, .075, -.165, -.10), (-.24, .055, -.185, -.13), (-.31, .03, -.18, -.145), (-.325, .008, -.168, -.155))], "naga_gold")      # lower jaw, open
+    m.add([(-.085, -.02, -.035), (.085, -.02, -.035), (.055, -.32, .055), (-.055, -.32, .055), (-.075, -.02, -.05), (.075, -.02, -.05), (.045, -.26, -.128), (-.045, -.26, -.128), (-.09, .0, -.04), (.09, .0, -.04)], [(0, 1, 2, 3), (4, 5, 6, 7)], "naga_mouth"); m.box((0, -.005, -.045), (.17, .02, .07), "naga_mouth")
+    m.tube([(0, -.02, -.075), (0, -.17, -.085), (0, -.30, -.075), (0, -.36, -.05)], .026, "petal_red", .35, 6); [m.tube([(0, -.35, -.055), (e * .03, -.40, -.03)], .008, "petal_red", .3, 4) for e in (-1, 1)]
+    for e in (-1, 1):
+        for y, z, h in ((-.345, .062, .075), (-.27, .045, .04), (-.21, .032, .036), (-.15, .018, .034), (-.09, .002, .03)): m.cyl((e * (.052 + (.345 + y) * .16), y, z), (e * (.05 + (.345 + y) * .16), y - .006, z - h), .012, .001, "ivory", 5)
+        for y, z, h in ((-.285, -.13, .06), (-.21, -.108, .034), (-.14, -.09, .03)): m.cyl((e * (.032 + (.285 + y) * .22), y, z - .005), (e * (.034 + (.285 + y) * .22), y, z + h), .011, .001, "ivory", 5)
+        m.ball((e * .088, -.115, .135), (.044, .048, .046), "white", 10, 7); m.ball((e * .104, -.15, .138), (.022, .018, .024), "black", 8, 6); m.ball((e * .104, -.166, .147), (.006, .005, .006), "white", 5, 4); m.tube([(e * .03, -.19, .145), (e * .085, -.165, .192), (e * .135, -.10, .19), (e * .15, -.02, .225)], .017, "naga_red", .35, 6)      # eye and brow
+        m.ball((e * .03, -.375, .125), (.02, .024, .018), "naga_gold", 7, 5); m.ball((e * .032, -.394, .128), (.008, .006, .008), "naga_mouth", 5, 4); flame(m, (e * .10, .06, .0), (e * .85, .45, .35), (0, 0, 1), .24, .15, "naga_red", .02); flame(m, (e * .095, .04, -.04), (e * .8, .5, -.35), (0, 0, -1), .17, .11, "naga_gold", .02)      # nose and ear flames
+    flame(m, (0, -.34, .10), (0, -.35, 1), (0, 1, 0), .13, .07, "naga_gold", .022, .5); flame(m, (0, -.02, .13), (0, .18, 1), (0, 1, 0), .40, .20, "naga_gold", .032, .45); flame(m, (0, -.07, .13), (0, -.02, 1), (0, 1, 0), .25, .13, "naga_red", .045, .45); [flame(m, (e * .05, .02, .13), (e * .42, .2, 1), (0, 1, 0), .26, .12, "naga_gold", .022, .4) for e in (-1, 1)]; m.ball((0, -.17, .135), (.022, .022, .022), "naga_red", 7, 5); m.cyl((0, -.27, -.18), (0, -.24, -.27), .022, .003, "naga_gold", 6); m.T = T0
+def nagabody(m, pts, r=.2, step=.17):
+    """The long body: a round tube with scales on the back and flames along the top. Use it for the railing behind a naga too."""
+    BV = [Vector(p) for p in pts]; m.tube(pts, r, "naga_green", .96, 14); L = [(b - a).length for a, b in zip(BV, BV[1:])]; n_ = int(sum(L) / step)
+    for i in range(n_):
+        t = i * step; k = 0
+        while k < len(L) - 1 and t > L[k]: t -= L[k]; k += 1
+        c = BV[k].lerp(BV[k + 1], min(1, t / L[k])); d = (BV[k] - BV[k + 1]).normalized(); n0 = Vector((0, 0, 1)) - d * d.z
+        if n0.length < .35: continue
+        n0.normalize(); s0 = d.cross(n0)
+        for j in range(-4, 5): a = (j + .5 * (i % 2)) * .40; n = n0 * math.cos(a) + s0 * math.sin(a); scale_(m, c + n * (r * .985), n, d, r * .48, step * .78, ("naga_green", "naga_teal")[(i + j) % 2])
+        if i % 3 == 1: flame(m, c + n0 * r * .95, n0 + d * .5, d, .17, .12, "naga_gold", .03, .5)
+@kind("naga")
+def _(m):      # the naga that guards a bridge or the steps of a pagoda. Looks to the south (-y), the body goes to the north
+    R2.seed(51)
+    for z, w, h, c in ((.07, 1.32, .14, "stone"), (.19, 1.18, .12, "ivory"), (.43, .94, .24, "ivory"), (.62, 1.12, .10, "ivory")): m.box((0, .12, z), (w, w * .95, h), c)
+    for z, w in ((.262, 1.10), (.565, 1.02), (.682, 1.06)): m.box((0, .12, z), (w, w * .95, .035), "naga_gold")
+    for e_ in range(4):      # lotus petals round the foot
+        for k in range(7): u = -.45 + .15 * k; x, y = ((u, -.45), (u, .45), (-.47, u), (.47, u))[e_]; nx, ny = ((0, -1), (0, 1), (-1, 0), (1, 0))[e_]; m.add([(x + ny * .07, .12 + y + nx * .07, .30), (x - ny * .07, .12 + y - nx * .07, .30), (x - ny * .06 + nx * .05, .12 + y - nx * .06 + ny * .05, .42), (x + nx * .09, .12 + y + ny * .09, .52), (x + ny * .06 + nx * .05, .12 + y + nx * .06 + ny * .05, .42)], [(0, 1, 2, 4), (4, 2, 3)], ("naga_red", "naga_gold")[k % 2])
+    nagabody(m, [(0, 1.62, .98), (0, 1.1, .96), (0, .72, .90), (0, .42, .84), (0, .18, .92), (0, .13, 1.10), (0, .16, 1.24)]); m.cyl((0, 1.56, .98), (0, 1.66, .98), .215, .215, "naga_gold", 14)
+    # hood: one wide curved shield. u = left to right, v = up
+    cz, H_ = 1.02, 1.30; W_ = lambda v: .20 + .62 * math.sin(pi * min(1, v * .78 + .02)) ** 1.25; hood = lambda u, v, off=0: Vector((W_(v) * u, -.10 * v - .24 * u * u * (.35 + .65 * v) + .10 - off + .12 * (1 - v), cz + H_ * v * (1 - .30 * u * u)))
+    NU, NV = 18, 12; G = [[hood(-1 + 2 * i / NU, j / NV) for i in range(NU + 1)] for j in range(NV + 1)]; BK_ = [[hood(-1 + 2 * i / NU, j / NV, -.09 * (1 - abs(-1 + 2 * i / NU) ** 3) - .03) for i in range(NU + 1)] for j in range(NV + 1)]; q = NU + 1
+    for g, mt in ((G, "naga_red"), (BK_, "naga_green")): m.add([p for row in g for p in row], [(j * q + i, j * q + i + 1, (j + 1) * q + i + 1, (j + 1) * q + i) for j in range(NV) for i in range(NU)], mt, True)
+    rim = [(-1, j / NV) for j in range(NV + 1)] + [(-1 + 2 * i / NU, 1) for i in range(1, NU)] + [(1, 1 - j / NV) for j in range(NV + 1)]; m.tube([hood(u, v, -.02) for u, v in rim], .034, "naga_gold", 1, 7)
+    for j in range(11):      # scales of the hood, front and back
+        v = .96 - j * .083
+        for i in range(-7, 8):
+            u = (i + .5 * (j % 2)) / 7.6
+            if abs(u) > .93: continue
+            e_ = .02; p = hood(u, v); tu = hood(u + e_, v) - hood(u - e_, v); tv = hood(u, v - e_) - hood(u, v + e_); n = tu.cross(tv).normalized(); n = n if n.y < 0 else -n; w = W_(v) * .25; scale_(m, hood(u, v, -.085 * (1 - abs(u) ** 3) - .035), -n, tv, w * .62, .15, ("naga_green", "naga_teal")[(i + j) % 2])
+            if abs(u) > .30: scale_(m, p + n * .004, n, tv, w * .52, .12, ("naga_gold", "naga_deep")[(i + j) % 2])
+    A7 = [(-.96, .56), (-.74, .80), (-.40, .965), (0, 1.05), (.40, .965), (.74, .80), (.96, .56)]; S7 = (.74, .84, .94, 1.18, .94, .84, .74)
+    for (u, v), s in sorted(zip(A7, S7), key=lambda q: -abs(q[0][0])):      # seven necks that rise out of one chest, each with its belly plates
+        end = hood(u * .97, v, .10); st = Vector((u * .10, -.03, 1.12)); md = hood(u * .58, v * .56, .07); P = [st, md, end]; curve = lambda t: st * (1 - t) ** 2 + (md * 2 - (st + end) / 2) * 2 * t * (1 - t) + end * t * t; m.tube([curve(t / 6) for t in range(7)], .088 * s, "naga_gold", .95, 9)
+        for k in range(13): t = .12 + k * .07; c = curve(t); d = (curve(min(1, t + .03)) - curve(t - .03)).normalized(); f = Vector((0, -1, 0)); f = (f - d * f.dot(d)).normalized(); x_ = d.cross(f).normalized(); r = .094 * s; m.add([c + f * r * .80 - x_ * r * .74, c + f * r * 1.12 - x_ * r * .34, c + f * r * 1.12 + x_ * r * .34, c + f * r * .80 + x_ * r * .74, c + d * .062 + f * r * .86 + x_ * r * .74, c + d * .062 + f * r * 1.28 + x_ * r * .34, c + d * .062 + f * r * 1.28 - x_ * r * .34, c + d * .062 + f * r * .86 - x_ * r * .74], [(0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)], ("naga_belly", "gold")[k % 2])
+        nagahead(m, end + Vector((0, -.05, .02)), u * .62, .10, s * .92)
+    for k in range(7):      # wide belly plates of the chest
+        z = .78 + .075 * k; y = -.115 - .10 * math.sin(pi * min(1, k / 7)) - .02; w = .13 + .02 * k; m.add([(-w, y + .10, z), (-w * .5, y, z), (w * .5, y, z), (w, y + .10, z), (w * 1.02, y + .075, z + .085), (w * .52, y - .035, z + .085), (-w * .52, y - .035, z + .085), (-w * 1.02, y + .075, z + .085)], [(0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)], ("naga_belly", "gold")[k % 2])
+    c = (0, -.265, 1.30); m.cyl((0, -.20, 1.30), (0, -.285, 1.30), .125, .11, "naga_gold", 16); m.cyl((0, -.285, 1.30), (0, -.30, 1.30), .07, .05, "naga_red", 12); [m.ball((.092 * math.cos(a), -.29, 1.30 + .092 * math.sin(a)), (.022, .014, .022), "naga_gold", 7, 4) for a in (k * pi / 4 for k in range(8))]      # round jewel on the chest
+    for k, (u, v) in enumerate([(-1, .22), (-1, .40), (-.87, .705), (-.58, .90), (-.2, 1.0), (.2, 1.0), (.58, .90), (.87, .705), (1, .40), (1, .22)]):      # flame leaves between the heads
+        p = hood(u, v, -.03); d = Vector((u * 1.0, .12, .55 + v * .9 * (1 - abs(u) * .5))); flame(m, p, d, (-math.copysign(1, u) * .3, 0, 1), .30 if v > .5 else .24, .17, ("naga_gold", "naga_red")[k % 2 if 0 else 0], .035, .45)
+    [cluster(m, e * .62, -.42, .16, .17, ["petal_yellow", "petal_orange", "petal_white"], 5) for e in (-1, 1)]
+
+# ================= ANIMALS =================
+# Each animal is made of a body, a head, legs, a tail (and wings, ears, a trunk), so the video kit can make it walk, eat, sit, sleep and fly.
+# All look to -y. RIG says where each piece turns. beast(m, "cow") puts the pieces together for a still one.
+for n, c in dict(furp_cow="#b9744a", fur_calf="#d9a06a", hide_buffalo="#5d5a63", hide_pig="#f0a9a2", furp_goat="#8a5a3c", furp_dog="#d99a55", fur_dog2="#7a4c33", furt_cat="#ee9a48", furt_cat2="#8f8f9c", feather_hen="#b5562c", feather_rooster="#d9782b", feather_chick="#ffdc5e", feather_duck="#fffdf4", feather_egret="#ffffff", feather_pigeon="#8d98b4", feather_green="#1f6f5f", feather_dark="#3b3550", hide_elephant="#8b8794", beast_pink="#f2a59c", beast_horn="#e6d6b4", beast_hoof="#3a2f33", beast_eye="#120d14", beast_beak="#f0962e", beast_comb="#d8342f", beast_shine="#ffffff").items():
+    if n not in MATS: mat(n, c, two=True, rough=.8)
+def flesh(m, make, mt, vox=.04, soft=6, faces=1400):
+    """Simple round shapes that touch each other become one smooth skin."""
+    t = M(); make(t); d = bpy.data.meshes.new("flesh"); d.from_pydata([tuple(v) for v in t.v], [], [f for f in t.f]); o = bpy.data.objects.new("flesh", d); bpy.context.scene.collection.objects.link(o)
+    a = o.modifiers.new("r", "REMESH"); a.mode = "VOXEL"; a.voxel_size = vox; b = o.modifiers.new("s", "SMOOTH"); b.iterations = soft; b.factor = .5; c = o.modifiers.new("d", "DECIMATE"); dg = bpy.context.evaluated_depsgraph_get(); n = len(o.evaluated_get(dg).data.polygons); c.ratio = 1.0; o.update_tag(); tri = n * 2
+    c.ratio = min(1, faces / max(1, tri)); dg = bpy.context.evaluated_depsgraph_get(); e = o.evaluated_get(dg).data; m.add([v.co.copy() for v in e.vertices], [tuple(p.vertices) for p in e.polygons], mt, True); bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
+def eyes(m, x, y, z, r, side=.75):
+    for e in (-1, 1): m.ball((e * x, y, z), (r * (1 - side * .5), r, r), "beast_eye", 10, 7); m.ball((e * (x + r * .35), y - r * .62, z + r * .42), (r * .28,) * 3, "beast_shine", 6, 4)
+def earleaf(m, e, o, d, L, w, mt, inn="beast_pink"):
+    for k, (c, s, off) in enumerate(((mt, 1, 0), (inn, .68, -.006))): o_, d_ = Vector(o), Vector((e * d[0], d[1], d[2])).normalized(); u = d_.cross(Vector((0, 1, .2))).normalized(); m.add([o_ + d_ * L * a * s + u * w * b * s + Vector((0, off - .01 * (1 - abs(b)), 0)) for a, b in ((0, -.35), (.35, -.55), (.75, -.34), (1, 0), (.75, .34), (.35, .55), (0, .35), (.4, 0))], [(i, (i + 1) % 7, 7) for i in range(7)], c, True)
+RIG = {}
+def atneck(m, nm): m.T = Matrix.Translation(Vector(RIG[nm]["neck"]) - Vector(RIG[nm]["head"]))
+def leg(m, L, r, mt, hoof="beast_hoof", back=False, paw=False, vox=.03):
+    k = .07 * L if back else -.02 * L; flesh(m, lambda t: (t.ball((0, 0, -.03), (r * 1.35, r * 1.75, r * 1.9), "x", 10, 8), t.tube([(0, 0, 0), (0, -k * .6, -L * .45), (0, k * 1.3, -L * .62), (0, k * .4, -L * .93)], r, "x", .58, 8), paw and t.ball((0, -r * .35, -L + r * .5), (r * .95, r * 1.35, r * .55), "x", 9, 6)), mt, vox, 4, 260)
+    if not paw: m.cyl((0, k * .4, -L), (0, k * .4, -L * .90), r * .86, r * .68, hoof, 9)
+# ---------- big animals with hooves ----------
+def b_cow(t): [t.ball(*q, "x", 14, 10) for q in (((0, -.50, 1.08), (.31, .40, .38)), ((0, 0, 1.04), (.37, .74, .42)), ((0, .52, 1.10), (.32, .38, .36)), ((0, -.46, 1.46), (.11, .24, .18)), ((0, -.84, .98), (.05, .22, .26)))]; t.ball((0, -.62, 1.14), (.20, .2, .22), "x", 12, 9)
+def h_cow(t): [t.ball(*q, "x", 12, 9) for q in (((0, -.04, .02), (.15, .18, .15)), ((0, -.20, -.07), (.11, .17, .11)), ((0, -.38, -.15), (.095, .11, .085)))]; t.tube([(0, .46, -.31), (0, .18, -.14), (0, 0, 0)], .20, "x", .74, 10)
+RIG["cow"] = dict(neck=(0, -1.06, 1.45), head=(0, -.64, 1.16), legs=((.20, -.52, .92), (.20, .56, .92)), tail=(0, .86, 1.26)); RIG["buffalo"] = dict(neck=(0, -1.14, 1.36), head=(0, -.70, 1.08), legs=((.26, -.52, .86), (.25, .60, .86)), tail=(0, .96, 1.22))
+@kind("beast_cow_body")
+def _(m): flesh(m, b_cow, "furp_cow", .045, 10, 1500); m.ball((0, .18, .68), (.13, .15, .08), "beast_pink", 9, 6)
+@kind("beast_cow_head")
+def _(m):
+    atneck(m, "cow"); flesh(m, h_cow, "furp_cow", .03, 6, 900); m.T = m.T @ Matrix.Translation(-Vector(RIG["cow"]["neck"])); m.tube([(-.17, -.92, 1.32), (-.12, -1.0, 1.12), (0, -1.03, 1.02), (.12, -1.0, 1.12), (.17, -.92, 1.32)], .016, "petal_red", 1, 6); m.cyl((0, -1.04, 1.01), (0, -1.05, .90), .03, .055, "gold", 9); m.T = m.T @ Matrix.Translation(Vector(RIG["cow"]["neck"])); m.ball((0, -.45, -.165), (.085, .045, .062), "beast_pink", 12, 8); [m.ball((e * .04, -.49, -.15), (.014, .008, .018), "beast_eye", 6, 5) for e in (-1, 1)]; eyes(m, .125, -.15, .045, .036); m.tube([(-.05, -.47, -.205), (0, -.485, -.215), (.05, -.47, -.205)], .006, "beast_eye", 1, 4)
+    for e in (-1, 1): earleaf(m, e, (e * .12, .0, .07), (1, .1, .05), .24, .14, "furp_cow"); m.tube([(e * .07, .0, .13), (e * .16, -.01, .22), (e * .15, -.03, .36)], .032, "beast_horn", .18, 8)
+@kind("beast_cow_legf")
+def _(m): leg(m, .92, .085, "furp_cow")
+@kind("beast_cow_legb")
+def _(m): leg(m, .92, .098, "furp_cow", back=True)
+@kind("beast_cow_tail")
+def _(m): m.tube([(0, 0, 0), (0, .07, -.12), (0, .07, -.42), (0, .05, -.62)], .026, "furp_cow", .5, 7); m.ball((0, .05, -.70), (.045, .045, .11), "beast_hoof", 8, 6)
+def b_buf(t): [t.ball(*q, "x", 14, 10) for q in (((0, -.54, 1.0), (.38, .44, .42)), ((0, 0, .95), (.45, .82, .47)), ((0, .56, 1.02), (.39, .42, .40)))]; t.ball((0, -.68, 1.06), (.26, .24, .27), "x", 12, 9)
+@kind("beast_buffalo_body")
+def _(m): flesh(m, b_buf, "hide_buffalo", .05, 10, 1500)
+@kind("beast_buffalo_head")
+def _(m):
+    atneck(m, "buffalo"); flesh(m, lambda t: ([t.ball(*q, "x", 12, 9) for q in (((0, -.04, .02), (.18, .20, .16)), ((0, -.22, -.09), (.13, .20, .12)), ((0, -.42, -.18), (.12, .12, .095)))], t.tube([(0, .48, -.30), (0, .18, -.14), (0, 0, 0)], .25, "x", .72, 10)), "hide_buffalo", .034, 6, 900); m.T = m.T @ Matrix.Translation(-Vector(RIG["buffalo"]["neck"])); m.tube([(-.20, -.95, 1.28), (-.1, -1.02, 1.05), (0, -1.05, .98), (.1, -1.02, 1.05), (.20, -.95, 1.28)], .03, "petal_cream" if "petal_cream" in MATS else "petal_white", 1, 6); m.T = m.T @ Matrix.Translation(Vector(RIG["buffalo"]["neck"])); m.ball((0, -.50, -.18), (.095, .04, .06), "beast_hoof", 12, 8); eyes(m, .15, -.16, .04, .036)
+    for e in (-1, 1): earleaf(m, e, (e * .15, .02, .02), (1, .1, -.2), .27, .13, "hide_buffalo"); m.ball((e * .047, -.54, -.165), (.018, .008, .016), "beast_eye", 6, 5); m.tube([(e * .09, .03, .12), (e * .36, .10, .14), (e * .58, .26, .24), (e * .52, .40, .42)], .062, "beast_hoof", .14, 9)
+@kind("beast_buffalo_legf")
+def _(m): leg(m, .86, .115, "hide_buffalo", vox=.036)
+@kind("beast_buffalo_legb")
+def _(m): leg(m, .86, .128, "hide_buffalo", back=True, vox=.036)
+@kind("beast_buffalo_tail")
+def _(m): m.tube([(0, 0, 0), (0, .07, -.12), (0, .07, -.40), (0, .05, -.58)], .03, "hide_buffalo", .5, 7); m.ball((0, .05, -.65), (.04, .04, .09), "beast_eye", 8, 6)
+RIG["pig"] = dict(head=(0, -.44, .46), legs=((.13, -.28, .30), (.13, .32, .30)), tail=(0, .56, .52))
+@kind("beast_pig_body")
+def _(m): flesh(m, lambda t: [t.ball(*q, "x", 14, 10) for q in (((0, -.28, .44), (.22, .28, .24)), ((0, .04, .43), (.262, .44, .275)), ((0, .34, .46), (.22, .24, .24)))], "hide_pig", .032, 12, 1000); [m.ball((e * .07, y, .185), (.016, .016, .02), "beast_pink", 6, 4) for e in (-1, 1) for y in (-.05, .1, .24)]
+@kind("beast_pig_head")
+def _(m): flesh(m, lambda t: [t.ball(*q, "x", 12, 9) for q in (((0, -.06, .02), (.17, .19, .17)), ((0, -.22, -.03), (.10, .12, .09)), ((.09, -.10, -.05), (.07, .09, .07)), ((-.09, -.10, -.05), (.07, .09, .07)))], "hide_pig", .024, 5, 600); m.cyl((0, -.32, -.03), (0, -.37, -.03), .075, .07, "beast_pink", 14); [m.ball((e * .027, -.373, -.03), (.014, .006, .022), "beast_eye", 6, 5) for e in (-1, 1)]; eyes(m, .10, -.19, .07, .024, .3); [earleaf(m, e, (e * .09, -.06, .15), (.5, -.55, .55), .17, .17, "hide_pig") for e in (-1, 1)]
+@kind("beast_pig_legf")
+def _(m): leg(m, .30, .068, "hide_pig", "beast_pink", vox=.02)
+@kind("beast_pig_legb")
+def _(m): leg(m, .30, .075, "hide_pig", "beast_pink", True, vox=.02)
+@kind("beast_pig_tail")
+def _(m): m.tube([(.0 + .035 * math.sin(a), .012 * a, .035 * math.cos(a) - .03) for a in (k * .9 for k in range(10))], .013, "hide_pig", .5, 6)
+RIG["goat"] = dict(neck=(0, -.50, .90), head=(0, -.31, .67), legs=((.10, -.26, .52), (.10, .30, .52)), tail=(0, .48, .72))
+@kind("beast_goat_body")
+def _(m): flesh(m, lambda t: ([t.ball(*q, "x", 14, 10) for q in (((0, -.24, .62), (.16, .22, .20)), ((0, .03, .61), (.19, .36, .215)), ((0, .30, .64), (.16, .20, .18)))], t.ball((0, -.32, .66), (.11, .10, .12), "x", 10, 8)), "furp_goat", .026, 12, 1000)
+@kind("beast_goat_head")
+def _(m):
+    atneck(m, "goat"); flesh(m, lambda t: [t.ball(*q, "x", 12, 9) for q in (((0, -.03, .02), (.085, .11, .085)), ((0, -.15, -.04), (.058, .10, .055)))] and t.tube([(0, .22, -.24), (0, .07, -.12), (0, 0, 0)], .10, "x", .78, 9), "furp_goat", .018, 6, 700); m.ball((0, -.245, -.045), (.03, .015, .02), "beast_pink", 8, 5); eyes(m, .07, -.08, .035, .022); m.cyl((0, -.17, -.08), (0, -.16, -.22), .03, .004, "beast_horn", 7)
+    for e in (-1, 1): earleaf(m, e, (e * .07, .0, .03), (1, .1, -.35), .16, .08, "furp_goat"); m.tube([(e * .035, .01, .08), (e * .06, .07, .20), (e * .09, .18, .22)], .02, "beast_horn", .25, 7)
+@kind("beast_goat_legf")
+def _(m): leg(m, .52, .045, "furp_goat", vox=.016)
+@kind("beast_goat_legb")
+def _(m): leg(m, .52, .054, "furp_goat", back=True, vox=.016)
+@kind("beast_goat_tail")
+def _(m): m.tube([(0, 0, 0), (0, .05, .05), (0, .10, .03)], .028, "furp_goat", .4, 7)
+# ---------- dogs and cats ----------
+for nm, fur, big, cat_ in (("dog", "furp_dog", 1.0, 0), ("dog2", "fur_dog2", 1.05, 0), ("cat", "furt_cat", .62, 1), ("cat2", "furt_cat2", .60, 1)):
+    RIG[nm] = dict(head=(0, -.31 * big, (.60 if not cat_ else .58) * big), legs=((.085 * big, -.20 * big, .36 * big), (.085 * big, .24 * big, .36 * big)), tail=(0, .37 * big, .48 * big))
+    @kind(f"beast_{nm}_body")
+    def _(m, fur=fur, k=big, cat_=cat_): flesh(m, lambda t: ([t.ball([q * k for q in c], [q * k for q in r], "x", 14, 10) for c, r in (((0, -.18, .43), (.135, .18, .155)), ((0, .05, .425), (.135, .27, .142)), ((0, .24, .43), (.125, .16, .14)))], t.tube([(0, -.22 * k, .48 * k), (0, -.28 * k, .55 * k), (0, -.32 * k, .62 * k)], .092 * k, "x", .9, 9)), fur, .022 * k, 12, 900); m.ball((0, -.305 * k, .45 * k), (.075 * k, .05 * k, .09 * k), "petal_white", 9, 7); m.tube([(.10 * k * math.cos(a), -.27 * k + .055 * k * math.sin(a), .54 * k + .035 * k * math.sin(a)) for a in (i * 2 * pi / 10 for i in range(11))], .014 * k, "petal_red", 1, 6); m.ball((0, -.335 * k, .50 * k), (.022 * k,) * 3, "gold", 8, 6)
+    @kind(f"beast_{nm}_head")
+    def _(m, fur=fur, k=big, cat_=cat_):
+        if cat_:
+            flesh(m, lambda t: [t.ball([q * k for q in c], [q * k for q in r], "x", 12, 9) for c, r in (((0, -.05, .03), (.165, .145, .14)), ((.06, -.15, -.02), (.06, .05, .045)), ((-.06, -.15, -.02), (.06, .05, .045)))], fur, .018 * k, 5, 600); [m.ball((e * .03 * k, -.195 * k, -.022 * k), (.036 * k, .025 * k, .028 * k), "petal_white", 8, 6) for e in (-1, 1)]; m.ball((0, -.215 * k, .006 * k), (.016 * k, .012 * k, .011 * k), "beast_pink", 7, 5); eyes(m, .078 * k, -.168 * k, .05 * k, .034 * k, .2)
+            for e in (-1, 1):
+                earleaf(m, e, (e * .095 * k, -.03 * k, .13 * k), (.35, 0, 1), .15 * k, .15 * k, fur); [m.tube([(e * .05 * k, -.20 * k, (-.02 + .012 * j) * k), (e * .20 * k, -.20 * k, (-.03 + .045 * j) * k)], .003 * k, "beast_shine", .5, 3) for j in (-1, 0, 1)]
+        else:
+            flesh(m, lambda t: [t.ball([q * k for q in c], [q * k for q in r], "x", 12, 9) for c, r in (((0, -.04, .03), (.125, .135, .115)), ((0, -.17, -.02), (.065, .11, .055)))], fur, .018 * k, 5, 600); m.ball((0, -.22 * k, -.035 * k), (.05 * k, .065 * k, .036 * k), "petal_white", 9, 7); m.ball((0, -.285 * k, .008 * k), (.026 * k, .02 * k, .019 * k), "beast_eye", 9, 6); eyes(m, .07 * k, -.135 * k, .065 * k, .026 * k, .3); m.ball((0, -.265 * k, -.072 * k), (.022 * k, .03 * k, .010 * k), "beast_pink", 7, 5)
+            for e in (-1, 1): earleaf(m, e, (e * .10 * k, .0, .10 * k), (.75, -.1, .62) if nm == "dog" else (.9, -.15, -.35), .15 * k, .12 * k, fur)
+    @kind(f"beast_{nm}_legf")
+    def _(m, fur=fur, k=big): leg(m, .36 * k, .042 * k, fur, paw=True, vox=.014 * k)
+    @kind(f"beast_{nm}_legb")
+    def _(m, fur=fur, k=big): leg(m, .36 * k, .052 * k, fur, back=True, paw=True, vox=.014 * k)
+    @kind(f"beast_{nm}_tail")
+    def _(m, fur=fur, k=big, cat_=cat_): m.tube([(0, 0, 0), (0, .14 * k, .10 * k), (0, .18 * k, .28 * k), (0, .10 * k, .44 * k)] if cat_ else [(0, 0, 0), (0, .11 * k, .09 * k), (0, .12 * k, .22 * k), (0, .03 * k, .28 * k)], .03 * k, fur, .6, 8)
+# ---------- birds ----------
+def bird(nm, k, body, wing, legs_, neck, beak, tail, comb=0, flat=0, leg_mt="beast_beak"):
+    RIG[nm] = dict(head=(0, -neck[0] * k, neck[1] * k), legs=((.045 * k, .0, legs_ * k),), tail=(0, .2 * k, (legs_ + .16) * k), wing=(.10 * k, -.08 * k, (legs_ + .19) * k)); z0 = legs_ + .12; hx, hz = neck[0], neck[1]
+    @kind(f"beast_{nm}_body")
+    def _(m): flesh(m, lambda t: (t.ball((0, 0, z0 * k), (.125 * k, .20 * k, .125 * k), "x", 14, 10), t.ball((0, -.09 * k, (z0 + .02) * k), (.105 * k, .11 * k, .11 * k), "x", 12, 9), t.ball((0, .15 * k, (z0 + .04) * k), (.07 * k, .12 * k, .06 * k), "x", 10, 8), t.tube([(0, -.12 * k, (z0 + .05) * k), (0, -(hx * .55 + .07) * k, (z0 * .45 + hz * .55) * k), (0, -hx * k, (hz - .01) * k)], (.062 if not flat else .05) * k, "x", .62, 8)), body, .017 * k, 4, 620)
+    @kind(f"beast_{nm}_head")
+    def _(m):
+        q = k * (1 if hz < .75 else .8); m.ball((0, -.01 * q, .03 * q), (.058 * q, .068 * q, .06 * q), "feather_green" if nm == "duck2" else body, 12, 9); eyes(m, .043 * q, -.035 * q, .045 * q, .014 * q, .4)
+        if flat: m.ball((0, -.10 * q, .018 * q), (.032 * q, .065 * q, .013 * q), "beast_beak", 10, 6)
+        else: m.cyl((0, -.06 * q, .028 * q), (0, -(.06 + beak) * q, .016 * q), .019 * q, .002, "beast_beak", 8)
+        if comb: [m.ball((0, (-.045 + .03 * j) * q, (.092 + .018 * comb * (1 - abs(j - 1) * .5)) * q), (.008 * q, .019 * q, .026 * comb * q), "beast_comb", 7, 5) for j in range(4)]; [m.ball((e * .014 * q, -.075 * q, -.022 * q), (.010 * q, .012 * q, .024 * comb * q), "beast_comb", 7, 5) for e in (-1, 1)]
+    @kind(f"beast_{nm}_legf")
+    def _(m):
+        m.cyl((0, 0, .03 * k), (0, .005 * k, -legs_ * .55 * k), .014 * k, .010 * k, leg_mt, 6); m.cyl((0, .005 * k, -legs_ * .55 * k), (0, 0, -(legs_ - .006) * k), .010 * k, .009 * k, leg_mt, 6)
+        if flat: m.add([(0, .02 * k, -(legs_ - .01) * k), (-.045 * k, -.075 * k, -(legs_ - .006) * k), (0, -.09 * k, -(legs_ - .006) * k), (.045 * k, -.075 * k, -(legs_ - .006) * k)], [(0, 1, 2), (0, 2, 3)], leg_mt)
+        else: [m.cyl((0, 0, -(legs_ - .008) * k), (.065 * k * math.sin(a), -.065 * k * math.cos(a), -(legs_ - .006) * k), .008 * k, .004 * k, leg_mt, 5) for a in (-.6, 0, .6, 3.14)]
+    @kind(f"beast_{nm}_wing")      # the right wing, folded along the body; it turns round its shoulder
+    def _(m):
+        for j, (L, w_, z_, c_) in enumerate(((.30, .062, 0, wing), (.235, .068, .010, body), (.16, .066, .019, wing))): petal(m, (0, 0, z_ * k), pi / 2, L * k, w_ * k, 1.66, 1.62, (c_,), -.22, 0, 4, 3, tip=.12)
+    @kind(f"beast_{nm}_tail")
+    def _(m): tail(m, k)
+fan_ = lambda mt, n, L, up, w=.03: lambda m, k: [petal(m, (0, 0, 0), pi / 2 + (i - (n - 1) / 2) * .16, L * k, w * k, up, up + .35, (mt,), .1, 0, 3, 1, tip=.5) for i in range(n)]
+bird("hen", 1.0, "feather_hen", "feather_dark", .19, (.17, .56), .05, fan_("feather_dark", 5, .15, .75), 1); bird("chick", .42, "feather_chick", "feather_chick", .15, (.13, .44), .035, fan_("feather_chick", 3, .06, .9)); bird("duck", 1.05, "feather_duck", "feather_duck", .11, (.19, .52), .05, fan_("feather_duck", 5, .12, .95), 0, 1); bird("duckling", .5, "feather_chick", "feather_chick", .09, (.16, .42), .05, fan_("feather_chick", 3, .07, .9), 0, 1)
+bird("rooster", 1.18, "feather_rooster", "feather_green", .22, (.17, .64), .05, lambda m, k: [m.tube([(x * k, 0, 0), (x * 1.6 * k, .12 * k, (.16 + .03 * i) * k), (x * 2.0 * k, (.25 + .02 * i) * k, (.16 - .04 * i) * k), (x * 2.1 * k, .30 * k, (.02 - .03 * i) * k)], .017 * k, "feather_green" if i % 2 else "feather_dark", .3, 6) for i, x in enumerate((-.03, -.015, 0, .015, .03, .0))], 1.7)
+bird("egret", 1.0, "feather_egret", "feather_egret", .44, (.20, .98), .13, fan_("feather_egret", 4, .12, 1.5), 0, 0, "beast_hoof"); bird("pigeon", .72, "feather_pigeon", "feather_dark", .10, (.15, .38), .04, fan_("feather_dark", 5, .15, 1.45), 0, 0, "beast_comb")
+# ---------- elephant ----------
+RIG["elephant"] = dict(head=(0, -1.15, 2.15), legs=((.42, -.72, 1.25), (.42, .80, 1.25)), tail=(0, 1.35, 1.95), ear=(.36, -.02, .04), trunk=(0, -.52, -.18))
+@kind("beast_elephant_body")
+def _(m): flesh(m, lambda t: [t.ball(*q, "x", 16, 12) for q in (((0, -.66, 1.72), (.66, .66, .72)), ((0, .05, 1.70), (.76, .86, .76)), ((0, .74, 1.66), (.66, .64, .70)), ((0, -1.10, 2.02), (.38, .36, .42)))], "hide_elephant", .09, 7, 1500)
+@kind("beast_elephant_head")
+def _(m):
+    flesh(m, lambda t: [t.ball(*q, "x", 14, 10) for q in (((0, -.12, .10), (.42, .42, .46)), ((.16, -.14, .40), (.22, .26, .20)), ((-.16, -.14, .40), (.22, .26, .20)), ((0, -.42, -.10), (.25, .22, .28)), ((0, -.30, -.36), (.16, .18, .14)))], "hide_elephant", .06, 6, 1000); eyes(m, .33, -.38, .06, .05, .5); [m.tube([(e * .17, -.50, -.26), (e * .23, -.74, -.42), (e * .22, -.96, -.38)], .06, "beast_horn", .25, 9) for e in (-1, 1)]
+@kind("beast_elephant_trunk")
+def _(m): m.tube([(0, .06, .05), (0, -.14, -.22), (0, -.20, -.66), (0, -.16, -1.10), (0, -.24, -1.38), (0, -.40, -1.44)], .20, "hide_elephant", .36, 12); [m.tube([(.165 * (1 - .1 * i) * math.cos(a), -.155 - .012 * i + .165 * (1 - .1 * i) * math.sin(a), -.30 - .15 * i) for a in (pi + .3 + j * (pi - .6) / 6 for j in range(7))], .011, "hide_buffalo", 1, 4) for i in range(6)]
+@kind("beast_elephant_ear")      # the right ear; it turns round the edge at the head
+def _(m): V_ = [(0, 0, .30), (.24, .10, .42), (.52, .20, .34), (.66, .26, .02), (.56, .22, -.34), (.30, .12, -.58), (.06, .02, -.30), (.30, .05, .0)]; m.add(V_, [(i, (i + 1) % 7, 7) for i in range(7)], "hide_elephant", True); m.add([(x * .84 + .03, y - .016, z * .84) for x, y, z in V_], [(i, (i + 1) % 7, 7) for i in range(7)], "beast_pink", True)
+@kind("beast_elephant_legf")
+def _(m): leg(m, 1.25, .25, "hide_elephant", "hide_elephant", vox=.07); [m.ball((-.11 + .11 * i, -.19 + .03 * abs(i - 1), -1.20), (.055, .03, .05), "beast_horn", 8, 5) for i in range(3)]
+@kind("beast_elephant_legb")
+def _(m): leg(m, 1.25, .26, "hide_elephant", "hide_elephant", True, vox=.07); [m.ball((-.11 + .11 * i, -.14 + .03 * abs(i - 1), -1.20), (.055, .03, .05), "beast_horn", 8, 5) for i in range(3)]
+@kind("beast_elephant_tail")
+def _(m): m.tube([(0, 0, 0), (0, .10, -.2), (0, .10, -.62), (0, .06, -.86)], .04, "hide_elephant", .5, 7); m.ball((0, .06, -.93), (.04, .04, .11), "beast_eye", 8, 6)
+def pieces(nm):      # (part, place, mirror) for every piece of an animal
+    r = RIG[nm]; out = [("body", (0, 0, 0), 1), ("head", r["head"], 1), ("tail", r["tail"], 1)]
+    for i, (x, y, z) in enumerate(r["legs"]): out += [("legf" if i == 0 else "legb", (e * x, y, z), 1) for e in (1, -1)]
+    if "wing" in r: out += [("wing", (e * r["wing"][0], *r["wing"][1:]), e) for e in (1, -1)]
+    if "ear" in r: h = Vector(r["head"]); out += [("ear", tuple(h + Vector((e * r["ear"][0], *r["ear"][1:]))), e) for e in (1, -1)] + [("trunk", tuple(h + Vector(r["trunk"])), 1)]
+    return out
+def beast(m, nm, x=0, y=0, z=0, rz=0, s=1):
+    T0 = m.T.copy(); R_ = T0 @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Scale(s, 4)
+    for p, at, e in pieces(nm):
+        d = KIND[f"beast_{nm}_{p}"]; W = R_ @ Matrix.Translation(at) @ (Matrix.Rotation(e * 1.12, 4, "Y") if p == "wing" else Matrix()) @ Matrix.Diagonal((e, 1, 1, 1)); by = {}
+        for f in d.polygons: by.setdefault(f.material_index, []).append(f)
+        for i, fs in by.items():
+            ids = {}; [ids.setdefault(v, len(ids)) for f in fs for v in f.vertices]; m.T = W; m.add([d.vertices[v].co.copy() for v in ids], [tuple(ids[v] for v in (f.vertices if e > 0 else reversed(f.vertices))) for f in fs], d.materials[i].name, fs[0].use_smooth)
+    m.T = T0
+for nm in ("dog", "dog2", "cat", "cat2", "cow", "buffalo", "pig", "goat", "hen", "rooster", "egret", "pigeon", "elephant"):
+    @kind(nm)
+    def _(m, nm=nm): beast(m, nm)
+@kind("ducks")
+def _(m): beast(m, "duck"); [beast(m, "duckling", x, y, 0, r) for x, y, r in ((.1, .5, .2), (-.1, .82, -.1), (.12, 1.12, .1))]
+@kind("hen_chicks")
+def _(m): beast(m, "hen"); [beast(m, "chick", x, y, 0, r) for x, y, r in ((.3, -.2, 1), (-.28, .05, 3), (.22, .35, 2), (-.1, -.42, .3))]
+
+# ================= NEW YEAR, PALACE RIVERSIDE, CAFE, CODING ROOM =================
+# "lit_" materials are walls with lamps on them: they shine at night.
+for n, c in dict(lit_yellow="#f4c34e", lit_cream="#fff0cf", lit_gold="#f2b134", lit_red="#a8323a", brick_red="#a9503c", neon_gold="#ffcf5a", neon_pink="#ff7fb0", code_dark="#1b2140").items():
+    if n not in MATS: mat(n, c, two=n.startswith("lit_"))
+def letters(m, text, size, mt, depth=.09, at=(0, 0, 0)):      # one Khmer number as a real solid shape
+    import os; p = os.path.join(os.path.dirname(PARTS), "../_story-kit/assets/fonts/KhmerOSKoulen.ttf"); f = bpy.data.fonts.load(p, check_existing=True); c = bpy.data.curves.new("tmp_text", "FONT"); c.body = text; c.font = f; c.size = size; c.extrude = depth / 2; c.bevel_depth = .018 * size; c.bevel_resolution = 1; c.resolution_u = 4
+    o = bpy.data.objects.new("tmp_text", c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); xs = [v.co.x for v in me.vertices]; ys = [v.co.y for v in me.vertices]; cx = (min(xs) + max(xs)) / 2; k = size / max(.01, max(ys) - min(ys)); y0 = min(ys)
+    m.add([(at[0] + (v.co.x - cx) * k, at[1] - v.co.z, at[2] + (v.co.y - y0) * k) for v in me.vertices], [tuple(q.vertices) for q in me.polygons if q.normal.z > .9], mt); m.add([(at[0] + (v.co.x - cx) * k, at[1] - v.co.z, at[2] + (v.co.y - y0) * k) for v in me.vertices], [tuple(q.vertices) for q in me.polygons if q.normal.z <= .9], "gold"); bpy.data.objects.remove(o); bpy.data.curves.remove(c); bpy.data.meshes.remove(me)
+for d_ in range(10):
+    @kind(f"number_{d_}")      # Khmer numbers that shine, 1 m high. Four next to each other make a year
+    def _(m, d=d_): letters(m, "០១២៣៤៥៦៧៨៩"[d], 1.0, "lantern_gold", .12, (0, 0, .1)); [m.cyl((x, .05, 0), (x, .05, .3), .018, .018, "tyre", 5) for x in (-.16, .16)]; m.box((0, .05, .02), (.5, .3, .04), "tyre")
+def bulbs_(m, a, b, n=10, sag=.3, r=.05, cs=("lantern_gold", "lantern_pink", "lantern_gold", "lantern_blue")):
+    a, b = Vector(a), Vector(b); f = lambda t: a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t))); [m.cyl(f(i / 8), f((i + 1) / 8), .01, .01, "tyre", 4) for i in range(8)]; [m.ball(f(i / n) - Vector((0, 0, .06)), (r, r, r * 1.3), cs[i % len(cs)], 7, 5) for i in range(1, n)]
+def baisei(m, x, y, z, h):      # golden cone made of folded banana leaves
+    for q in range(7): u = q / 7; m.cyl((x, y, z + h * u), (x, y, z + h * (u + .15)), .30 * (1 - u) * h ** .3, .2 * (1 - u) * h ** .3, ("lit_gold", "gold")[q % 2], 12)
+    [m.ball((x + .3 * math.cos(k * .785), y + .3 * math.sin(k * .785), z + .05), (.07, .07, .06), ("petal_red", "petal_white")[k % 2], 6, 4) for k in range(8)]; m.cyl((x, y, z + h), (x, y, z + h + .25), .03, .004, "petal_red", 6)
+def khroof(m, x, y, z, w, d, h, mt="roof_tile", trim="gold", turn=0, tips=True):      # curved roof with golden tails. The gable looks along y, or along x with turn
+    T0 = m.T.copy(); m.T = T0 @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(pi / 2 if turn else 0, 4, "Z"); m.roof(w, d, h, 0, mt, "leaf_gold", kick=.36, trim=trim)
+    if tips:
+        for e in (-1, 1):
+            horn(m, (0, e * (d / 2 - .05), h - .06), e, .28 * h + .45, .05 + .02 * h)
+            for s in (-1, 1): m.tube([(s * w / 2, e * (d / 2 - .04), .0), (s * (w / 2 + .14), e * (d / 2 - .02), .07), (s * (w / 2 + .2), e * (d / 2), .28 + .05 * h)], .05 + .01 * h, trim, .2, 5)
+    for k in range(int(d / .5)): m.ball((0, -d / 2 + .25 + k * .5, h + .03), (.05, .1, .07), trim, 6, 4)
+    m.T = T0
+@kind("festival_stage")
+def _(m):      # wooden stage with a golden roof, curtain, lights and loudspeakers. 9.4 m wide
+    W, T = 9.4, 1.05; m.box((0, 0, T / 2), (W, 4.8, T), "lit_red"); [m.box((0, -2.35 + i * .2, T + .02), (W + .1, .186, .05), ("wood", "wood_pale")[i % 5 == 0]) for i in range(24)]; m.box((0, -2.46, T - .06), (W + .16, .08, .16), "gold")
+    for i in range(9):      # cloth in curves along the front
+        x = -W / 2 + (i + .5) * W / 9; P = [(x - W / 18 + W / 9 * k / 8, -2.49, T - .14) for k in range(9)]; Q = [(p[0], -2.52, T - .2 - .34 * math.sin(pi * k / 8)) for k, p in enumerate(P)]; m.add(P + Q, [(k, k + 1, 10 + k, 9 + k) for k in range(8)] + [(9 + k, 10 + k, k + 1, k) for k in range(8)], ("lantern_gold", "cloth_red", "petal_pink")[i % 3] if 0 else ("gold_cloth", "cloth_red", "pink_cloth")[i % 3]); m.ball((x - W / 18, -2.53, T - .16), (.1, .07, .1), "petal_yellow", 8, 5)
+    for k in range(4): m.box((0, -2.55 - .26 * (3 - k), T * (k + .5) / 4 - .13 * 0), (2.2, .3, .06), "wood_pale"); m.box((0, -2.55 - .26 * (3 - k), T * (k + .5) / 8), (2.1, .26, T * (k + .5) / 4), "wood_dark")
+    for x in (-W / 2 + .3, W / 2 - .3):
+        for y in (-2.0, 2.2): m.cyl((x, y, T), (x, y, T + 3.95), .16, .14, "lacquer", 14); [m.cyl((x, y, T + a), (x, y, T + a + .13), .23, .22, "gold", 12) for a in (.06, .45, 1.9, 3.3, 3.78)]; m.tube([(x + math.copysign(.9, -x), y, T + 3.9), (x + math.copysign(.4, -x), y, T + 3.6), (x + math.copysign(.1, -x), y, T + 3.1)], .06, "gold", .5, 5)
+    m.box((0, -2.05, T + 3.98), (W + .3, .3, .26), "gold"); m.box((0, 2.2, T + 3.98), (W + .3, .3, .26), "gold"); [m.box((e * (W / 2 - .3), 0, T + 3.98), (.3, 4.4, .26), "gold") for e in (-1, 1)]
+    khroof(m, 0, 0, T + 4.1, W + 1.8, 5.8, 2.5); khroof(m, 0, 0, T + 5.35, W * .64, 6.3, 2.35); khroof(m, 0, 0, T + 6.5, W * .34, 6.8, 1.9); m.cyl((0, 0, T + 8.3), (0, 0, T + 10.6), .24, .01, "gold", 10); [m.cyl((0, 0, T + 8.5 + k * .35), (0, 0, T + 8.6 + k * .35), .32 - .05 * k, .3 - .05 * k, "gold", 10) for k in range(4)]
+    for i in range(38): x = -W / 2 + .45 + i * (W - .9) / 37; m.cyl((x, 2.05, T), (x, 2.05, T + 3.9), .15, .14, ("cloth_blue", "petal_purple", "cloth_blue")[i % 3], 7)
+    for s in (-1, 1): [m.cyl((s * (W / 2 - .35 - .17 * k), -1.75, T + 3.9), (s * (W / 2 - .32 - .08 * k), -1.75, T + 1.5), .1, .07, "cloth_red", 7) for k in range(6)]; m.ball((s * (W / 2 - .5), -1.8, T + 1.5), (.28, .14, .1), "gold", 9, 5); [m.cyl((s * (W / 2 - .35 - .05 * k), -1.75, T + 1.5), (s * (W / 2 - .34 - .09 * k), -1.75, T + .1), .07, .1, "cloth_red", 7) for k in range(5)]
+    for x, h in ((-2.1, 1.1), (-1.15, 1.7), (0, 2.4), (1.15, 1.7), (2.1, 1.1)): m.cyl((x, 1.45, T), (x, 1.45, T + .25), .36, .3, "gold", 12); baisei(m, x, 1.45, T + .25, h)
+    bulbs_(m, (-W / 2 - .5, -2.9, T + 4.0), (0, -3.15, T + 6.3), 18, .15, .065); bulbs_(m, (W / 2 + .5, -2.9, T + 4.0), (0, -3.15, T + 6.3), 18, .15, .065); bulbs_(m, (-W / 2, -2.5, T + 3.8), (W / 2, -2.5, T + 3.8), 30, .18, .055)
+    for s in (-1, 1):
+        for i in range(3): z = .55 + i * 1.02; m.box((s * (W / 2 + .95), -1.5, z), (1.05, .85, .98), "tyre"); [(m.cyl((s * (W / 2 + .95), -1.93, z + a), (s * (W / 2 + .95), -1.96, z + a), r, r, "engine", 18), m.cyl((s * (W / 2 + .95), -1.96, z + a), (s * (W / 2 + .95), -1.985, z + a), r * .5, r * .3, "tyre", 12)) for a, r in ((-.1, .34), (.34, .1))]; [m.box((s * (W / 2 + .95) + a, -1.94, z), (.03, .03, .96), "chrome") for a in (-.5, .5)]
+        m.cyl((s * (W / 2 + 1.8), -2.4, 0), (s * (W / 2 + 1.8), -2.4, 4.6), .05, .04, "chrome", 8); m.cyl((s * (W / 2 + 1.2), -2.4, 4.5), (s * (W / 2 + 2.4), -2.4, 4.5), .035, .035, "chrome", 6); [(m.cyl((s * (W / 2 + 1.3 + k * .33), -2.4, 4.42), (s * (W / 2 + 1.25 + k * .31), -2.68, 4.2), .09, .13, "tyre", 9), m.ball((s * (W / 2 + 1.25 + k * .31), -2.69, 4.19), (.1, .05, .1), LAN[k], 8, 5)) for k in range(4)]; m.ball((s * 3.9, -2.2, T + .2), (.2, .2, .17), "clay", 10, 6); cluster(m, s * 3.9, -2.2, T + .48, .26, ["petal_red", "petal_yellow"], 6)
+@kind("flower_balls")
+def _(m):      # round table with a hill of flower balls, for the New Year dance
+    m.cyl((0, 0, 0), (0, 0, .86), .84, .9, "cloth_red", 28); m.cyl((0, 0, .86), (0, 0, .93), .93, .93, "gold", 28); [m.add([(.9 * math.cos(a - .1), .9 * math.sin(a - .1), .86), (.9 * math.cos(a + .1), .9 * math.sin(a + .1), .86), (.95 * math.cos(a), .95 * math.sin(a), .55)], [(0, 1, 2), (2, 1, 0)], "gold_cloth") for a in (k * pi / 12 for k in range(24))]
+    for r, n, z in ((.66, 20, 1.02), (.5, 15, 1.17), (.34, 10, 1.32), (.17, 6, 1.46)): m.cyl((0, 0, .9), (0, 0, z), r * .9, r * .8, "lit_red", 14); [m.ball((r * math.cos(a), r * math.sin(a), z), (.105, .105, .105), ("petal_pink", "petal_white", "petal_orange", "petal_red", "petal_yellow")[k % 5], 8, 6) for k, a in enumerate(j * 2 * pi / n + r for j in range(n))]
+    m.ball((0, 0, 1.62), (.14, .14, .14), "petal_pink", 9, 6)
+@kind("loudspeaker_pole")
+def _(m):      # horn loudspeakers: the whole village hears everything
+    m.cyl((0, 0, 0), (0, 0, 5.4), .1, .07, "wood_dark", 10); m.box((0, 0, 4.7), (1.2, .08, .08), "wood_dark"); m.box((0, -.1, 1.5), (.3, .2, .4), "metal"); m.tube([(0, -.1, 1.7), (.09, -.08, 3), (0, -.09, 4.7)], .012, "tyre", 1, 4)
+    for x, z, a in ((-.55, 4.95, -2.3), (.55, 4.95, -.85), (0, 5.6, -1.57)):
+        d = Vector((math.cos(a), math.sin(a), -.1)).normalized(); o = Vector((x, 0, z)); m.cyl(o - d * .18, o, .1, .1, "engine", 10); P = [(0, .05), (.16, .07), (.32, .14), (.46, .29), (.5, .35)]; [m.cyl(o + d * p, o + d * q, r, s, "ivory", 18) for (p, r), (q, s) in zip(P, P[1:])]; m.cyl(o + d * .5, o + d * .505, .33, .33, "engine", 18); m.ball(o + d * .47, (.08, .08, .08), "ivory", 8, 5)
+@kind("sound_desk")
+def _(m):      # the sound table: mixer, laptop, microphone, amplifiers
+    [m.box((0, -.34 + i * .17, .86), (2.1, .162, .06), ("wood", "wood_pale")[i % 2]) for i in range(5)]; [m.box((a, b, .42), (.09, .09, .84), "wood_dark") for a in (-.95, .95) for b in (-.33, .33)]; [m.box((-.93 + i * .155, -.43, .5), (.155, .02, .66), ("cloth_red", "cloth_white")[i % 2]) for i in range(13)]
+    m.box((-.55, 0, .96), (.74, .5, .12), "tyre", (.12, 0, 0)); [(m.box((-.85 + i * .1, -.06, 1.03), (.018, .26, .01), "code_dark"), m.box((-.85 + i * .1, -.06 + .1 * math.sin(i * 2), 1.045), (.05, .035, .035), ("petal_red", "petal_blue", "petal_yellow", "petal_white")[i % 4]), [m.cyl((-.85 + i * .1, .1 + .06 * q, 1.035), (-.85 + i * .1, .1 + .06 * q, 1.065), .016, .014, ("petal_orange", "petal_pink")[q], 7) for q in (0, 1)]) for i in range(7)]
+    m.box((.3, .02, .9), (.5, .34, .025), "metal"); m.box((.3, .2, 1.08), (.5, .025, .34), "metal", (-.2, 0, 0)); m.box((.3, .183, 1.08), (.46, .01, .3), "screen", (-.2, 0, 0)); [m.box((.3, -.1 + k * .05, .917), (.42, .035, .008), "tyre") for k in range(5)]
+    for i in range(3): m.box((.85, 0, .96 + i * .15), (.34, .4, .13), "tyre"); [m.box((.74 + q * .05, -.205, .96 + i * .15), (.03, .012, .04), ("lantern_green", "lantern_green", "lantern_gold", "lantern_red")[q]) for q in range(4)]
+    m.cyl((-.05, -.2, .89), (-.05, -.2, .92), .1, .09, "tyre", 14); m.tube([(-.05, -.2, .92), (-.05, -.18, 1.15), (-.12, -.26, 1.3)], .012, "chrome", 1, 6); m.cyl((-.12, -.26, 1.3), (-.18, -.34, 1.38), .025, .035, "tyre", 9); m.ball((-.19, -.36, 1.4), (.05, .05, .05), "chrome", 9, 6)
+def can(m, x, y, z, c="coat_green"): m.cyl((x, y, z), (x, y, z + .15), .038, .038, c, 10); m.cyl((x, y, z + .15), (x, y, z + .165), .036, .03, "chrome", 10); m.cyl((x, y, z + .05), (x, y, z + .09), .0395, .0395, "gold", 10)
+@kind("river_table")
+def _(m):      # folding table by the river: ice bucket, cans, grilled sticks, two stools
+    m.box((0, 0, .73), (1.3, .78, .035), "petal_orange"); m.box((0, 0, .715), (1.34, .82, .03), "chrome"); [(m.cyl((s * .55, e * .3, 0), (s * .55, -e * .3, .7), .016, .016, "chrome", 6)) for s in (-1, 1) for e in (-1, 1)]; z = .75
+    m.cyl((-.35, .05, z), (-.35, .05, z + .24), .12, .17, "chrome", 16); m.cyl((-.35, .05, z + .24), (-.35, .05, z + .25), .178, .178, "chrome", 16); [m.box((-.35 + .08 * math.cos(k * 1.1), .05 + .08 * math.sin(k * 1.1), z + .26), (.07, .07, .07), "glass", (k, k * .7, k)) for k in range(7)]; can(m, -.33, .1, z + .18)
+    can(m, .02, .12, z); can(m, .14, -.05, z); can(m, .3, .2, z); m.cyl((-.08, -.18, z), (-.08, -.18, z + .13), .035, .042, "glass", 10); m.cyl((.42, -.1, z), (.42, -.1, z + .13), .035, .042, "glass", 10)
+    m.cyl((.18, -.24, z), (.18, -.24, z + .02), .1, .15, "pot_white", 16); [(m.cyl((.06, -.3 + k * .04, z + .035), (.34, -.28 + k * .04, z + .035), .005, .005, "straw", 4), [m.ball((.11 + .05 * q, -.298 + k * .04, z + .04), (.026, .02, .02), "fur_brown", 6, 4) for q in range(4)]) for k in range(4)]
+    for x, c in ((-1.0, "tint_blue"), (1.0, "tint_red")): m.box((x, 0, .44), (.36, .36, .05), c); [m.cyl((x + a * .17, b * .17, 0), (x + a * .13, b * .13, .43), .024, .024, c, 6) for a in (-1, 1) for b in (-1, 1)]; [m.box((x, b * .15, .2), (.28, .02, .035), c) for b in (-1, 1)]
+@kind("cafe_table")
+def _(m):      # round cafe table with red check cloth, lotus and iced coffee
+    m.cyl((0, 0, 0), (0, 0, .05), .36, .32, "tyre", 20); m.cyl((0, 0, .05), (0, 0, .72), .055, .05, "tyre", 10); m.cyl((0, 0, .72), (0, 0, .75), .47, .47, "wood", 26); N_ = 26
+    for i in range(8):
+        for j in range(8):
+            x, y = -.42 + .12 * i, -.42 + .12 * j; m.box((x, y, .758), (.12, .12, .008), ("cloth_red", "cloth_white", "petal_pink")[0 if (i + j) % 2 == 0 and i % 2 else 1 if (i + j) % 2 == 0 else 2])
+    for s, ax in ((-1, 0), (1, 0), (-1, 1), (1, 1)): [m.box(((-.42 + .12 * i, s * .485, .70) if ax else (s * .485, -.42 + .12 * i, .70)), ((.12, .008, .12) if ax else (.008, .12, .12)), ("cloth_red", "cloth_white")[i % 2]) for i in range(8)]
+    m.cyl((0, .1, .76), (0, .1, .98), .05, .07, "pot_blue", 12); [(m.tube([(0, .1, .9), (.06 * math.cos(a), .1 + .06 * math.sin(a), 1.12), (.12 * math.cos(a), .1 + .12 * math.sin(a), z_)], .008, "leaf_tu", 1, 5), lotus(m, .12 * math.cos(a), .1 + .12 * math.sin(a), z_, .12, o_, PINK_L, False)) for a, z_, o_ in ((4.4, 1.2, 1), (.6, 1.28, .5), (2.5, 1.32, 0))]
+    for x in (-.25, .25): m.cyl((x, -.18, .762), (x, -.18, .92), .035, .045, "glass", 10); m.cyl((x, -.18, .77), (x, -.18, .89), .034, .042, "fur_brown", 10); [m.box((x + .012 * q, -.18, .91 + .015 * q), (.035, .035, .035), "petal_white", (q, q, 0)) for q in (-1, 0, 1)]; m.cyl((x, -.18, .8), (x + .03, -.18, 1.02), .006, .006, "petal_red", 5); m.cyl((x, -.18, .758), (x, -.18, .764), .06, .06, "wood_dark", 12)
+@kind("umbrella_red")
+def _(m):      # big red and yellow cloth umbrella with a wooden pole
+    m.cyl((0, 0, 0), (0, 0, .12), .26, .22, "stone", 14); m.cyl((0, 0, .1), (0, 0, 2.75), .035, .03, "wood", 8); N_ = 16; R_ = [(0, 2.72), (.55, 2.56), (1.1, 2.3), (1.45, 2.05)]
+    for (r, z), (q, w), cs in zip(R_, R_[1:], (("cloth_red",), ("cloth_red", "petal_orange"), ("gold_cloth", "cloth_red"))):
+        for k in range(N_): a, b = k * 2 * pi / N_, (k + 1) * 2 * pi / N_; m.add([(r * math.cos(a), r * math.sin(a), z), (q * math.cos(a), q * math.sin(a), w), (q * math.cos(b), q * math.sin(b), w), (r * math.cos(b), r * math.sin(b), z)], [(0, 1, 2, 3)], cs[k % len(cs)])
+    for k in range(N_): a, b = k * 2 * pi / N_, (k + 1) * 2 * pi / N_; c = (a + b) / 2; m.add([(1.45 * math.cos(a), 1.45 * math.sin(a), 2.05), (1.47 * math.cos(c), 1.47 * math.sin(c), 1.88), (1.45 * math.cos(b), 1.45 * math.sin(b), 2.05)], [(0, 1, 2)], "cloth_red"); m.cyl((0, 0, 2.2), (1.4 * math.cos(a), 1.4 * math.sin(a), 2.06), .009, .009, "wood_dark", 4) if k % 2 == 0 else None; m.ball((1.28 * math.cos(c), 1.28 * math.sin(c), 2.19), (.035, .035, .03), "petal_yellow", 6, 4)
+    m.ball((0, 0, 2.78), (.06, .06, .08), "gold", 8, 6)
+@kind("palace_lamp")
+def _(m):      # street lamp with two round lights, gold and bronze
+    m.cyl((0, 0, 0), (0, 0, .3), .24, .18, "engine", 12); m.cyl((0, 0, .3), (0, 0, .42), .16, .1, "gold", 12); m.cyl((0, 0, .42), (0, 0, 3.3), .065, .05, "tyre", 10); [m.cyl((0, 0, z), (0, 0, z + .07), .1, .1, "gold", 10) for z in (.9, 2.3, 3.2)]; m.ball((0, 0, 3.42), (.09, .09, .14), "gold", 8, 6)
+    for e in (-1, 1): m.tube([(0, 0, 3.0), (e * .3, 0, 3.28), (e * .55, 0, 3.12), (e * .55, 0, 2.98)], .028, "gold", 1, 6); m.cyl((e * .55, 0, 2.92), (e * .55, 0, 2.99), .09, .05, "gold", 10); m.ball((e * .55, 0, 2.76), (.17, .17, .18), "lamp", 12, 8)
+@kind("code_desk")
+def _(m):      # desk of a programmer: two screens, keyboard, many cups of coffee
+    m.box((0, 0, .75), (2.7, .8, .06), "wood"); m.box((0, 0, .71), (2.66, .76, .03), "wood_dark"); [m.box((s * 1.2, 0, .36), (.1, .7, .7), "tyre") for s in (-1, 1)]; m.box((.9, 0, .5), (.5, .66, .4), "wood_dark"); [m.box((.9, -.335, .6 - k * .19), (.44, .012, .16), "wood") for k in (0, 1)]
+    for s in (-1, 1):
+        a = s * -.22; c, n = math.cos(a), math.sin(a); X = lambda u, v: (s * .62 + u * c - v * n, .18 + u * n + v * c); q = lambda u, v, z, d, mt: m.box((*X(u, v), z), d, mt, (0, 0, a)); q(0, .03, 1.3, (1.1, .05, .68), "tyre"); q(0, 0, 1.3, (1.04, .012, .62), "code_dark"); q(0, .06, .93, (.07, .05, .3), "engine"); q(0, .04, .79, (.34, .22, .02), "engine"); q(0, -.008, 1.545, (1.04, .01, .12), "lantern_gold" if s < 0 else "lantern_green")
+        for k in range(9): w = (.5, .3, .62, .22, .44, .56, .18, .36, .5)[(k + (s > 0) * 4) % 9]; q(-.47 + w / 2 + .07 * (k % 3), -.008, 1.44 - k * .05, (w, .01, .022), ("lantern_blue", "lantern_green", "lantern_pink", "lantern_white", "lantern_gold")[(k * 2 + (s > 0)) % 5] if "lantern_white" in MATS else LAN[k % 5])
+    m.box((0, -.18, .795), (.78, .24, .025), "tyre"); [m.box((-.35 + i * .058, -.25 + j * .05, .812), (.046, .038, .014), ("engine", "petal_orange")[(i, j) in ((0, 3), (12, 1))]) for i in range(13) for j in range(4)]; m.ball((.52, -.18, .8), (.04, .06, .025), "tyre", 8, 5); m.box((.52, -.18, .783), (.24, .22, .006), "code_dark")
+    for k, (x, y) in enumerate(((-1.15, -.12), (-1.0, .02), (-1.2, .1), (-.95, -.24))): m.cyl((x, y, .78), (x, y, .97), .038, .052, "glass" if k else "fur_brown", 10); m.cyl((x, y, .97), (x, y, .985), .055, .05, "petal_white", 10); m.cyl((x, y, .9), (x + .03, y, 1.08), .006, .006, "petal_red", 5); m.cyl((x, y, .85), (x, y, .91), .047, .05, "wood_pale", 10)
+    m.cyl((1.15, .1, .78), (1.15, .1, .8), .1, .1, "tyre", 12); m.tube([(1.15, .1, .8), (1.22, .16, 1.15), (1.02, .05, 1.38)], .014, "tyre", 1, 6); m.cyl((1.02, .05, 1.4), (.97, .0, 1.27), .05, .12, "petal_orange", 12); m.ball((.97, .0, 1.27), (.07, .07, .05), "lamp", 8, 5); [m.box((1.0, -.22, .79 + k * .03), (.26 - .02 * k, .2, .028), ("petal_blue", "petal_red", "petal_yellow")[k], (0, 0, .1 * k)) for k in range(3)]
+@kind("boat_cruise")
+def _(m):      # river boat with two decks and strings of lights. Front looks east (+x)
+    loft(m, [[(x, w * math.cos(t), z0 + (z1 - z0) * (.5 + .5 * math.sin(t))) for t in (k * 2 * pi / 14 for k in range(14))] for x, w, z0, z1 in ((-5.2, 1.0, .1, .95), (-4.8, 1.5, -.3, .98), (-2, 1.75, -.5, .9), (2, 1.75, -.5, .9), (4.4, 1.2, -.25, 1.05), (5.9, .2, .55, 1.3))], "coat_white"); rods(m, [(-5.1, -1.35, .7), (-2, -1.78, .62), (2, -1.78, .62), (4.4, -1.22, .78), (5.8, -.2, 1.1)], .05, "coat_wine"); rods(m, [(-5.1, 1.35, .7), (-2, 1.78, .62), (2, 1.78, .62), (4.4, 1.22, .78), (5.8, .2, 1.1)], .05, "coat_wine")
+    m.box((-.6, 0, .9), (8.0, 2.9, .08), "wood_pale"); m.box((-.8, 0, 1.75), (6.4, 2.2, 1.5), "lit_cream"); [m.box((-3.4 + k * .88, e * 1.11, 1.85), (.62, .03, .75), "window") for k in range(7) for e in (-1, 1)]; m.box((-.8, 0, 2.55), (7.4, 3.0, .1), "coat_wine"); [m.cyl((x, e * 1.4, 2.6), (x, e * 1.4, 4.2), .04, .04, "gold", 6) for x in (-4.2, -2.2, -.2, 1.8, 2.7) for e in (-1, 1)]; [rods(m, [(-4.3, e * 1.42, 3.2), (2.7, e * 1.42, 3.2)], .025, "gold", 5) for e in (-1, 1)]; khroof(m, -.8, 0, 4.2, 3.6, 7.6, .9, turn=1)
+    for e in (-1, 1): bulbs_(m, (-4.4, e * 1.6, 4.2), (2.9, e * 1.6, 4.2), 22, .2, .07); bulbs_(m, (2.9, e * 1.3, 4.1), (5.8, 0, 1.6), 10, .2, .06); bulbs_(m, (-4.5, e * 1.5, 2.5), (2.9, e * 1.5, 2.5), 22, .1, .06)
+    for k in range(4): m.cyl((-3.4 + k * 1.6, 0, 2.6), (-3.4 + k * 1.6, 0, 3.2), .28, .32, "cloth_red", 10)
+
+# ================= KHMER LIGHTS =================
+# Glowing lines and patterns from Khmer culture. They shine softly by day and glow at night (neon_ materials).
+for n, c in dict(neon_gold="#ffc23a", neon_amber="#ff8f2a", neon_rose="#ff4f94", neon_jade="#35e6a0", neon_sky="#3fb4ff", neon_violet="#a06bff", neon_milk="#fff0cf", neon_ruby="#ff3a3f").items():
+    if n not in MATS: mat(n, c)
+NEON = ["neon_gold", "neon_rose", "neon_jade", "neon_sky", "neon_violet", "neon_amber"]
+def line_(m, pts, c, r=.018, n=5): m.tube([Vector(p) for p in pts], r, c, 1, n)
+def curl(m, x, z, s, a0, e, c, y=0, r=.016, turns=1.35):
+    """One kbach curl: a line that rolls in like a young fern. e = 1 or -1: which side it rolls to."""
+    P = []; N_ = 11
+    for i in range(N_): u = i / (N_ - 1); a = a0 + e * u * turns * 2 * pi * .72; q = s * (1 - u) ** .8 * .62; P.append((x + s * .62 * math.cos(a0) - q * math.cos(a) + s * .0, y, z + s * .62 * math.sin(a0) - q * math.sin(a)))
+    line_(m, P, c, r)
+def kflame(m, x, z, h, w, c, c2=None, y=0, r=.018, e=0):
+    """A flame leaf drawn with one line, with a small one inside."""
+    L = [(x - w * .18, y, z), (x - w * .5, y, z + h * .30), (x - w * .34, y, z + h * .58), (x - w * .08 + e * w * .1, y, z + h * .80), (x + e * w * .30, y, z + h)]; Rr = [(x + w * .18, y, z), (x + w * .5, y, z + h * .30), (x + w * .34, y, z + h * .58), (x + w * .12 + e * w * .1, y, z + h * .80), (x + e * w * .30, y, z + h)]
+    line_(m, L, c, r); line_(m, Rr, c, r); c2 and h > .16 and kflame(m, x, z + h * .14, h * .50, w * .48, c2, None, y - .004, r * .8, e)
+def phka(m, x, z, s, c, c2, y=0, n=8, r=.016):
+    """A round flower (phka chan) with two rows of petals."""
+    for k in range(n):
+        a = k * 2 * pi / n; f = lambda q, d: (x + s * q * math.cos(a + d), y, z + s * q * math.sin(a + d)); line_(m, [f(.34, -.34), f(.78, -.28), f(1.0, 0), f(.78, .28), f(.34, .34)], c, r)
+        a += pi / n; line_(m, [f(.26, -.3), f(.50, -.22), f(.60, 0), f(.50, .22), f(.26, .3)], c2, r * .85)
+    line_(m, [(x + s * .2 * math.cos(a), y, z + s * .2 * math.sin(a)) for a in (i * 2 * pi / 10 for i in range(11))], c2, r); m.ball((x, y, z), (s * .09, r * 1.4, s * .09), c, 9, 6)
+@kind("kbach_panel")      # 1.6 x 1.0 m board with a glowing Khmer pattern, for walls, stages and shops. It looks to -y
+def _(m):
+    m.box((0, .03, .5), (1.6, .05, 1.0), "lacquer"); [m.box((0, .01, z), (1.66, .07, .05), "gold") for z in (.0, 1.0)]; [m.box((x, .01, .5), (.05, .07, 1.0), "gold") for x in (-.82, .82)]; phka(m, 0, .5, .30, "neon_gold", "neon_rose", -.02)
+    for e in (-1, 1):
+        curl(m, e * .34, .5, .30, pi / 2 * (1 - e) + e * .5, e, "neon_gold", -.02); curl(m, e * .34, .5, .30, pi / 2 * (1 - e) - e * .5, -e, "neon_gold", -.02); kflame(m, e * .64, .56, .34, .20, "neon_jade", "neon_gold", -.02, e=-e); T0 = m.T.copy(); m.T = T0 @ Matrix.Translation((0, 0, 1.0)) @ Matrix.Diagonal((1, 1, -1, 1)); kflame(m, e * .64, .56, .34, .20, "neon_jade", "neon_gold", -.02, e=-e); m.T = T0
+def crown(m, x, z, w, h, n, y=0, cols=("neon_gold", "neon_rose", "neon_jade")):
+    """A row of flame leaves, highest in the middle, like the front of a pagoda roof."""
+    for i in range(n): u = -1 + 2 * i / (n - 1); kflame(m, x + u * w / 2, z + h * .9 * (1 - abs(u)) ** 1.1, h * (.34 + .30 * (1 - abs(u))), w / n * 1.15, cols[i % len(cols) if False else (abs(i - n // 2)) % len(cols)], "neon_milk", y, .02, e=-.5 * u)
+    for s_ in (-1, 1): line_(m, [(x + s_ * w / 2 * 1.06, y, z - .02), (x + s_ * w / 4, y, z + h * .42), (x, y, z + h * .88)], "neon_amber", .026)
+@kind("kbach_crown")      # glowing roof front, 3 m wide, to put above a door, a stage or a gate
+def _(m): crown(m, 0, .1, 2.8, .95, 11); phka(m, 0, .42, .26, "neon_rose", "neon_gold"); line_(m, [(-1.6, 0, .06), (0, 0, .06), (1.6, 0, .06)], "neon_gold", .03); [curl(m, e * .42, .30, .34, pi / 2 * (1 - e) + e * .35, e, "neon_jade") for e in (-1, 1)]
+@kind("naga_light")      # a naga drawn with light, 2.4 m high, for both sides of a gate
+def _(m):
+    m.box((0, .1, .09), (.9, .5, .18), "stone"); m.box((0, .1, .2), (.8, .42, .05), "gold"); line_(m, [(-.16, 0, .22), (-.30, 0, .7), (-.2, 0, 1.1), (-.62, 0, 1.5), (-.60, 0, 1.95), (0, 0, 2.38)], "neon_gold", .03); line_(m, [(.16, 0, .22), (.30, 0, .7), (.2, 0, 1.1), (.62, 0, 1.5), (.60, 0, 1.95), (0, 0, 2.38)], "neon_gold", .03)
+    for k in range(5): z = .34 + k * .17; w = .2 + .05 * math.sin(k); line_(m, [(-w, -.01, z), (0, -.03, z - .05), (w, -.01, z)], "neon_jade", .016)
+    for k, (x, z, s) in enumerate(((-.42, 1.55, .85), (-.24, 1.82, .95), (0, 1.98, 1.15), (.24, 1.82, .95), (.42, 1.55, .85))): kflame(m, x, z, .26 * s, .15 * s, "neon_rose", "neon_milk", -.02, .014, e=.4 * (x < 0) - .4 * (x > 0)); line_(m, [(x * .25, -.02, 1.12), (x * .8, -.02, z - .2), (x, -.02, z)], "neon_jade", .018); [m.ball((x + q * .03, -.03, z + .07), (.016, .012, .016), "neon_sky", 6, 4) for q in (-1, 1)]
+    phka(m, 0, 1.35, .13, "neon_gold", "neon_rose", -.03, 7, .010)
+def boathull(m, L, W, c, trim):
+    n = 14; f = lambda t: (W * (1 - abs(t) ** 2.6) ** .7 + .03, .34 + .55 * abs(t) ** 3.2)
+    for i in range(n):
+        a, b = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; (wa, za), (wb, zb) = f(a), f(b); A, B = a * L / 2, b * L / 2
+        for e in (-1, 1): flat_(m, [(A, e * wa, za), (B, e * wb, zb), (B, e * wb * .45, zb - .42), (A, e * wa * .45, za - .42)], c); flat_(m, [(A, e * (wa + .02), za + .05), (B, e * (wb + .02), zb + .05), (B, e * (wb + .02), zb - .07), (A, e * (wa + .02), za - .07)], trim)
+        flat_(m, [(A, -wa * .8, za - .2), (B, -wb * .8, zb - .2), (B, wb * .8, zb - .2), (A, wa * .8, za - .2)], "wood_pale")
+@kind("prateep")      # illuminated boat of the Water Festival (bondet pratip), 9 m long: a light picture with a temple, nagas and flowers. It looks to -y
+def _(m):
+    boathull(m, 9.0, .9, "lacquer", "gold"); m.box((0, 0, .46), (7.2, 1.3, .08), "wood_dark"); m.box((0, .1, 1.05), (6.6, .08, 1.1), "beast_hoof" if "beast_hoof" in MATS else "black"); [m.cyl((x, .2, .4), (x, .2, (4.2, 3.3, 1.9, 1.5)[abs(x)]), .04, .03, "wood_dark", 6) for x in (-3, -2, -1, 0, 1, 2, 3)]
+    for z, c in ((.56, "neon_gold"), (.66, "neon_ruby")): line_(m, [(-3.9, -.02, z + .34), (-3.2, -.02, z), (0, -.02, z - .02), (3.2, -.02, z), (3.9, -.02, z + .34)], c, .028)
+    for i in range(9): phka(m, -2.8 + i * .7, 1.08, .26, NEON[i % 6], "neon_milk", -.02, 7, .014)
+    line_(m, [(-3.3, -.02, 1.52), (0, -.02, 1.52), (3.3, -.02, 1.52)], "neon_gold", .028)
+    for x, h, w in ((0, 2.5, 1.15), (-1.25, 1.8, .9), (1.25, 1.8, .9)):      # three towers of a temple
+        for k in range(5): u = k / 5; z = 1.56 + h * .78 * u; r = w / 2 * (1 - u ** 1.5 * .9); line_(m, [(x - r, 0, z), (x, -.01, z - .03), (x + r, 0, z)], "neon_gold" if k % 2 == 0 else "neon_amber", .024); [line_(m, [(x + s * r, 0, z), (x + s * r * 1.04, 0, z + h * .08), (x + s * w / 2 * (1 - ((k + 1) / 5) ** 1.5 * .9), 0, z + h * .156)], "neon_gold", .024) for s in (-1, 1)]; k < 4 and kflame(m, x, z + .03, h * .15, r * .7, "neon_rose", None, -.02, .014)
+        kflame(m, x, 1.56 + h * .76, h * .30, w * .26, "neon_milk", "neon_gold", 0, .02)
+    for e in (-1, 1): line_(m, [(e * 2.0, 0, 1.6), (e * 2.7, 0, 1.75), (e * 3.3, 0, 1.55), (e * 3.9, 0, 1.3), (e * 4.25, 0, 1.75), (e * 4.1, 0, 2.3), (e * 4.35, 0, 2.55)], "neon_jade", .034); [kflame(m, e * (2.3 + .32 * k), 1.72 - .03 * k, .34, .2, "neon_rose", None, 0, .014, e=e) for k in range(5)]; [kflame(m, e * (4.02 + .16 * k), 2.30 + .05 * k, .36, .15, "neon_gold", None, -.01, .014, e=e) for k in range(3)]; m.ball((e * 4.18, -.03, 2.38), (.03, .02, .03), "neon_sky", 6, 4)
+@kind("star_khmer")      # big star lamp with a flower inside, 1.5 m, on a pole
+def _(m):
+    m.cyl((0, 0, 0), (0, 0, 2.4), .035, .03, "gold", 7); m.cyl((0, 0, 0), (0, 0, .1), .2, .16, "gold", 10); c = 3.05; P = [(.72 * (1 if k % 2 == 0 else .42) * math.sin(k * pi / 5), 0, c + .72 * (1 if k % 2 == 0 else .42) * math.cos(k * pi / 5)) for k in range(10)]
+    for k in range(10): line_(m, [P[k], tuple((a + b) / 2 for a, b in zip(P[k], P[(k + 1) % 10])), P[(k + 1) % 10]], NEON[(k // 2) % 5], .024)
+    phka(m, 0, c, .24, "neon_gold", "neon_milk", 0, 8, .012); [line_(m, [(x, 0, c - .55), (x * 1.1, .02, c - .8), (x * .9, 0, c - 1.05)], "neon_gold", .010) for x in (-.36, -.3, .3, .36)]
+def outline(m, pts, c="neon_gold", gap=.55, r=.055):
+    """Small lamps along a line, like the lights on the palace on a festival night."""
+    for a, b in zip(pts, pts[1:]): a, b = Vector(a), Vector(b); n = max(1, round((b - a).length / gap)); [m.ball(a.lerp(b, k / n), (r, r, r), c, 5, 3) for k in range(n)]

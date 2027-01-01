@@ -8,7 +8,7 @@ One 3D Khmer village and town for many stories. **For a normal story, do not wor
 | `assets/village.glb` | The copy the video tool reads. Export again after a change in Blender |
 | `build_village.py` | Built the first map. Do not run it with `--force` once the map has been changed: it replaces everything |
 | `parts.py` | The parts library: every reusable decoration, once, with a name |
-| `additions/` | What was added, in order: `01_town`, `02_rooms`, `03_decor`, `04_life`, `05_shops_and_rooms` (each shop and room has its own architecture), `06_homes` (poor, middle and very rich family). Already in the map, do not run them again |
+| `additions/` | What was added, in order: `01_town`, `02_rooms`, `03_decor`, `04_life`, `05_shops_and_rooms` (each shop and room has its own architecture), `06_homes` (poor, middle and very rich family), `07` to `10` (see Limits), `11_vehicles_trees`, `12_new_year`, `13_flower_garden`, `14_animals`, `15_khmer_lights`. Already in the map, do not run them again |
 | `add_to_village.py` | Adds new things and keeps the rest. Saves the old map in `drafts/` first |
 | `village.js` | Loads the map: light, sky, drawn lines, Khmer signs, camera path |
 | `people.js` | The flat stick people: `dara`, `mae` |
@@ -67,6 +67,9 @@ The town is east of the river (x = 106 to 300). The rooms stand at y = 400.
 - `08_gravity.py` gives a cord or a post to everything that hung in the air. Run it again after big changes (rename its `gravity_rods` first).
 - `10_photo_bridge.py` is the photo bridge (37 m) in place of the old one, x 36 to 73, y 0. Places: `bridge, bridge_gate, bridge_umbrellas, bridge_flowers, bridge_heart, bridge_swing, bridge_view`. `bridge_view` is the photo deck at the pier, with the whole middle of the bridge behind the people.
 - `09_parts_store.py` keeps one of every new part far away at (900, 900), so stories can use it.
+- `12_new_year.py`: festival square (west, x -88) and palace (east, x 300 to 412). `13_flower_garden.py`: lake at (-106, -46), pavilion, tulips, seven-headed nagas at the pagoda steps. `15_khmer_lights.py`: lamps on the roofs and light boats.
+- `14_animals.py`: the body pieces of the animals stand far away at x 1100. An animal lives where there is a mark `zoo_<animal>_<number>`, for example `zoo_cow_07`. Add a mark to add an animal.
+- `village.glb` is 64 MB. GitHub stops at 100 MB, so remove heavy things before you add many more.
 - The doors of the houses do not lead inside. Rooms are separate places.
 - Check the camera path with many stills. It can fly through walls and trees.
 - To make `map.png` again, copy this folder to a temporary place, rename `map-page.txt` to `index.html` there, and take a snapshot.

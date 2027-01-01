@@ -5,6 +5,7 @@
 It stops if village.blend exists, so nobody's hand-made changes are lost. To add things later,
 use add_to_village.py. Units are metres. +y is north, +x is east (the river side).
 """
+import re
 import bpy, math, os, sys, random
 import numpy as np
 from mathutils import Matrix, Vector, Euler
@@ -472,7 +473,36 @@ def things():
 
 def export():
     for o in bpy.context.scene.objects: o.select_set(False)
-    bpy.ops.export_scene.gltf(filepath=GLB, export_format="GLB", export_yup=True, export_apply=False, export_lights=False, export_cameras=False, export_animations=False)
+    bpy.ops.export_scene.gltf(filepath=GLB, export_format="GLB", export_yup=True, export_apply=False, export_lights=False, export_cameras=False, export_animations=False); shrink(GLB)
+def shrink(path):
+    """Makes the map file about half as big: directions are kept as small numbers, and paint positions only where there is a picture or a sign."""
+    import json, struct, numpy as np
+    b = open(path, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); data = b[28 + n:]; A, V, mats = j["accessors"], j["bufferViews"], j.get("materials", []); small, unused, kept = set(), set(), set()
+    for m in j["meshes"]:
+        for p in m["primitives"]:
+            a = p["attributes"]; small.add(a["NORMAL"]) if "NORMAL" in a else None; mt = mats[p["material"]] if "material" in p else {}; uv = a.get("TEXCOORD_0")
+            if uv is None: continue
+            if "sign" in m["name"] or "baseColorTexture" in mt.get("pbrMetallicRoughness", {}) or re.match(r"water|fall|flow|pool|screen", mt.get("name", "")): kept.add(uv)
+            else: unused.add(uv); del a["TEXCOORD_0"]
+    unused -= kept; out = bytearray(); views = []
+    def put(raw, target=None):
+        while len(out) % 4: out.append(0)
+        v = dict(buffer=0, byteOffset=len(out), byteLength=len(raw)); v.update({"target": target} if target else {}); out.extend(raw); views.append(v); return len(views) - 1
+    img = {i["bufferView"] for i in j.get("images", []) if "bufferView" in i}; raw = lambda k: data[V[k].get("byteOffset", 0):V[k].get("byteOffset", 0) + V[k]["byteLength"]]; order = [i for i in range(len(A)) if i not in unused]; new = {o: k for k, o in enumerate(order)}
+    for i in order:
+        a = A[i]; r = raw(a["bufferView"]); t = V[a["bufferView"]].get("target")
+        if i in small: q = np.frombuffer(r, "<f4").reshape(-1, 3); z = np.zeros((len(q), 4), "i1"); z[:, :3] = np.clip(np.round(q * 127), -127, 127); r = z.tobytes(); a.update(componentType=5120, normalized=True); a.pop("min", None); a.pop("max", None)
+        a["bufferView"] = put(r, t); a.pop("byteOffset", None)
+        if i in small: views[-1]["byteStride"] = 4
+    for im in j.get("images", []): im["bufferView"] = put(raw(im["bufferView"]))
+    j["accessors"] = [A[i] for i in order]
+    for m in j["meshes"]:
+        for p in m["primitives"]:
+            p["attributes"] = {k: new[v] for k, v in p["attributes"].items()}
+            if "indices" in p: p["indices"] = new[p["indices"]]
+    while len(out) % 4: out.append(0)
+    j["bufferViews"] = views; j["buffers"] = [{"byteLength": len(out)}]; e = set(j.get("extensionsUsed", [])) | {"KHR_mesh_quantization"}; j["extensionsUsed"] = sorted(e); j["extensionsRequired"] = sorted(set(j.get("extensionsRequired", [])) | {"KHR_mesh_quantization"}); t = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode(); t += b" " * (-len(t) % 4)
+    open(path, "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(t) + len(out)) + struct.pack("<II", len(t), 0x4E4F534A) + t + struct.pack("<II", len(out), 0x004E4942) + out)
 
 if __name__ == "__main__":
     if os.path.exists(BLEND) and "--force" not in sys.argv: sys.exit("village.blend is already here. Use add_to_village.py to add things.")
