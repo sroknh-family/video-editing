@@ -49,7 +49,7 @@ To continue a story from another person, write:
 
 > Get the newest version from GitHub and continue the story lost-phone.
 
-Only one person works on a story at a time. Tell the group first.
+If two people change the same story, the AI fixes it. If both changed the same lines, it keeps both as two stories, for example `lost-phone` and `lost-phone-b`. It is still better if one person works on a story at a time, so tell the group first.
 
 **Switch on automatic saving (one time, one computer).** You need a GitHub login with Write permission. Write this to the AI:
 
@@ -105,7 +105,7 @@ Say what you want in plain words. The AI combines the saved parts, so nothing ne
 
 ## The map grows with your videos
 
-Every video is filmed inside the shared village and town map. If your idea needs a new shop, stall, home or hangout that is not on the map yet, the AI adds it for good (using an empty building or clear open land, with a Khmer sign and people who work there — no Blender needed). After that, every future video and the walk page below have it too.
+Every video is filmed inside the shared village and town map. If your idea needs a new shop, stall, home or hangout that is not on the map yet, the AI adds it for good (using an empty building or clear open land, with a Khmer sign and people who work there — no Blender needed). After that, every future video and the walk page below have it too. No GitHub account? The new place is inside the `.story.json` file you send after "done", and your teammate's AI puts it on the shared map.
 
 ## Walk around the map
 

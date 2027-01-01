@@ -13,7 +13,7 @@ If they say "make the waiting videos", run `python3 tools/story.py make-waiting`
 
 ## 0. Pull first
 
-Follow "Git and the team" in `AGENTS.md` (`git status`, `git fetch`, `git pull --ff-only` if clean) and read `PROGRESS.md`.
+Follow "Git and the team" in `AGENTS.md` (`python3 tools/save_story.py --get`; it fixes conflicts by itself, so do not ask about them) and read `PROGRESS.md`.
 
 ## 1. Choose the story and check the map
 

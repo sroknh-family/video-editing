@@ -17,7 +17,8 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 - New: `tools/save_story.py` (off on every computer until someone runs it with `--on`), one file to hand over a story (`--pack` and `--open`), rules in `AGENTS.md` and the daily-video skill, section 5 in `docs/TEAM-GUIDE.md`.
 - Checked on a Mac with copies and a pretend GitHub: off, on, two people writing in `PROGRESS.md` (both lines stay), two people changing the same story (nothing replaced, it stops), no permission, then saving again, wrong folder, deleted file. One-file handover: new story, continued story, same file twice, both people changed it (it stops), and a wrong file.
-- Not checked: Windows, the real GitHub login on the teammate's computer, and an agent doing the whole "done" routine.
+- **Conflicts are fixed without asking** (Songha: "don't ask them. just prepare fix everything for them. their job is just tell u the story"). `--get` replaces `git pull`. Checked with pretend computers: different scenes joined, same lines kept as two stories, same new story name, two shops in one building, two places with one name, unsaved tool changes, a dropped file, GitHub refusing and saving later, Windows line ends, one worker in two shops (the tool tells the AI to repair it), a story that comes back to the person who sent it. A new shop inside a handed-over file also reached the shared map. Saved to GitHub main on 1 January 2027, when Songha asked.
+- Not checked: Windows, the real GitHub login on the teammate's computer, and a real file dropped into Claude Code. The "done" routine was done once on Songha's Mac with Ah Leap's story (`note.md` is in its folder).
 - Everyone works on `main` only (Songha, 1 January 2027).
 - Saved to GitHub main on 1 January 2027, when Songha asked.
 - Next: switch it on at that teammate's computer, and give their GitHub account Write permission.
