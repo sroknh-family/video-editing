@@ -22,6 +22,41 @@ Sroknh's content feels like **Cambodian youth culture**, not a rental advertisem
 
 Extra studio characters kept in `puppet.js` / 3D village cast: `songha` (Sroknh orange team member), `grandma` (elderly homeowner / យាយ), `teacher` (អ្នកគ្រូ), `mc` (festival announcer), `auntie`, `sophea`.
 
+## Who lives where (the living world)
+
+Stories must keep these facts. When a person is not in the story, the kit shows them in the background at this place and hour. Source: `projects/_story-kit/world.js`; change it there first.
+
+| Person | Home | Work | Family | Day | Sunset | Night |
+|---|---|---|---|---|---|---|
+| `songha` | village_house | helps Sroknh, always on his phone | son of mae, grandson of grandma and grandpa | cafe_terrace | village | night_market |
+| `mae` | village_house | cooks, sells noodles in the morning | mother of songha and kid | noodle_stall | village_house | village_house |
+| `grandma` | village_house | grows flowers | mother of mae, wife of grandpa | village | village_house | village_house |
+| `grandpa` | village_house | retired, drinks tea with everyone | husband of grandma | coffee_shop | big_tree | village_house |
+| `kid` | village_house | pupil at the village school | little sister of songha | school | playground | village_house |
+| `kidboy` | poor_house | pupil, collects cans after school | son of farmer and seller | school | football | poor_house |
+| `farmer` | poor_house | grows rice | husband of seller, father of kidboy | rice_field | poor_house | poor_house |
+| `seller` | poor_house | sells cakes at the market | wife of farmer, mother of kidboy | cake_stall | market_inside | night_market |
+| `uncle` | middle_house | sells fruit, owns the rooms for rent | husband of auntie, father of lina | fruit_stall | rooms_for_rent | night_market_gate |
+| `auntie` | middle_house | sells fish, knows all the news | wife of uncle, mother of lina | fish_stall | middle_house | middle_house |
+| `lina` | middle_house | university student | daughter of uncle and auntie | university | riverside | night_market |
+| `nita` | rooms_for_rent | university student, best marks | from the province, friend of lina | university_gate | book_shop | rooms_for_rent |
+| `dara` | rooms_for_rent | new university student | from the province, his mother calls every day | university_steps | tea_shop | rooms_for_rent |
+| `student` | rooms_for_rent | student, part-time at the tea shop | roommate of dara | university | tea_shop | street |
+| `meng` | rooms_for_rent | says he has a business | friend of dara and bro | phone_shop | football | night_market |
+| `bro` | rooms_for_rent | office worker who wants to look rich | friend of meng | clothes_shop | rich_gate | night_market_gate |
+| `hour` | river_house | best friend of songha, always has an idea | lives with his uncle driver | pier | bridge | night_market |
+| `driver` | river_house | drives a tuktuk | uncle of hour | bus_station | petrol_station | street |
+| `boss` | rich_house | owns the office and the mart | father of sophea | rich_steps | rich_house | rich_steps |
+| `sophea` | rich_house | sells clothes online | daughter of boss, friend of lina | clothes_shop | cafe_terrace | rich_house |
+| `guard` | village | guards the gate of the rich house | friend of driver | rich_gate | rich_gate | rich_gate |
+| `teacher` | village | teaches at the village school | sister of doctor | school | book_shop | home |
+| `doctor` | street | doctor | brother of teacher | hospital | pharmacy | hospital |
+| `nurse` | street | nurse | cousin of barista | hospital | hospital | pharmacy |
+| `barista` | rooms_for_rent | makes coffee in town | cousin of nurse | town_coffee | town_cafe | town_cafe |
+| `waiter` | rooms_for_rent | serves noodles | works for chef | noodle_shop | noodle_shop | night_market |
+| `chef` | street | owns the noodle shop | boss of waiter | noodle_shop | noodle_shop | night_market_gate |
+| `mc` | street | speaks at weddings and festivals | old friend of uncle | wedding | wedding_stage | night_market |
+
 ## Reusable youth-culture props (`PROPS` in `puppet.js`)
 
 - `suitcase`, `phone`, `noodles` (instant noodle cup + chopsticks), `coffee` (iced coffee), `book` (textbook), `riceBag` (provincial rice sack), `rooster`, `speaker`, `burst`, `note`.

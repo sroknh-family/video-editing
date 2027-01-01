@@ -8,9 +8,11 @@ Make and edit Khmer videos by telling an AI agent what you want.
 2. Say what you want, in Khmer or English. For example: *"Make a 30-second scary story for TikTok about an old well. Use the scary narrator."*
 3. Check each step below before the AI continues.
 
-## Daily video
+## Story video: one message, one finished file
 
-Say **"make me a video"**. The AI looks for a trend and shows three funny ideas. You choose one, approve the Khmer script, and get a finished cartoon video with moving characters.
+Write your story idea, or only **"make me a video"**. You get one finished video in `output/` with voices and music. New teammates: read [docs/TEAM-GUIDE.md](docs/TEAM-GUIDE.md).
+
+The 3D village and town, 78 places with a mountain area, 30 people with voices, homes and jobs, 232 parts and 27 ready sets are saved in `projects/_story-kit/` and `projects/_village-map/`. A normal laptop can be used too.
 
 Paste popular posts into [docs/STORIES.md](docs/STORIES.md). The AI cannot reliably see what is viral on Facebook by itself.
 
@@ -41,7 +43,7 @@ Give feedback with times: *"At 0:12, make the text bigger."*
 |---|---|
 | `input/` | Your clips, photos and music. The AI never changes them. |
 | `references/` | Videos whose style you like, with a `style.md` for each |
-| `projects/` | One folder per video. Copy `_template` to start, `_motion-template` for moving characters, or `_village-map` for stories in the 3D village. |
+| `projects/` | One folder per video. Stories are started by `tools/story.py new`. Copy `_template` for other videos. |
 | `voices/` | Saved narrators |
 | `output/` | Finished videos |
 | `remotion/`, `tools/` | Code and AI models |
@@ -51,6 +53,8 @@ Give feedback with times: *"At 0:12, make the text bigger."*
 
 ## More help
 
+- [docs/TEAM-GUIDE.md](docs/TEAM-GUIDE.md): how a teammate makes a video with one message
+- [projects/_story-kit/README.md](projects/_story-kit/README.md): how a story file is written
 - [docs/GUIDE.md](docs/GUIDE.md): giving references, the AI workflow, and how editing works
 - [docs/STORIES.md](docs/STORIES.md): trend links, ideas, and stories already made
 - [docs/SETUP.md](docs/SETUP.md): installing the tools, and commands

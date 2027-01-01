@@ -17,8 +17,10 @@ A studio for editing videos, generating designed videos, and making Khmer voice-
 ## Approval
 
 - `PROGRESS.md` records what the user has approved. Ask before installing more tools or building more than that.
-- When the user says "make me a video", or for any daily video, follow `.agents/skills/daily-video/SKILL.md`. It needs two approvals: the idea and the Khmer script.
-- For any other video, follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step.
+- **One message, one finished video.** When anyone gives a story idea or says "make me a video", follow `.agents/skills/daily-video/SKILL.md` to the end without stopping for approval. Give back only one file, finished, with voices and music. The user decided this on 1 January 2027.
+- Name it `output/YYYY-MM-DD-short-english-name.mp4`, and `-v2`, `-v3` for changes. No drafts, parts or extra versions in `output/`.
+- After giving it, ask them to listen and to check the Khmer before posting.
+- For a video that is not a story (editing a clip, a guide, a poster), follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step.
 - Update the status in `brief.md` after each step.
 - Ask before using a paid service or uploading the user's media anywhere.
 
@@ -64,7 +66,11 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 |---|---|
 | Cutting, joining, sound, export | FFmpeg |
 | Titles, animation, all Khmer text | HyperFrames by default. Use Remotion if the user asks. One per video. |
-| Moving characters | The puppet kit in `projects/_motion-template/`. Do not make story videos from still pictures with only a zoom. |
+| Story videos | The story kit: `tools/story.py` and `projects/_story-kit/`. The agent writes only `story.json`. Do not make story videos from still pictures with only a zoom. |
+| People | 2D drawings (white faces, black lines) in the 3D world. 3D people only if the user asks. |
+| Things to use again | Every decoration is a named part in `projects/_village-map/parts.py`, usable in any story with `props`. Add new things there, not in one project. |
+| Normal laptops | Light mode, or leave the story WAITING for the strong computer (`tools/story.py make-waiting`). Keep it working without Blender. |
+| Old puppet kit | `projects/_motion-template/`. Only for changing older videos. |
 | 3D places and flying camera | The village map in `projects/_village-map/`. Read its `MAP.md`. Add to the map with `add_to_village.py`, and never rebuild it over someone's changes. |
 | Speech to text, English | whisper.cpp. It fails on Khmer. |
 | Speech to text, Khmer | `tools/khmer_transcribe.py` (Krama v3). See `docs/MODELS.md`. |

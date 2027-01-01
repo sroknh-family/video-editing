@@ -3,9 +3,21 @@
 Every agent reads this first and updates it after each finished step.
 
 **Last updated:** 1 January 2027, by Claude Code
-**Stage:** Part 3 of the palace story, *Songha Waits*, is finished as v1. Waiting for the user to watch and listen.
+**Stage:** The story kit is ready: one message makes one finished video. Waiting for the user to watch the sad music video.
 
 ## Next step
+
+Story kit (Claude Code): user listens to `output/2027-01-01-the-last-time-v2.mp4` (sad music video with the real song "Why" by Tena). The user said on 1 January 2027 that Tena agreed to the use of the song. v2 is the one to post.
+
+- Done: `projects/_story-kit/` (30 people, 78 places, 232 parts, 27 sets), `tools/story.py`, `docs/TEAM-GUIDE.md`, `daily-video` skill, labelled pictures in `projects/_story-kit/pictures/`.
+- Map: additions 01 to 09 are in the real map: shops, rooms, 3 family homes, mountains with flowing water, gravity fixes, the building set. Backups in `projects/_village-map/drafts/`. `village.glb` was 59 MB (GitHub warns above 50 MB, limit 100 MB).
+- Parts combine: colour, row, circle, grid, stacking, hanging, floating (`build.js`, `sets.js`). Living world: `world.js`, `life.js`.
+- Sad video: v1 has new music from the kit. v2 has the song "Why" by Tena from 1:38 to 2:37, because the user said "use tena music" on 1 January 2027; the scenes change on the song's beat. The user confirmed on 1 January 2027 that Tena agreed (the user's word; no written copy is saved here). The song stays in `references/2027-01-01-why-tena/`, not in Git. v2 checked: 58.8 s, 1080x1920, 30 fps, -13.3 LUFS, no black or silent parts, pictures looked at. Nobody has listened.
+- Photo bridge, 1 January 2027: the user asked for a longer, decorated river bridge that is good for photos from every angle. `additions/10_photo_bridge.py` is in the real map (backup `drafts/village-before-20270101-1043*.blend`). 7 places (`bridge`, `bridge_gate`, `bridge_umbrellas`, `bridge_flowers`, `bridge_heart`, `bridge_swing`, `bridge_view`), 16 new parts, 5 new sets, pictures `bridge-day.jpg`, `bridge-night.jpg`, `parts-3.jpg`. Checked: pictures by day, sunset and night, walked across in the browser. The name on the gate «ស្ពានស្នេហ៍» (Love Bridge) was confirmed by the user on 1 January 2027. `village.glb` is now 67 MB. Videos made before this show the old bridge.
+- GitHub: on 1 January 2027 the user asked to push everything to main: the map, the story kit, the cast voices, the guides and the two stories. Not in Git: finished videos (`output/`), songs, downloaded videos, the user's own voice recordings.
+- Walk in the map: `python3 tools/walk.py`, then http://localhost:8123 (`projects/_story-kit/walk.html`, `walk.js`). Checked: all 72 places can be walked in, jump, run, night, fly, one room. Not checked on Windows or a weak laptop.
+- Checked: stills of all places, people, parts and sets. Not checked: nobody has listened; not tried on a real weak laptop or Windows; Khmer shop signs and titles not confirmed. The fish sauce video was not remade with the new world; use its `-v2`, not the first file.
+- User decisions, 1 January 2027: one message gives one finished file with music; 2D people by default; everything is a part that combines; normal laptops must work; shops, rooms and homes recognisable at once; nature follows real rules; people live in the world.
 
 New Year 2027 boat video (Claude Code): user watches and listens to `output/2027-01-01-new-year-boat-v1.mp4` (15.0 s, 1080x1920, 30 fps, -14.6 LUFS), then posts it or asks for v2. Script approved. FFprobe, black/frozen/silence checks, stills and Khmer read-back passed. Not listened to by a person. Small known faults are in its `brief.md`. Not on GitHub yet.
 

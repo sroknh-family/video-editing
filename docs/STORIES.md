@@ -35,6 +35,8 @@ Pure Cambodian youth culture — not every episode mentions renting.
 
 | Date | Story | Main joke |
 |---|---|---|
+| 1 Jan 2027 | The last time «លើកចុងក្រោយ» (sad music video, no words) | Not a joke: Dara loses Lina to Bro, and lets her go with lotus lights on the lake |
+| 1 Jan 2027 | One bottle of fish sauce «ទឹកត្រីមួយដប» (first story-kit test) | Mae sends Songha for fish sauce, he comes home with a flower instead; grandma says grandpa did the same for 30 years |
 | 28 Dec 2026 | Uncle Mao and the rooster (moving cartoon v2) | He sells his noisy rooster, and it ends up closer to his window |
 | 29 Dec 2026 | Phnom Penh room hunt (still-art v1 & moving puppet cartoon v1) | Tiny room, false photos + giant tokay gecko, fifth floor, strict landlord, then `sroknh.com` |
 | 29 Dec 2026 | Sroknh team mission — Built with care (`sroknh.com`) | 2 AM tiny-button hook, lonely grandma + homesick provincial student, Ah Songha stomach-growl gag, then direct connection on `sroknh.com` |

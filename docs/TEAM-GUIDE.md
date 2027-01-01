@@ -1,0 +1,74 @@
+# Team guide: make a video with one message
+
+You write the idea. The AI does everything else and gives you **one finished video with voices and music**.
+
+## 1. Open
+
+Open this folder in Claude Code or Antigravity.
+
+## 2. Write one message
+
+> Make a funny video. Songha goes to the night market to buy one skewer, but he forgot his money. Lina is watching.
+
+Khmer is fine too. Good to say: **who**, **where**, **what goes wrong**, and **the ending** if you know it. If you only write "make me a video", the AI chooses a story.
+
+More examples:
+
+> Make a video: Mae calls Dara at university. He says he is studying, but he is at karaoke.
+
+> Make a sad and sweet video about grandpa waiting at the bus station for his grandson. Sunset, calm music.
+
+> Make a New Year video on the river at night with fireworks. Six friends.
+
+> Make the same video again, but at the school, and Mae is angrier.
+
+## 3. Get one file
+
+It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If you ask for a change, you get `2027-01-05-lost-phone-v2.mp4`. Use the newest number.
+
+## 4. Before you post
+
+- Watch it once **with sound**. The AI cannot hear.
+- Read the Khmer. The AI can make spelling and wording mistakes.
+- You post it. The AI never posts.
+
+## Who and where
+
+| | |
+|---|---|
+| People | `projects/_story-kit/pictures/people.jpg` |
+| Places | `projects/_story-kit/pictures/places.jpg` |
+| Things to put in a scene | `projects/_story-kit/pictures/parts.jpg`, `parts-2.jpg` and `parts-3.jpg` |
+| Ready sets (wedding, shop, birthday...) | `projects/_story-kit/pictures/sets.jpg` |
+
+For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart), `bridge_swing` (swing), `bridge_umbrellas`, `bridge_flowers` (flower tunnel), `bridge_gate`, `bridge` (golden pavilion), `bridge_view` (the bridge seen from the water). Just write "on the bridge, at the flower heart, at night".
+
+Homes show money at once: `poor_house` (palm leaves), `middle_house` (old wooden house on posts), `rich_house` (big wooden mansion with gate and fountain). Just write "a very rich family" and the AI uses the right one.
+
+People are 2D drawings in a 3D world. Say "3D people" if you want the other style.
+
+## My laptop is not strong
+
+That is fine. Write your message the same way. If your laptop cannot make the video, the AI checks your story and marks it **WAITING**. Say "save it to GitHub". On the strong computer, someone says **"make the waiting videos"**.
+
+## Not allowed
+
+Politics, religion, the royal family, borders, disasters, real people, sad public events, and other pages' stories, characters or songs.
+
+## Mix things like toy blocks
+
+Say what you want in plain words. The AI combines the saved parts, so nothing new must be drawn. Examples:
+
+- "A birthday at the lake at night, with `lotus_water` and `birthday`, all balloons blue."
+- "Build a small flower shop in the village: `small_shop`, 4 pink flower baskets in a row, red lanterns."
+- "A sad dinner for two: round table, two bowls of noodles, light strings behind."
+
+## Walk around the map
+
+Run this, then open http://localhost:8123 in your browser:
+
+```bash
+python3 tools/walk.py
+```
+
+Choose a place, a person and the time of day at the top. Walk with W A S D or the arrows, run with Shift, jump with Space, look with the mouse, fly with F. Slow laptop? Open http://localhost:8123/?quality=600. Only your own computer can open the page. Stop it with Ctrl+C.
