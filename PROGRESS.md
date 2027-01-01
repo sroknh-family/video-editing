@@ -13,6 +13,16 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**Windows support and Longheng's two stories (from a teammate's computer, joined by Claude Code, 1 January 2027).** Came as the first real `.work.json` file, so `--pack-all` works on Windows.
+
+- Windows: `tools/story.py`, `listen.py` and `shots.mjs` find the Windows voice tools, print Khmer, and choose a fast graphics mode. Steps are in `docs/SETUP.md`. On a Mac nothing should change.
+- New: character `longheng` (2D and 3D, voice `funny-a`), place `badminton_court`, stories `2027-01-01-remork-lotus-pond` and `2027-01-01-longheng-japanese-badminton`. The teammate's file says the real person gave permission.
+- Fixed here: living grass grew through the floor of new places (`map.js`).
+- **People are always 2D** (Songha: "don't make the characer 3d please put the rule"). `style: 3d` is refused by `tools/story.py` and ignored by `player.js`. `people3d.js` stays only because the stools come from it.
+- Khmer wording of both stories and the sign «តារាងវាយសី» is not confirmed by the user.
+- Checked on the Mac: all seven 2027-01-01 stories with `story.py check`, pictures of the new place and of `longheng`. The full test video was stopped because Songha did not want it, so the last step (`hyperframes render`) with the changed `story.py` is not tested on a Mac. Do not make this video again unless Songha asks.
+- Each story has a `note.md` for the next person. Saved to GitHub main on 1 January 2027, when Songha asked.
+
 **Backup plan for a computer without a GitHub login (Claude Code, 1 January 2027).** Songha: "why don't u make the backup plan?" New: `tools/save_story.py --pack-all` puts all work that is not on GitHub, also tools and local commits, in one `.work.json` file for Songha. `--open` joins it on Songha's computer and saves nothing by itself. Waiting for the first real file: the Windows setup from a teammate's computer. Not tested on Windows. Saved to GitHub main on 1 January 2027, when Songha asked.
 
 **One prompt gives one video and one caption (Claude Code, 1 January 2027).** Songha: "they can just give one prompt then got the video and caption to post". Changed in the daily-video skill, `AGENTS.md` and `docs/TEAM-GUIDE.md`. Only the rules changed; no new video was made with them yet.

@@ -98,6 +98,7 @@ export async function loadMap(world, url = "assets/village.glb") {
         kerb.position.set(ctr.x, p.y + .03, ctr.z); kerb.rotation.y = yaw; kerb.receiveShadow = true; kerb.userData.pid = pid;
         fixed.add(slab, kerb); slab.updateMatrixWorld(true); kerb.updateMatrixWorld(true); grounds.push(slab);
         p.y += .08; mark.position.y = p.y; mark.updateMatrixWorld(true);
+        const bare = new THREE.Object3D(); bare.position.copy(ctr); bare.scale.set(4.9, 1, 3.9); bare.rotation.y = yaw; fixed.add(bare); bare.updateMatrixWorld(true); marks.set("grassfree_" + (9000 + pid), bare);      // no living grass through the floor of a new place
       }
       const made = build(d.parts || [], { map: { part: makePart }, scene: fixed, sets: {}, spot, yaw, ground: groundAt, water: null, ceiling: ceilingAt, baseY: p.y });
       let roofY = null, roofZ = -2.35;

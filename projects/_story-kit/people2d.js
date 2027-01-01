@@ -92,6 +92,13 @@ const HATS = {
   guardcap(c, h) { fs(c, path(c, `M${-h.a - 3},-15 C${-h.a - 10},${-h.b - 15} ${h.a + 10},${-h.b - 15} ${h.a + 3},-15 Q0,${-h.b} ${-h.a - 3},-15Z`), "#24406f"); fs(c, path(c, `M${-h.a + 2},-15 Q0,${-h.b + 2} ${h.a - 2},-15 Q0,-7 ${-h.a + 2},-15Z`), "#141a2c"); el(c, 0, -h.b - 2, 4.5, 4.5, "#ffd34d", 1.6); },
   nursecap(c, h) { fs(c, path(c, `M-17,${-h.b + 2} L-13,${-h.b - 15} L13,${-h.b - 15} L17,${-h.b + 2} Q0,${-h.b - 4} -17,${-h.b + 2}Z`), "#fff"); c.fillStyle = "#1fa090"; c.fillRect(-2, -h.b - 13, 4, 10); c.fillRect(-5, -h.b - 10, 10, 4); },
   chef(c, h) { fs(c, path(c, `M-19,${-h.b + 1} L-19,${-h.b - 14} C-36,${-h.b - 20} -26,${-h.b - 38} -12,${-h.b - 33} C-6,${-h.b - 44} 10,${-h.b - 44} 13,${-h.b - 33} C28,${-h.b - 37} 35,${-h.b - 20} 19,${-h.b - 14} L19,${-h.b + 1} Q0,${-h.b - 5} -19,${-h.b + 1}Z`), "#fff"); },
+  bandana(c, h) {
+    fs(c, path(c, `M${-h.a - 1},-15 Q0,-10 ${h.a + 1},-15 L${h.a + 0.5},-23 Q0,-18 ${-h.a - 0.5},-23Z`), "#d82b3f", 2.2);
+    qd(c, 1.8, "#ffe066", -h.a + 3, -19, 0, -15, h.a - 3, -19);
+    fs(c, path(c, `M${h.a - 1},-19 L${h.a + 12},-26 L${h.a + 10},-17 L${h.a + 15},-9 L${h.a + 2},-14Z`), "#d82b3f", 2.0);
+    // Gold lucky star emblem on upper forehead
+    const sx = 0, sy = -16.5; c.beginPath(); for (let i = 0; i < 10; i++) { const ang = -PI / 2 + i * PI / 5, r = i % 2 ? 2.4 : 5.4; i ? c.lineTo(sx + r * cos(ang), sy + r * sin(ang)) : c.moveTo(sx + r * cos(ang), sy + r * sin(ang)); } c.closePath(); c.fillStyle = "#ffe066"; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke();
+  },
 };
 
 // ---------- faces ----------
@@ -401,6 +408,7 @@ Object.assign(LOOKS, {
   barista: { a: 24, b: 24, w: 18, n: 49, leg: 47, hair: "messy", hairC: "#3a2218", top: "#f6f1e6", pat: "none", collar: "#fff", apron: "#3f6b58", low: "pants", lowC: "#3a3444", ears: true, brow: 3.2 },
   chef: { a: 26, b: 24, w: 26, n: 51, leg: 42, hair: "bowl", hairC: "#241c30", hat: "chef", top: "#ffffff", pat: "none", bow: "#d8243c", apron: "#f4efe6", low: "pants", lowC: "#4a4a5c", stache: true, ears: true, brow: 4.2 },
   leap: { a: 25, b: 24, w: 20, n: 52, leg: 49, hair: "steav", hairC: "#f4c44e", top: "#3b3e52", longSleeve: "#5c6078", pat: "none", steavTop: true, redBelt: true, low: "shorts", lowC: "#2e5da8", lowP: ["rips", "#d6ecff"], shoe: "#3588e6", ears: true, brow: 4.0 },
+  longheng: { a: 25, b: 24, w: 21, n: 51, leg: 47, hair: "messy", hairC: "#201828", hat: "bandana", top: "#169c92", pat: ["dots", "#ffe570"], collar: "#fff6e0", low: "shorts", lowC: "#2a3350", shoe: "#e8483f", ears: true, brow: 3.8 },
 });
 LOOKS.kid = LOOKS.kid1; LOOKS.kidboy = LOOKS.kid2;
 // Skin for the 3D people. The 2D people are white like paper.

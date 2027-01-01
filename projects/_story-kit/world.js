@@ -30,6 +30,7 @@ export const LIVES = {
   chef:    { home: "street", work: "owns the noodle shop", family: "boss of waiter", day: ["noodle_shop", "cook"], sunset: ["noodle_shop", "cook"], night: ["night_market_grill", "cook"] },
   mc:      { home: "street", work: "speaks at weddings and festivals", family: "old friend of uncle", day: ["wedding", "talk"], sunset: ["wedding_stage", "talk"], night: ["night_market_show", "talk"] },
   leap:    { home: "village_house", work: "helps cook and sell Lok Lak at night, dances like Bro V", family: "friend of songha and hour", day: ["loklak_shop", "cook"], sunset: ["barber", "photo"], night: ["loklak_shop", "cook"] },
+  longheng:{ home: "village_house", work: "drives the remork and swears he brings good luck", family: "friend of songha, hour and leap", day: ["country_palms", "wait"], sunset: ["country_pond", "photo"], night: ["night_market_food", "eat"] },
 };
 // what it looks like: two poses that change slowly, and what is in the hand
 export const DOING = {

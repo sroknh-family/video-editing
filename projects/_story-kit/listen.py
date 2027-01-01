@@ -18,6 +18,7 @@ krama, model, tokens = load_krama()
 for j in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
     f = Path(j["out"]); note = f.with_suffix(".json")
     if not f.exists() or note.exists(): continue
-    with tempfile.NamedTemporaryFile(suffix=".wav") as t:
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-ar", "16000", "-ac", "1", t.name], check=True); heard = krama.transcribe(model, tokens, t.name).strip()
+    with tempfile.TemporaryDirectory() as td:
+        tname = str(Path(td) / "part.wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-ar", "16000", "-ac", "1", tname], check=True); heard = krama.transcribe(model, tokens, tname).strip()
     note.write_text(json.dumps({"far": round(far(clean(j["text"]), clean(heard)), 3), "sec": round(sf.info(f).duration, 2), "heard": heard}, ensure_ascii=False), encoding="utf-8")

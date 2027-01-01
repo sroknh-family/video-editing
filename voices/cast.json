@@ -30,5 +30,6 @@
   "chef": {"voice": "boss", "style": "loud, proud cook"},
   "kid": {"voice": "kid", "style": "cute, cheeky little child"},
   "kidboy": {"voice": "kid", "style": "loud, naughty little child"},
-  "leap": {"voice": "dara", "style": "confident, cheeky young Khmer guy trying to sound cool and trendy"}
+  "leap": {"voice": "dara", "style": "confident, cheeky young Khmer guy trying to sound cool and trendy"},
+  "longheng": {"voice": "funny-a", "style": "cheerful, boastful young Khmer guy who swears he is super lucky"}
 }

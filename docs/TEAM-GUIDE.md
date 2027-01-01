@@ -79,7 +79,7 @@ For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart)
 
 Homes show money at once: `poor_house` (palm leaves), `middle_house` (old wooden house on posts), `rich_house` (big wooden mansion with gate and fountain). Just write "a very rich family" and the AI uses the right one.
 
-People are 2D drawings in a 3D world. Say "3D people" if you want the other style.
+People are always 2D drawings in a 3D world. There are no 3D people.
 
 The camera moves all the time, like in a game. For nature and a road trip, write it like this:
 

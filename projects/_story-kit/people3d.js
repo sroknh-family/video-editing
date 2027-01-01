@@ -64,6 +64,7 @@ const HATS3 = {
   guardcap(G, A, B, D) { const k = M("#24406f", "cloth"); G.add(at(mesh(turned(smooth([[.1, B * 1.42], [A * 1.10, B * 1.36], [A * 1.14, B * 1.1], [A * 1.0, B * .74], [A * 1.03, B * .46]]), .95), k), 0, 0, 0)); G.add(at(mesh(sph(1), M("#141a2c", "plain", { rough: .2 })), 0, B * .46, D * .98, [A * .74, 2.2, 13], [.3, 0, 0])); G.add(at(mesh(sph(4), M("#ffd34d", "metal")), 0, B * .98, D * 1.05)); },
   nursecap(G, A, B, D) { G.add(at(mesh(turned([[17, 15], [15, 2]], .7), M("#ffffff", "cloth", { two: true })), 0, B * .92, D * .2)); const g = M("#1fa090"); G.add(at(mesh(new THREE.BoxGeometry(3.4, 9, 2), g), 0, B * .92 + 9, D * .2 + 11.5)); G.add(at(mesh(new THREE.BoxGeometry(9, 3.4, 2), g), 0, B * .92 + 9, D * .2 + 11.5)); },
   chef(G, A, B) { const w = M("#ffffff", "cloth"), id = ++PID; G.add(at(mesh(cyl(19, 18, 16, 28), w, id), 0, B * 1.05, 0)); for (let i = 0; i < 7; i++) G.add(at(mesh(sph(12), w, id), i ? 12 * cos(i * 1.047) : 0, B * 1.05 + (i ? 14 : 18), i ? 12 * sin(i * 1.047) : 0)); },
+  bandana(G, A, B, D) { G.add(at(mesh(new THREE.TorusGeometry(1, .11, 10, 36), M("#d82b3f", "cloth")), 0, B * .58, 0, [A * 1.04, D * 1.04, 46], [PI / 2, 0, 0])); G.add(at(mesh(sph(4.5), M("#ffe066", "metal")), 0, B * .58, D * 1.06)); },
 };
 // Things to hold. The hand is at 0,0,0.
 const P3 = {

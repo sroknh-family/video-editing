@@ -12,6 +12,36 @@ tools/setup.sh
 
 The parts were installed and tested one by one on 28 December 2026. The full script has not been run on a new Mac yet.
 
+## Install on Windows
+
+`tools/setup.sh` is only for a Mac. These steps were run on Windows 11 on 1 January 2027. Run them in PowerShell, from the main folder. Needs Google Chrome.
+
+```powershell
+winget install -e --id OpenJS.NodeJS
+winget install -e --id Python.Python.3.12
+winget install -e --id Gyan.FFmpeg
+winget install -e --id yt-dlp.yt-dlp
+npm ci
+npm --prefix remotion ci
+npx hyperframes browser ensure
+py -3.12 -m venv tools/voxcpm
+tools/voxcpm/Scripts/pip install torch==2.8.0 torchaudio==2.8.0 voxcpm==2.0.3 soundfile
+py -3.12 -m venv tools/khmer-asr
+tools/khmer-asr/Scripts/pip install faster-whisper==1.2.1 transformers==5.27.1 torch==2.16.0 soxr soundfile
+```
+
+- Download the same model files as at the end of `tools/setup.sh`, into the same folders in `tools/models/`.
+- English captions: unpack `whisper-bin-x64.zip` from whisper.cpp release **v1.9.2** into `tools/models/whisper-cpp/`. The newest releases have no Windows file.
+
+In the commands below, on Windows:
+
+| Mac | Windows |
+|---|---|
+| `python3` | `python` |
+| `tools/voxcpm/bin/python` | `tools/voxcpm/Scripts/python.exe` |
+| `tools/khmer-asr/bin/python` | `tools/khmer-asr/Scripts/python.exe` |
+| `whisper-cli` | `tools/models/whisper-cpp/Release/whisper-cli.exe` |
+
 ## Everyday commands
 
 Khmer voice-over. Put one sentence on each line of the script. It makes a `.wav` and a matching `.srt`:

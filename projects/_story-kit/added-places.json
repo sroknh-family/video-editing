@@ -1,1 +1,107 @@
-{}
+{
+  "badminton_court": {
+    "about": "Outdoor community badminton court rest spot with shade tent, bench, cold drinks and lights",
+    "kind": "open",
+    "zone": "town",
+    "at": [
+      134.0,
+      0.0,
+      -116.0
+    ],
+    "yaw": 0,
+    "pad": true,
+    "sign": [
+      "តារាងវាយសី",
+      "#1d7a4f",
+      "#fff6d6"
+    ],
+    "time": "sunset",
+    "far": 9.2,
+    "extras": 2,
+    "parts": [
+      {
+        "part": "shade_green",
+        "at": [
+          -2.7,
+          -2.5
+        ]
+      },
+      {
+        "part": "bench_wood",
+        "at": [
+          -2.5,
+          -2.3
+        ]
+      },
+      {
+        "part": "table_folding",
+        "at": [
+          2.7,
+          -2.2
+        ]
+      },
+      {
+        "part": "food_drinks",
+        "at": [
+          2.7,
+          -2.2
+        ],
+        "on": "table_folding"
+      },
+      {
+        "part": "icebox",
+        "at": [
+          1.8,
+          -2.5
+        ]
+      },
+      {
+        "part": "lamp_post",
+        "at": [
+          -3.6,
+          -3.1
+        ]
+      },
+      {
+        "part": "lamp_post",
+        "at": [
+          3.6,
+          -3.1
+        ]
+      },
+      {
+        "part": "rail_fence",
+        "at": [
+          0.0,
+          -3.7
+        ],
+        "row": [
+          3,
+          2.6
+        ]
+      },
+      {
+        "part": "cone",
+        "at": [
+          -3.3,
+          -0.4
+        ],
+        "color": "orange"
+      },
+      {
+        "part": "cone",
+        "at": [
+          3.3,
+          -0.4
+        ],
+        "color": "orange"
+      }
+    ],
+    "people": {
+      "meng": {
+        "sunset": "play"
+      }
+    },
+    "from": "2027-01-01-longheng-japanese-badminton"
+  }
+}

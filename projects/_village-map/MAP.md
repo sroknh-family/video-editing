@@ -83,3 +83,11 @@ The town is east of the river (x = 106 to 300). The rooms stand at y = 400.
 - The doors of the houses do not lead inside. Rooms are separate places.
 - Check the camera path with many stills. It can fly through walls and trees.
 - To make `map.png` again, copy this folder to a temporary place, rename `map-page.txt` to `index.html` there, and take a snapshot.
+
+## Grown places (added without Blender)
+
+Added from stories via `projects/_story-kit/added-places.json` (no Blender needed). Every story and `tools/walk.py` has them.
+
+| Place | Sign | Location | People | About |
+|---|---|---|---|---|
+| `badminton_court` | តារាងវាយសី | `open land (134, -116)` | meng (sunset) | Outdoor community badminton court rest spot with shade tent, bench, cold drinks and lights |

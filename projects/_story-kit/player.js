@@ -33,7 +33,7 @@ const DRIVE = { wide: [24, 9.6, 2.3, 1.15], two: [33, 8.0, 1.75, 1.15], side: [6
 
 export function makePlayer(world, map, story) {
   if (story.signs) for (const [k, v] of Object.entries(story.signs)) map.sign(k, v);
-  const life = makeLife(world), market = makeMarket(world, map), animals = makeAnimals(world, map), beastOf = k => { const n = ALIASES[k] || k; return k !== "ducks" && animals.has(n) ? animals.make(n) : null; }, inStory = new Set(story.scenes.flatMap(q => q.cast.map(c => c.who))), flat = story.style !== "3d", people = new Map(), ray = new THREE.Raycaster(), stools = [], mouth = story.mouth || {};
+  const life = makeLife(world), market = makeMarket(world, map), animals = makeAnimals(world, map), beastOf = k => { const n = ALIASES[k] || k; return k !== "ducks" && animals.has(n) ? animals.make(n) : null; }, inStory = new Set(story.scenes.flatMap(q => q.cast.map(c => c.who))), flat = true /* people are always 2D: Songha's rule */, people = new Map(), ray = new THREE.Raycaster(), stools = [], mouth = story.mouth || {};
   // Animated flying Lok Lak explosion + spilled food mess on the sidewalk!
   const spillFX = (() => {
     const tex = (w, h, fn) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const g = cv.getContext("2d"); g.lineCap = g.lineJoin = "round"; fn(g, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };

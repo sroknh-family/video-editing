@@ -1,7 +1,7 @@
 // Khmer captions, title, big words and the end card.
 import { clamp, ease, mix, back } from "./people2d.js";
 const { min, max, floor } = Math, INK = "#15101c", GOLD = "#ffe27a", RED = "#6b1420", NAVY = "#0c2a86", seg = new Intl.Segmenter("km", { granularity: "word" });
-const COLOR = { nar: "#ffe89c", songha: "#ffd7b2", hour: "#fff0a0", leap: "#ffe066", lina: "#ffd6ec", dara: "#cfe6ff", nita: "#dcd6ff", uncle: "#ffd9c4", mae: "#ffc4e0", teacher: "#d9f4ff", kid: "#fff3b0", kidboy: "#cdf3ff", grandma: "#ffe7c9", grandpa: "#f2e6cf", sophea: "#ffec99", meng: "#b8f5d8" };
+const COLOR = { nar: "#ffe89c", songha: "#ffd7b2", hour: "#fff0a0", leap: "#ffe066", longheng: "#9cf2e6", lina: "#ffd6ec", dara: "#cfe6ff", nita: "#dcd6ff", uncle: "#ffd9c4", mae: "#ffc4e0", teacher: "#d9f4ff", kid: "#fff3b0", kidboy: "#cdf3ff", grandma: "#ffe7c9", grandpa: "#f2e6cf", sophea: "#ffec99", meng: "#b8f5d8" };
 
 export function makeOverlay(story) {
   const cv = document.getElementById("over"), g = cv.getContext("2d"), logo = new Image(); logo.src = "assets/sroknh-logo.webp";

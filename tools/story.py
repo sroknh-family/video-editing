@@ -23,8 +23,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent; KIT = ROOT / "projects/_story-kit"; MAP = ROOT / "projects/_village-map/assets/village.glb"
 ADDED = KIT / "added-places.json"; MAP_MD = ROOT / "projects/_village-map/MAP.md"
-VOX, ASR = ROOT / "tools/voxcpm/bin/python", ROOT / "tools/khmer-asr/bin/python"
-TIMES, MUSIC, STYLES = ["day", "golden", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d", "3d"]
+_PY = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+VOX, ASR = ROOT / f"tools/voxcpm/{_PY}", ROOT / f"tools/khmer-asr/{_PY}"
+# On Windows the 3D map needs over 3 minutes to open in the video maker, which gives up after 45 seconds by default
+SLOW_START = {f"PRODUCER_{k}_TIMEOUT_MS": "600000" for k in ("PLAYER_READY", "RENDER_READY", "PAGE_NAVIGATION", "PAGE_UNRESPONSIVE")} if os.name == "nt" else {}
+TIMES, MUSIC, STYLES = ["day", "golden", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d"]      # people are always 2D: Songha's rule, 1 January 2027
 SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air", "chase", "orbit", "side", "away"]
 RIDES = ["bike_old", "bike_city", "bike_pink", "moto_dream", "moto_scooter", "remork", "tuktuk_khmer", "oxcart"]
 PLACE_KINDS, ZONES, HOURS = ["shop", "stall", "home", "open"], ["town", "village"], ["day", "sunset", "night"]
@@ -66,7 +69,9 @@ def rooms():
     return set(re.findall(r"(\w+): \{[^}]*room: true", (KIT / "places.js").read_text(encoding="utf-8"))) | {k for k, v in added_places().items() if v.get("room")}
 def stop(msg): raise SystemExit("\n" + msg)
 def run(*a, **k):
-    r = subprocess.run([str(x) for x in a], cwd=ROOT, text=True, **k)
+    cmd = [shutil.which(str(a[0])) or str(a[0])] + [str(x) for x in a[1:]]
+    k.setdefault("encoding", "utf-8"); k.setdefault("errors", "replace")
+    r = subprocess.run(cmd, cwd=ROOT, text=True, **k)
     if r.returncode: stop(f"This step failed: {' '.join(str(x) for x in a[:3])}\n{(r.stderr or '')[-1500:] if k.get('capture_output') else ''}")
     return r
 
@@ -201,15 +206,20 @@ def preview_place(name, out_path=None):
     }
     dest = Path(out_path) if out_path else KIT / f"pictures/place-{name}.jpg"
     dest.parent.mkdir(parents=True, exist_ok=True)
+    def link(src, dst):
+        try: os.symlink(src, dst)
+        except OSError:
+            if src.is_dir(): shutil.copytree(src, dst, dirs_exist_ok=True)
+            else: shutil.copy2(src, dst)
     with tempfile.TemporaryDirectory(prefix="place_preview_") as td:
         site = Path(td) / "site"; stills = Path(td) / "stills"; (site / "assets").mkdir(parents=True)
         for f in list(KIT.glob("*.js")) + [KIT / "overlay.css", ADDED]:
-            if f.exists(): os.symlink(f, site / f.name)
-        for f in (KIT / "assets").iterdir(): os.symlink(f, site / "assets" / f.name)
-        os.symlink(MAP, site / "assets/village.glb")
+            if f.exists(): link(f, site / f.name)
+        for f in (KIT / "assets").iterdir(): link(f, site / "assets" / f.name)
+        link(MAP, site / "assets/village.glb")
         (site / "story.js").write_text("window.STORY=" + json.dumps(story, ensure_ascii=False) + ";\n", encoding="utf-8")
         (site / "index.html").write_text((KIT / "page.html").read_text(encoding="utf-8").replace("LENGTH", "12.0"), encoding="utf-8")
-        r = subprocess.run(["node", str(KIT / "shots.mjs"), str(stills), "3.2", "5.2", "9.2", "--root", str(site), "--scale", "0.55"], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(["node", str(KIT / "shots.mjs"), str(stills), "3.2", "5.2", "9.2", "--root", str(site), "--scale", "0.55"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode: stop(f"Could not render preview for \"{name}\":\n{(r.stdout + r.stderr)[-1200:]}")
         run("ffmpeg", "-y", "-v", "error", "-i", stills / "t003.20.jpg", "-i", stills / "t005.20.jpg", "-i", stills / "t009.20.jpg", "-filter_complex", "[0][1][2]hstack=inputs=3", "-frames:v", "1", "-q:v", "2", dest)
     return dest
@@ -365,7 +375,7 @@ def moments(T): return [.3] + [round(min(b["start"] + max(.25, (b["end"] - b["st
 
 def look(project, T):
     tmp = project / "build/stills"; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True); ts = moments(T); print(f"Taking {len(ts)} still pictures...")
-    procs = [subprocess.Popen(["node", str(KIT / "shots.mjs"), str(tmp), *map(str, ts[k::4]), "--root", str(project / "build"), "--scale", ".4"], stdout=subprocess.PIPE, text=True) for k in range(min(4, len(ts)))]; log = [p.communicate()[0] for p in procs]
+    procs = [subprocess.Popen(["node", str(KIT / "shots.mjs"), str(tmp), *map(str, ts[k::4]), "--root", str(project / "build"), "--scale", ".4"], stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace") for k in range(min(4, len(ts)))]; log = [p.communicate()[0] for p in procs]
     if any(p.returncode for p in procs): stop("The pictures could not be made:\n" + "\n".join(log)[-1500:])
     sheet(sorted(tmp.glob("*.jpg")), project / "look.jpg"); return project / "look.jpg"
 
@@ -375,7 +385,7 @@ def checks(video, T, project):
     if (v.get("width"), v.get("height"), v.get("r_frame_rate"), v.get("codec_name")) != (1080, 1920, "30/1", "h264"): bad.append("the picture is not 1080x1920, 30 fps, H.264")
     if not a: bad.append("there is no sound")
     if abs(sec - T["length"]) > .3: bad.append(f"the length is {sec:.1f}s, not {T['length']}s")
-    err = subprocess.run(["ffmpeg", "-i", str(video), "-vf", "blackdetect=d=0.5:pix_th=0.05,scale=64:-2,signalstats,metadata=print:key=lavfi.signalstats.YLOW", "-af", "silencedetect=n=-45dB:d=1,ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    err = subprocess.run(["ffmpeg", "-i", str(video), "-vf", "blackdetect=d=0.5:pix_th=0.05,scale=64:-2,signalstats,metadata=print:key=lavfi.signalstats.YLOW", "-af", "silencedetect=n=-45dB:d=1,ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
     black = [float(x) for x in re.findall(r"black_start:([\d.]+)", err)]; quiet = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", err)]; loud = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
     white = sorted({round(float(t), 1) for t, y in re.findall(r"pts_time:([\d.]+)[^\n]*\n[^\n]*YLOW=([\d.]+)", err) if float(y) > 225})
     if white: bad.append(f"white flash at {white}s. Make the video again")
@@ -456,10 +466,12 @@ def main(a):
     if weak: print("Ask someone to listen to these lines, the voice may be unclear:\n - " + "\n - ".join(weak))
     if a[0] == "look": return
     print("Making the video (this is the long part)..."); raw = project / "build/raw.mp4"
-    run("npx", "hyperframes", "render", project / "build", "-q", "high", "--max-bitrate", "12M", *(["-w", "1" if memory() < 12 else "2"] if S["light"] else []), "-o", raw, env={**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1"}, capture_output=True)
+    run("npx", "hyperframes", "render", project / "build", "-q", "high", "--max-bitrate", "12M", *(["-w", "1" if memory() < 12 else "2"] if S["light"] else []), "-o", raw, env={**SLOW_START, **os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "PYTHONIOENCODING": "utf-8"}, capture_output=True)
     out = target(project, S); done = project / "build/done.mp4"; run("ffmpeg", "-y", "-v", "error", "-i", raw, "-map", "0:v", "-map", "0:a", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", done)
     bad, facts = checks(done, T, project)
     if bad: stop("The video is NOT ready. It stays in the project's build folder. Problems:\n - " + "\n - ".join(bad))
     shutil.move(done, out); (project / "WAITING").unlink(missing_ok=True); shutil.rmtree(project / "build"); print(f"\nREADY: output/{out.name}\n{facts}, made in {(time.time() - t0) / 60:.0f} minutes\nLook at {project.relative_to(ROOT)}/look.jpg before you give it to anyone.")
 
-if __name__ == "__main__": main(sys.argv[1:])
+if __name__ == "__main__":
+    for o in (sys.stdout, sys.stderr): o.reconfigure(encoding="utf-8", errors="replace")  # Windows cannot print Khmer otherwise
+    main(sys.argv[1:])

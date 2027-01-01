@@ -1,0 +1,182 @@
+{
+  "title": "រៀនជប៉ុនពេញមួយថ្ងៃ... វាយសីបាត់ស្ត្រេស!",
+  "title_en": "Longheng Japanese and Badminton",
+  "style": "2d",
+  "music": "fun",
+  "new_places": {
+    "badminton_court": {
+      "about": "Outdoor community badminton court rest spot with shade tent, bench, cold drinks and lights",
+      "kind": "open",
+      "zone": "town",
+      "land": "open",
+      "time": "sunset",
+      "sign": ["តារាងវាយសី", "#1d7a4f", "#fff6d6"],
+      "pad": true,
+      "far": 9.2,
+      "extras": 2,
+      "parts": [
+        {"part": "shade_green", "at": [-2.7, -2.5]},
+        {"part": "bench_wood", "at": [-2.5, -2.3]},
+        {"part": "table_folding", "at": [2.7, -2.2]},
+        {"part": "food_drinks", "at": [2.7, -2.2], "on": "table_folding"},
+        {"part": "icebox", "at": [1.8, -2.5]},
+        {"part": "lamp_post", "at": [-3.6, -3.1]},
+        {"part": "lamp_post", "at": [3.6, -3.1]},
+        {"part": "rail_fence", "at": [0, -3.7], "row": [3, 2.6]},
+        {"part": "cone", "at": [-3.3, -0.4], "color": "orange"},
+        {"part": "cone", "at": [3.3, -0.4], "color": "orange"}
+      ],
+      "people": {
+        "meng": {"sunset": "play"}
+      }
+    }
+  },
+  "scenes": [
+    {
+      "place": "cafe_pp_inside",
+      "time": "day",
+      "music": "calm",
+      "cast": [
+        {"who": "longheng", "hold": "book", "holdL": "icedCup", "face": "worry"},
+        {"who": "barista", "hold": "tray", "face": "blank"}
+      ],
+      "beats": [
+        {
+          "who": "longheng",
+          "say": "អារីហ្គាតូ! អូហាយ៉ូ! កូនិជីវ៉ា! អូយ ខួរក្បាលឡើងឆ្អិនដូចបបរហើយ!",
+          "face": "hurt",
+          "pose": "head",
+          "do": "dizzy",
+          "react": {"barista": {"face": "shock"}}
+        },
+        {
+          "who": "barista",
+          "say": "បងឡុង! អង្គុយតាំងពីម៉ោងប្រាំបីព្រឹកដល់ល្ងាច ទិញកាហ្វេទឹកកកតែមួយកែវហ្នឹង?",
+          "text": "បងឡុង! អង្គុយតាំងពីម៉ោង ៨ ព្រឹកដល់ល្ងាច ទិញកាហ្វេទឹកកកតែ ១ កែវហ្នឹង?",
+          "face": "blank",
+          "pose": "cross",
+          "react": {"longheng": {"face": "pout", "pose": "hold"}}
+        },
+        {
+          "who": "longheng",
+          "say": "កុំនិយាយ! ចុងសប្ដាហ៍គេដើរលេង តែឡុងហេងស៊ូរៀនជប៉ុនឱ្យចេះមួយចប់!",
+          "face": "serious",
+          "pose": "pointUp",
+          "hold": "book",
+          "react": {"barista": {"face": "dead"}}
+        },
+        {
+          "sfx": "crickets",
+          "sec": 1.1,
+          "react": {"longheng": {"face": "blank"}, "barista": {"face": "bored"}}
+        },
+        {
+          "who": "longheng",
+          "say": "តែឥឡូវអក្សរជប៉ុនហោះពេញក្បាលហើយ ចេញក្រៅវាយសីបំបាត់ស្ត្រេសសិន!",
+          "face": "worry",
+          "pose": "slump",
+          "do": "shake",
+          "react": {"barista": {"face": "happy"}}
+        }
+      ]
+    },
+    {
+      "place": "cafe_pp",
+      "time": "golden",
+      "music": "fun",
+      "cast": [
+        {"who": "longheng", "enter": "walk", "hold": "bag", "face": "happy"},
+        {"who": "hour", "hold": "icedCup", "face": "grin"}
+      ],
+      "beats": [
+        {
+          "who": "longheng",
+          "say": "អ្ហឺយ! ខ្យល់បរិសុទ្ធ! បិទសៀវភៅហើយ ត្រៀមទៅវាយសីបញ្ចេញញើសម្ដង!",
+          "face": "happy",
+          "pose": "cheer",
+          "do": "jump",
+          "react": {"hour": {"face": "happy"}}
+        },
+        {
+          "who": "hour",
+          "say": "មុខបងឡុងដូចទើបប្រឡងបាក់ឌុបចប់! ទៅវាយសី ឬទៅដេកលើតារាង?",
+          "face": "grin",
+          "pose": "shrug",
+          "react": {"longheng": {"face": "pout"}}
+        },
+        {
+          "who": "longheng",
+          "say": "ទុកចិត្តខ្ញុំចុះ! ឈ្មោះឡុងហេង វាយសីថ្ងៃនេះដឹងតែហេងឈ្នះដាច់ហើយ!",
+          "face": "smug",
+          "pose": "hero",
+          "react": {"hour": {"face": "dead"}}
+        },
+        {
+          "sfx": "whoosh",
+          "sec": 0.9,
+          "react": {"longheng": {"face": "happy"}, "hour": {"face": "grin"}}
+        }
+      ]
+    },
+    {
+      "place": "badminton_court",
+      "time": "sunset",
+      "music": "fun",
+      "cast": [
+        {"who": "longheng", "face": "happy"},
+        {"who": "leap", "face": "grin"},
+        {"who": "hour", "face": "happy"}
+      ],
+      "beats": [
+        {
+          "who": "leap",
+          "say": "មកដល់ហើយ! កំដៅសាច់ដុំត្រៀមវាយសីឱ្យបាត់ស្ត្រេសខួរក្បាលបងឡុង!",
+          "face": "happy",
+          "do": "steav",
+          "react": {"longheng": {"face": "happy"}, "hour": {"face": "grin"}}
+        },
+        {
+          "who": "longheng",
+          "say": "ល្អ! ខ្ញុំចេញក្បាច់វាយផ្ដាច់ហើយ! ត្រៀមខ្លួនឱ្យល្អ!",
+          "face": "focus",
+          "pose": "up",
+          "do": "jump",
+          "react": {"leap": {"face": "worry"}, "hour": {"face": "shock"}}
+        },
+        {
+          "sfx": "boing",
+          "sec": 1.0,
+          "react": {"longheng": {"face": "shock"}, "leap": {"face": "laugh"}, "hour": {"face": "laugh"}}
+        },
+        {
+          "who": "hour",
+          "say": "បងឡុង! អាហ្នឹងវាយសី ឬវាយខ្យល់? រត់ខុសគន្លងអស់ហើយ!",
+          "face": "laugh",
+          "do": "laugh",
+          "react": {"longheng": {"face": "hurt"}, "leap": {"face": "grin"}}
+        },
+        {
+          "who": "longheng",
+          "say": "ស៊ូមីម៉ាសេន! ខួរក្បាលបាត់ស្ត្រេសហើយ តែមាត់ចេះតែចេញភាសាជប៉ុន!",
+          "face": "worry",
+          "pose": "head",
+          "react": {"leap": {"face": "shock"}, "hour": {"face": "blank"}}
+        },
+        {
+          "who": "leap",
+          "say": "ហាសហា! តោះវាយសីតទៀត ក្រែងលោចេះជប៉ុនជាងមុន!",
+          "face": "laugh",
+          "pose": "cheer",
+          "do": "dance",
+          "react": {"longheng": {"face": "grin", "pose": "hero"}, "hour": {"face": "laugh", "pose": "cheer"}}
+        },
+        {
+          "sfx": "pop",
+          "sec": 1.2,
+          "react": {"longheng": {"face": "laugh", "pose": "hero"}, "leap": {"face": "laugh", "pose": "cheer"}, "hour": {"face": "laugh", "pose": "cheer"}}
+        }
+      ]
+    }
+  ],
+  "end": "អារីហ្គាតូ! តោះវាយសី!"
+}

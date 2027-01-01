@@ -19,7 +19,7 @@ Look at the pictures: `pictures/places.jpg`, `pictures/new-places.jpg`, `picture
 |---|---|
 | `title`, `end` | Khmer words on the first and last screen |
 | `title_en` | Short English name. It becomes the file name |
-| `style` | `2d` (normal: flat people, black lines) or `3d` only when the user asks |
+| `style` | Always `2d` (flat people, black lines). You can leave it out. `3d` is refused: Songha's rule |
 | `music` | `fun`, `festive`, `calm`, `sad`, `tense`, `none`. A new tune is made for every story |
 
 Each item in `scenes`:
