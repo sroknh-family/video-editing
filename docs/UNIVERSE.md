@@ -19,6 +19,7 @@ Sroknh's content feels like **Cambodian youth culture**, not a rental advertisem
 | **ពូម្ចាស់ផ្ទះ (Landlord)** | `uncle` | Funny, traditional Cambodian landlord. Red-and-white krama, big belly, quirky rules. | `funny-a` | `#7ce8ff` (sky blue) |
 | **Bro (ប្រូ)** | `bro` | Young employee who looks rich on Facebook/TikTok Stories (flashy dark streetwear + gold chain) but eats instant noodles on a plastic chair at home. | `funny-a` | `#ffb067` (Sroknh orange) |
 | **Ly Chhenghour / "Thang Phu Hour" / Pu Hour (លី ឆេងហ៊ួរ / ថាងផូហ៊ួរ / ពូហ៊ួរ)** | `hour` | Ah Songha's tall best friend (yellow bucket hat, purple banana shirt, red crossbody bag). Tells everyone not to call him **លី ឆេងហ៊ួរ** (Ly Chhenghour) and insists on the cool alias **ថាងផូហ៊ួរ** (Thang Phu Hour) — which everyone mishears and shortens to **ពូហ៊ួរ** (Pu Hour / "Uncle Hour"), treating him like a polite elderly uncle. | `funny-a` | `#ffe14d` (yellow) |
+| **Ah Leap Luk Lok Lak / "Bro V" (អាលាភលក់ឡុកឡាក់ / ប្រូ V)** | `leap` | Friend of Songha and Pu Hour who styles himself as TikTok's coolest Khmer Steav dancer ("Bro V") with bleached golden side-swept swoop bangs, black V streetwear top, red statement belt, ripped denim shorts, and flip-flops — while actually helping cook and sell sizzling Lok Lak street food at his family's night stall, turning wok-shaking into the viral Steav dance. | `dara` | `#ffe066` (gold) |
 
 Extra studio characters kept in `puppet.js` / 3D village cast: `songha` (Sroknh orange team member), `grandma` (elderly homeowner / យាយ), `teacher` (អ្នកគ្រូ), `mc` (festival announcer), `auntie`, `sophea`.
 
@@ -56,6 +57,7 @@ Stories must keep these facts. When a person is not in the story, the kit shows 
 | `waiter` | rooms_for_rent | serves noodles | works for chef | noodle_shop | noodle_shop | night_market |
 | `chef` | street | owns the noodle shop | boss of waiter | noodle_shop | noodle_shop | night_market_gate |
 | `mc` | street | speaks at weddings and festivals | old friend of uncle | wedding | wedding_stage | night_market |
+| `leap` | village_house | helps cook and sell Lok Lak at night, dances like Bro V | friend of songha and hour | barber | night_market_gate | night_market |
 
 ## Reusable youth-culture props (`PROPS` in `puppet.js`)
 

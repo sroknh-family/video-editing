@@ -39,6 +39,7 @@ It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If yo
 | People | `projects/_story-kit/pictures/people.jpg` |
 | Places | `projects/_story-kit/pictures/places.jpg` |
 | Things to put in a scene | `projects/_story-kit/pictures/parts.jpg`, `parts-2.jpg` and `parts-3.jpg` |
+| New Year, flower, lotus and palace places | `projects/_story-kit/pictures/new-places.jpg` |
 | Ready sets (wedding, shop, birthday...) | `projects/_story-kit/pictures/sets.jpg` |
 
 For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart), `bridge_swing` (swing), `bridge_umbrellas`, `bridge_flowers` (flower tunnel), `bridge_gate`, `bridge` (golden pavilion), `bridge_view` (the bridge seen from the water). Just write "on the bridge, at the flower heart, at night".
@@ -46,6 +47,12 @@ For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart)
 Homes show money at once: `poor_house` (palm leaves), `middle_house` (old wooden house on posts), `rich_house` (big wooden mansion with gate and fountain). Just write "a very rich family" and the AI uses the right one.
 
 People are 2D drawings in a 3D world. Say "3D people" if you want the other style.
+
+The camera flies over the village when the story moves to another place. To see more of the village, name 3 or 4 places:
+
+> Make a video: Dara and Lina ride a motorbike from the market to the flower garden, then to the bridge at sunset, and to the New Year festival at night.
+
+Say "no flying camera" if you want quick cuts.
 
 ## My laptop is not strong
 

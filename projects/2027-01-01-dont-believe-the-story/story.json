@@ -1,0 +1,272 @@
+{
+  "title": "កុំជឿស្តូរីពេក!",
+  "title_en": "Dont believe the story",
+  "end": "កុំអួតលើអនឡាញ ប្រយ័ត្នម្ចាស់ផ្ទះឃើញ!",
+  "music": "fun",
+  "sets": {
+    "fake_vip": {
+      "parts": [
+        {"part": "gift_tall", "at": [0, 0], "color": "gold"},
+        {"part": "gift", "at": [-0.45, 0.2], "color": "red"},
+        {"part": "gift", "at": [0.42, 0.18], "size": 0.85, "color": "pink"},
+        {"part": "bouquet", "at": [0, 0.45]},
+        {"part": "balloons", "at": [-0.55, -0.35], "color": "gold"}
+      ]
+    },
+    "broke_dinner": {
+      "parts": [
+        {"part": "mat_reed", "at": [0, 0.05]},
+        {"part": "stool_plastic", "at": [0.05, 0.35], "color": "red"},
+        {"part": "food_noodles", "at": [0.05, 0.35]},
+        {"part": "food_drinks", "at": [0.42, 0.38], "size": 0.75}
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "place": "rich_gate",
+      "time": "day",
+      "extras": 0,
+      "props": [
+        {"part": "bicycle", "at": [2.25, -0.5], "turn": -25},
+        {"part": "pot_topiary", "at": [-2.3, -1.2]}
+      ],
+      "cast": [
+        {"who": "bro", "at": [0.25, 0.15], "face": "smug", "pose": "hero", "hold": "phone"},
+        {"who": "meng", "at": [1.25, 0.3], "face": "grin", "pose": "photo", "hold": "phoneCam"},
+        {"who": "boss", "at": [-1.25, 0.05], "face": "rage"}
+      ],
+      "beats": [
+        {
+          "who": "bro",
+          "say": "ថតឲ្យជាប់ផ្ទះធំផងម៉េង! សរសេរថា ជីវិតសេដ្ឋីសាមញ្ញ!",
+          "shot": "wide",
+          "face": "smug",
+          "pose": "hero",
+          "hold": "phone",
+          "react": {
+            "meng": {"face": "grin", "pose": "photo", "hold": "phoneCam"}
+          }
+        },
+        {
+          "who": "meng",
+          "say": "រួចហើយប្រូ! ស្អាតដូចម្ចាស់ផ្ទះមែនទែន!",
+          "shot": "medium",
+          "face": "grin",
+          "pose": "photo",
+          "hold": "phoneCam",
+          "sfx": "pop",
+          "react": {
+            "bro": {"face": "smug", "pose": "hero"}
+          }
+        },
+        {
+          "who": "boss",
+          "say": "ហេ! អូន! មកឈរថតមុខផ្ទះខ្ញុំបីដងហើយ! ចេញទៅ!",
+          "shot": "two",
+          "face": "rage",
+          "pose": "scold",
+          "do": "run_in",
+          "sfx": "clang",
+          "react": {
+            "bro": {"face": "shock", "do": "jump"},
+            "meng": {"face": "worry", "pose": "face"}
+          }
+        },
+        {
+          "who": "bro",
+          "say": "រត់ទៅម៉េង! ថៅកែចេញមកហើយ!",
+          "shot": "wide",
+          "face": "worry",
+          "do": {"bro": "run_out", "meng": "run_out"},
+          "sfx": "whoosh",
+          "react": {
+            "boss": {"face": "angry", "pose": "hips"}
+          }
+        }
+      ]
+    },
+    {
+      "place": "bridge_view",
+      "time": "night",
+      "mood": "warm",
+      "extras": 0,
+      "props": [
+        {"part": "fake_vip", "at": [-0.35, -0.55]}
+      ],
+      "cast": [
+        {"who": "meng", "at": [-1.15, 0.25], "face": "grin", "pose": "photo", "hold": "phoneCam"},
+        {"who": "bro", "at": [-0.2, 0.15], "face": "smug", "pose": "hero", "hold": "icedCup"},
+        {"who": "sophea", "at": [1.05, 0.15], "face": "calm"}
+      ],
+      "beats": [
+        {
+          "who": "bro",
+          "say": "ឈរមុខស្ពានស្នេហ៍នេះទៅ! ដាក់ប្រអប់កាដូទទេជិតជើងផង!",
+          "shot": "wide",
+          "face": "smug",
+          "pose": "hero",
+          "hold": "icedCup",
+          "react": {
+            "meng": {"face": "grin", "pose": "photo", "hold": "phoneCam"},
+            "sophea": {"face": "calm"}
+          }
+        },
+        {
+          "who": "meng",
+          "say": "ដាក់ថា ទើបទិញកាដូជូនសង្សារ មែនទេប្រូ?",
+          "shot": "close",
+          "face": "grin",
+          "pose": "photo",
+          "hold": "phoneCam",
+          "sfx": "pop",
+          "react": {
+            "bro": {"face": "smug", "pose": "hero"}
+          }
+        },
+        {
+          "who": "sophea",
+          "say": "អេ! បងម្នាក់ហ្នឹងមិនមែនអ្នកឈរថតមុខផ្ទះប៉ាខ្ញុំមិញទេ?",
+          "shot": "two",
+          "face": "shock",
+          "pose": "point",
+          "to": "bro",
+          "do": "jump",
+          "sfx": "ding",
+          "react": {
+            "bro": {"face": "shock", "pose": "face"},
+            "meng": {"face": "worry", "do": "hide"}
+          }
+        },
+        {
+          "who": "bro",
+          "shot": "close",
+          "face": "blank",
+          "pose": "shrug",
+          "do": "confused",
+          "sfx": "crickets",
+          "sec": 1.5,
+          "react": {
+            "sophea": {"face": "pout", "pose": "hips"},
+            "meng": {"face": "worry", "do": "hide"}
+          }
+        },
+        {
+          "who": "bro",
+          "say": "ច្រឡំមនុស្សហើយប្អូនស្រី! ខ្ញុំប្រញាប់ទៅប្រជុំ!",
+          "shot": "wide",
+          "face": "worry",
+          "do": {"bro": "run_out", "meng": "run_out"},
+          "sfx": "whoosh",
+          "react": {
+            "sophea": {"face": "laugh", "do": "laugh"}
+          }
+        }
+      ]
+    },
+    {
+      "place": "room",
+      "time": "night",
+      "music": "calm",
+      "extras": 0,
+      "props": [
+        {"part": "broke_dinner", "at": [0, 0.15]}
+      ],
+      "cast": [
+        {"who": "bro", "at": [-0.55, 0.1], "sit": true, "face": "pout", "pose": "hold", "hold": "bowl"},
+        {"who": "meng", "at": [0.45, 0.0], "sit": true, "face": "calm", "pose": "type", "hold": "phone"}
+      ],
+      "beats": [
+        {
+          "who": "bro",
+          "say": "ហត់ស្ទើរងាប់! ស៊ីមីកញ្ចប់សិន ថ្ងៃនេះនៅសល់តែពីរពាន់រៀលទេ!",
+          "shot": "wide",
+          "face": "pout",
+          "pose": "hold",
+          "hold": "bowl",
+          "react": {
+            "meng": {"face": "calm", "pose": "type", "hold": "phone"}
+          }
+        },
+        {
+          "who": "meng",
+          "say": "ប្រូ! រូបនៅស្ពានស្នេហ៍មិញ អ្នកមើលឡើងមួយម៉ឺនហើយ! គេស្មានថាប្រូជាសេដ្ឋី!",
+          "shot": "medium",
+          "face": "shock",
+          "pose": "phone",
+          "hold": "phone",
+          "do": "stand",
+          "sfx": "phone",
+          "react": {
+            "bro": {"face": "shock"}
+          }
+        },
+        {
+          "who": "bro",
+          "say": "ឃើញទេម៉េង! អ្នកណាក៏ជឿទាំងអស់គ្នា!",
+          "shot": "close",
+          "face": "grin",
+          "pose": "hero",
+          "hold": null,
+          "do": "stand",
+          "react": {
+            "meng": {"face": "laugh", "do": "laugh"}
+          }
+        }
+      ]
+    },
+    {
+      "place": "room",
+      "time": "night",
+      "music": "fun",
+      "extras": 0,
+      "props": [
+        {"part": "broke_dinner", "at": [0, 0.15]}
+      ],
+      "cast": [
+        {"who": "bro", "at": [-0.35, 0.1], "face": "grin", "pose": "hero"},
+        {"who": "meng", "at": [0.38, -0.15], "face": "happy", "hold": "phone"},
+        {"who": "uncle", "at": [1.1, 0.15], "enter": "walk", "face": "grin", "hold": "phone"}
+      ],
+      "beats": [
+        {
+          "who": "uncle",
+          "say": "អូហូ! លោកសេដ្ឋី! ពូទើបឃើញរូបក្មួយដែរ!",
+          "shot": "two",
+          "face": "grin",
+          "pose": "offer",
+          "hold": "phone",
+          "sfx": "knock",
+          "react": {
+            "bro": {"face": "shock", "pose": "face"},
+            "meng": {"face": "shock"}
+          }
+        },
+        {
+          "who": "uncle",
+          "say": "មានលុយម៉្លេះ ខែនេះពូសុំឡើងថ្លៃបន្ទប់ទ្វេដងណា!",
+          "shot": "close",
+          "face": "smug",
+          "pose": "count",
+          "hold": "clipboard",
+          "react": {
+            "bro": {"face": "shock", "pose": "head"},
+            "meng": {"face": "shock", "pose": "face"}
+          }
+        },
+        {
+          "who": "bro",
+          "shot": "wide",
+          "face": "dead",
+          "do": "faint",
+          "sfx": "crickets",
+          "sec": 2.0,
+          "react": {
+            "uncle": {"face": "laugh", "do": "laugh"},
+            "meng": {"face": "blank", "pose": "head"}
+          }
+        }
+      ]
+    }
+  ]
+}

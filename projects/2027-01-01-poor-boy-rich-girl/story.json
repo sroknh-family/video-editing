@@ -1,0 +1,422 @@
+{
+  "title": "បងក្រ តែស្រឡាញ់អូន",
+  "title_en": "poor boy rich girl",
+  "end": "ស្រឡាញ់អូនណាស់ ទើបសុខចិត្តអោយអូនទៅ",
+  "style": "2d",
+  "music": "sad",
+  "song": {
+    "file": "references/2027-01-01-bong-kror-tena/song.wav",
+    "from": 199.88,
+    "fade": 1.8,
+    "effects": 0.18,
+    "credit": "បងក្រ (Bong Kror) - Tena Feat. YCN Rakhie"
+  },
+  "scenes": [
+    {
+      "place": "rich_gate",
+      "time": "day",
+      "mood": "warm",
+      "extras": 0,
+      "hold": 0.25,
+      "cast": [
+        { "who": "student", "at": [-1.55, 0.35], "face": "soft", "hold": "flower" },
+        { "who": "guard", "at": [-0.55, -0.9], "face": "serious", "pose": "cross" },
+        { "who": "sophea", "at": [0.45, -0.35], "face": "happy", "hold": "bag" },
+        { "who": "boss", "at": [1.45, -0.55], "face": "smug", "pose": "hips" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "fly",
+          "face": "soft",
+          "pose": "chest",
+          "hold": "flower",
+          "sec": 2.0,
+          "react": {
+            "sophea": { "face": "happy", "pose": "wave" },
+            "boss": { "face": "serious", "pose": "cross" },
+            "guard": { "face": "serious", "pose": "stop" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "sad",
+          "pose": "slump",
+          "hold": "flower",
+          "sec": 1.4,
+          "react": {
+            "sophea": { "face": "worry", "do": "walk_out" },
+            "boss": { "face": "serious", "do": "walk_out" }
+          }
+        }
+      ],
+      "sec": 3.96
+    },
+    {
+      "place": "noodle_stall",
+      "time": "day",
+      "mood": "sad",
+      "extras": 1,
+      "hold": 0.15,
+      "cast": [
+        { "who": "student", "at": [-0.45, 0.25], "sit": true, "face": "sadsmile", "pose": "eat", "hold": "bowl" }
+      ],
+      "props": [
+        { "part": "table_folding", "at": [0.45, -0.2] },
+        { "part": "food_noodles", "at": [0.4, -0.2] }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "sadsmile",
+          "pose": "eat",
+          "hold": "bowl",
+          "sec": 1.3
+        }
+      ],
+      "sec": 1.92
+    },
+    {
+      "place": "cafe_terrace",
+      "time": "day",
+      "mood": "warm",
+      "extras": 1,
+      "hold": 0.15,
+      "cast": [
+        { "who": "sophea", "at": [-0.95, 0.1], "face": "happy", "hold": "icedCup" },
+        { "who": "bro", "at": [0.15, 0.1], "face": "smug", "pose": "hero", "hold": "keys" }
+      ],
+      "props": [
+        { "part": "coffee_table", "at": [-0.95, -0.95] },
+        { "part": "motorbike", "at": [0.5, -1.35], "turn": 15, "size": 1.15, "color": "red" }
+      ],
+      "beats": [
+        {
+          "who": "bro",
+          "shot": "wide",
+          "face": "smug",
+          "pose": "hero",
+          "hold": "keys",
+          "sec": 1.6,
+          "react": {
+            "sophea": { "face": "happy", "pose": "sip", "hold": "icedCup" }
+          }
+        }
+      ],
+      "sec": 2.40
+    },
+    {
+      "place": "repair_shop",
+      "time": "day",
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.15,
+      "cast": [
+        { "who": "student", "at": [-0.7, 0.15], "face": "worry", "pose": "head" }
+      ],
+      "props": [
+        { "part": "motorbike", "at": [0.55, -0.45], "turn": -15, "size": 0.9, "color": "grey" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "sad",
+          "pose": "shrug",
+          "sec": 1.3
+        }
+      ],
+      "sec": 1.92
+    },
+    {
+      "place": "poor_house",
+      "time": "sunset",
+      "mood": "warm",
+      "extras": 0,
+      "hold": 0.2,
+      "cast": [
+        { "who": "student", "at": [0.0, 0.2], "face": "soft", "hold": "flower" }
+      ],
+      "props": [
+        { "part": "bicycle", "at": [-1.85, -0.65], "turn": 25 },
+        { "part": "flower_basket", "at": [1.35, -0.55], "size": 0.75, "color": "pink" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "air",
+          "face": "soft",
+          "pose": "heart",
+          "do": "love",
+          "sec": 1.8
+        },
+        {
+          "who": "student",
+          "shot": "medium",
+          "face": "sadsmile",
+          "pose": "chest",
+          "hold": "flower",
+          "sec": 1.5
+        }
+      ],
+      "sec": 4.16
+    },
+    {
+      "place": "clothes_shop",
+      "time": "sunset",
+      "mood": "sad",
+      "extras": 1,
+      "hold": 0.2,
+      "cast": [
+        { "who": "student", "at": [-1.2, 0.25], "face": "worry", "pose": "slump" },
+        { "who": "sophea", "at": [0.25, -0.25], "face": "calm", "hold": "bag" },
+        { "who": "bro", "at": [1.3, -0.25], "face": "smug", "pose": "hips" }
+      ],
+      "props": [
+        { "part": "gift_tall", "at": [0.8, -0.95], "color": "pink" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "worry",
+          "pose": "shrug",
+          "sec": 1.6,
+          "react": {
+            "bro": { "face": "smug", "pose": "hero" },
+            "sophea": { "face": "soft", "hold": "bag" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "sad",
+          "do": "shake",
+          "sec": 1.4
+        }
+      ],
+      "sec": 3.88
+    },
+    {
+      "place": "rich_house",
+      "time": "night",
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.2,
+      "cast": [
+        { "who": "student", "at": [-1.45, 0.45], "face": "gloom", "pose": "slump" },
+        { "who": "sophea", "at": [0.15, -0.4], "face": "worry", "pose": "chest" },
+        { "who": "boss", "at": [1.25, -0.45], "face": "angry", "pose": "scold" }
+      ],
+      "props": [
+        { "part": "table_cloth", "at": [1.8, -1.6] },
+        { "part": "vase_roses", "at": [1.8, -1.6] },
+        { "part": "balloons", "at": [2.4, -1.5], "color": "gold" },
+        { "part": "bulb_string", "at": [0, -2.1] }
+      ],
+      "beats": [
+        {
+          "who": "boss",
+          "shot": "wide",
+          "face": "angry",
+          "pose": "stop",
+          "sec": 1.6,
+          "react": {
+            "student": { "face": "gloom", "pose": "slump" },
+            "sophea": { "face": "worry", "pose": "chest" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "medium",
+          "face": "sad",
+          "do": "bow",
+          "sec": 1.4,
+          "react": {
+            "sophea": { "face": "tears", "pose": "reachL" }
+          }
+        }
+      ],
+      "sec": 3.88
+    },
+    {
+      "place": "poor_room",
+      "time": "night",
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.2,
+      "cast": [
+        { "who": "student", "at": [0.0, 0.2], "sit": true, "face": "gloom", "pose": "head" }
+      ],
+      "props": [
+        { "part": "mat_reed", "at": [0.0, -0.2] },
+        { "part": "fan_stand", "at": [-1.25, -0.75] },
+        { "part": "lamp_oil", "at": [1.05, -0.85] }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "hurt",
+          "pose": "shrug",
+          "sec": 1.6
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "tears",
+          "pose": "cover",
+          "sec": 1.5
+        }
+      ],
+      "sec": 3.96
+    },
+    {
+      "place": "bridge_gate",
+      "time": "night",
+      "rain": true,
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.15,
+      "cast": [
+        { "who": "student", "at": [-0.85, 0.2], "face": "tears", "hold": "umbrella" },
+        { "who": "sophea", "at": [0.85, 0.1], "face": "cry", "pose": "reachL" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "two",
+          "face": "hurt",
+          "pose": "umbGive",
+          "hold": "umbrella",
+          "sec": 1.6,
+          "react": {
+            "sophea": { "face": "cry", "pose": "reachL" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "tears",
+          "pose": "stop",
+          "hold": null,
+          "do": "shake",
+          "sec": 1.4,
+          "react": {
+            "sophea": { "face": "cry", "hold": "umbrella" }
+          }
+        }
+      ],
+      "sec": 3.92
+    },
+    {
+      "place": "bridge_heart",
+      "time": "night",
+      "rain": true,
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.15,
+      "cast": [
+        { "who": "student", "at": [-0.6, 0.15], "face": "sob", "pose": "reach" },
+        { "who": "sophea", "at": [0.75, 0.05], "face": "cry", "hold": "umbrella" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "sob",
+          "pose": "reach",
+          "sec": 1.6,
+          "do": { "sophea": "walk_out" },
+          "react": {
+            "sophea": { "face": "cry", "hold": "umbrella" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "sob",
+          "pose": "cover",
+          "do": "tremble",
+          "sec": 1.3
+        }
+      ],
+      "sec": 3.76
+    },
+    {
+      "place": "rich_gate",
+      "time": "night",
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.15,
+      "cast": [
+        { "who": "student", "at": [-1.45, 0.4], "face": "hurt", "pose": "slump", "hold": "flower" },
+        { "who": "sophea", "at": [0.1, -0.35], "face": "sad", "pose": "chest" },
+        { "who": "bro", "at": [1.05, -0.35], "face": "smug", "pose": "offer", "hold": "flower" }
+      ],
+      "props": [
+        { "part": "gift_tall", "at": [1.65, -0.65], "color": "gold" },
+        { "part": "bouquet", "at": [1.55, -0.05] }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "hurt",
+          "pose": "slump",
+          "hold": "flower",
+          "sec": 1.6,
+          "react": {
+            "bro": { "face": "grin", "pose": "offer", "hold": "flower" },
+            "sophea": { "face": "sad", "pose": "chest" }
+          }
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "tears",
+          "pose": "slump",
+          "hold": "flower",
+          "sec": 1.3
+        }
+      ],
+      "sec": 3.84
+    },
+    {
+      "place": "bridge_view",
+      "time": "night",
+      "mood": "sad",
+      "extras": 0,
+      "hold": 0.25,
+      "cast": [
+        { "who": "student", "at": [0.0, 0.15], "face": "tears", "pose": "chest" }
+      ],
+      "beats": [
+        {
+          "who": "student",
+          "shot": "medium",
+          "face": "tears",
+          "pose": "wipe1",
+          "sec": 2.4
+        },
+        {
+          "who": "student",
+          "shot": "close",
+          "face": "sadsmile",
+          "pose": "chest",
+          "sec": 2.4
+        },
+        {
+          "who": "student",
+          "shot": "wide",
+          "face": "sadsmile",
+          "pose": "wave",
+          "sec": 2.5
+        }
+      ],
+      "sec": 8.28
+    }
+  ]
+}

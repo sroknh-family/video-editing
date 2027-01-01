@@ -1,0 +1,373 @@
+{
+  "title": "អាលាភលក់ឡុកឡាក់!",
+  "title_en": "Ah Leap Luk Lok Lak",
+  "end": "ប្រូ V ឆាឡុកឡាក់ ហោះដល់មុខពូហ៊ួរ!",
+  "style": "2d",
+  "music": "comedy",
+  "signs": {
+    "sign_shop_noodle": "បាយឡុកឡាក់ អាលាភ"
+  },
+  "scenes": [
+    {
+      "place": "barber",
+      "time": "sunset",
+      "music": "comedy",
+      "extras": 0,
+      "traffic": true,
+      "cast": [
+        {"who": "songha", "at": [-1.45, -0.05], "enter": "walk", "face": "calm", "pose": "phone", "hold": "phone"},
+        {"who": "leap", "from": [0.0, -1.25], "at": [0.0, 0.35], "face": "smug", "pose": "hairflip"},
+        {"who": "hour", "at": [1.45, -0.05], "enter": "walk", "face": "calm", "pose": "photo", "hold": "livephone"}
+      ],
+      "beats": [
+        {
+          "who": "leap",
+          "say": "សួស្ដីហ្វេនៗ! អាលាភចាស់បាត់ហើយ! ថ្ងៃនេះមានតែ ប្រូវី ស្ទាវលេខមួយ!",
+          "text": "សួស្ដីហ្វេនៗ! អាលាភចាស់បាត់ហើយ! ថ្ងៃនេះមានតែ ប្រូ V ស្ទាវលេខ១!",
+          "shot": "wide",
+          "face": "smug",
+          "pose": "hairflip",
+          "sfx": "boing",
+          "react": {
+            "songha": {"face": "shock", "pose": "point", "do": "jump"},
+            "hour": {"face": "shock", "pose": "face"}
+          }
+        },
+        {
+          "who": "songha",
+          "say": "អូយម៉ែអើយ! សក់ស្ទាវអីដូចនំប៉័ងលាបប៊័រអ៊ីចឹង?",
+          "shot": "two",
+          "face": "laugh",
+          "pose": "point",
+          "to": "leap",
+          "do": "laugh",
+          "runTo": {"songha": [-0.75, 0.32]},
+          "move": {"hour": [0.95, 0.22]},
+          "react": {
+            "leap": {"face": "pout", "pose": "hips"},
+            "hour": {"face": "laugh", "pose": "photo", "hold": "livephone", "do": "laugh"}
+          }
+        },
+        {
+          "who": "leap",
+          "say": "កុំច្រណែន! ម៉ូដសក់នេះរាំតែមួយក្បាច់ ក្រមុំមួយភូមិទន់ជង្គង់!",
+          "shot": "wide",
+          "face": "smug",
+          "do": "steav",
+          "sfx": "drum",
+          "move": {"leap": [0.0, 0.48], "songha": [-1.5, -0.1], "hour": [1.05, 0.32]},
+          "react": {
+            "hour": {"face": "happy", "do": "steav"},
+            "songha": {"face": "dead", "pose": "head"}
+          }
+        }
+      ]
+    },
+    {
+      "place": "noodle_shop",
+      "time": "night",
+      "mood": "warm",
+      "music": "comedy",
+      "extras": 0,
+      "traffic": true,
+      "props": [
+        {"part": "streetshop_kitchen", "at": [0, 0.0]}
+      ],
+      "cast": [
+        {"who": "leap", "from": [-0.45, -0.75], "at": [-1.2, -0.3], "face": "focus", "pose": "cook", "hold": "wok", "holdL": "spatula"},
+        {"who": "hour", "at": [0.3, 0.28], "face": "grin", "pose": "photo", "hold": "livephone"},
+        {"who": "lina", "at": [1.35, 0.18], "enter": "walk", "face": "calm"},
+        {"who": "sophea", "at": [2.25, -0.12], "enter": "walk", "face": "grin", "hold": "phoneCam"}
+      ],
+      "beats": [
+        {
+          "who": "lina",
+          "say": "អេ! នេះប្រូវីស្ទាវលេខមួយមិញតើ! ឥឡូវឈរឆាឡុកឡាក់នៅចំហៀងហាងមែន?",
+          "text": "អេ! នេះប្រូ V ស្ទាវលេខ១ មិញតើ! ឥឡូវឈរឆាឡុកឡាក់នៅចំហៀងហាងមែន?",
+          "shot": "wide",
+          "face": "shock",
+          "pose": "point",
+          "to": "leap",
+          "sfx": "record",
+          "move": {"hour": [0.22, 0.32]},
+          "react": {
+            "leap": {"face": "smug", "hold": "wok", "holdL": "spatula", "do": "cook"},
+            "hour": {"face": "grin", "pose": "photo", "hold": "livephone"},
+            "sophea": {"face": "shock", "pose": "photo", "hold": "phoneCam"}
+          }
+        },
+        {
+          "who": "leap",
+          "say": "ស្ទាវស្មោះស្នេហ៍ ត្រូវជួយឆាឡុកឡាក់ហាងម៉ែ! ចាំមើលឆាបណ្ដើរ រាំបណ្ដើរ!",
+          "shot": "medium",
+          "face": "smug",
+          "hold": "wok",
+          "holdL": "spatula",
+          "do": "cook",
+          "sfx": "sizzle",
+          "move": {"leap": [-0.85, 0.12], "hour": [0.25, 0.18]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [842, 2150],
+            "chat": [
+              ["ដារ៉ា", "សក់ប្រូ V ឡូយម៉្លេះ!"],
+              ["ម៉េង", "នំប៉័ងលាបប៊័រឆាឡុកឡាក់ ហាហា!"]
+            ]
+          },
+          "react": {
+            "lina": {"face": "happy", "pose": "cheer"},
+            "hour": {"face": "grin", "do": "steav"},
+            "sophea": {"face": "happy", "pose": "photo", "hold": "phoneCam"}
+          }
+        },
+        {
+          "shot": "wide",
+          "sec": 2.3,
+          "card": "ស្ទាវឆាឡុកឡាក់!",
+          "sfx": "drum",
+          "move": {"leap": [-0.55, 0.25], "hour": [0.55, 0.25], "lina": [1.55, 0.15], "sophea": [2.25, 0.2]},
+          "do": {"leap": "steav", "hour": "steav"},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [2150, 8400],
+            "chat": [
+              ["នីតា", "ដាក់ក្បាច់ស្ទាវទៀតប្រូ V!"],
+              ["តារា", "ឆាបណ្ដើរ រាំបណ្ដើរ ឡូយណាស់!"]
+            ]
+          },
+          "react": {
+            "leap": {"face": "smug", "hold": "wok", "holdL": "spatula"},
+            "hour": {"face": "smug", "hold": "livephone"},
+            "lina": {"face": "laugh", "pose": "cheer"},
+            "sophea": {"face": "laugh", "pose": "photo", "hold": "phoneCam"}
+          }
+        },
+        {
+          "who": "sophea",
+          "say": "ឡូយម៉្លេះអាលាភលក់ឡុកឡាក់! ថែមក្បាច់បោះខ្ទះមួយទៀតមើល!",
+          "shot": "medium",
+          "face": "laugh",
+          "pose": "photo",
+          "hold": "phoneCam",
+          "sfx": "pop",
+          "move": {"sophea": [1.55, 0.35], "lina": [1.05, -0.15]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [8400, 24500],
+            "chat": [
+              ["ម៉េង", "បោះខ្ទះឡើងមេឃមើលប្រូ V!"],
+              ["ដារ៉ា", "អ្នកមើលឡើង 24K ហើយ!"]
+            ]
+          },
+          "react": {
+            "leap": {"face": "grin", "hold": "wok", "holdL": "spatula", "do": "cook"},
+            "hour": {"face": "happy", "pose": "cheer"},
+            "lina": {"face": "happy"}
+          }
+        },
+        {
+          "who": "leap",
+          "say": "បានតើស្រីស្អាត! ទទួលយកក្បាច់បោះឡុកឡាក់ហោះកាត់មេឃ!",
+          "shot": "wide",
+          "to": "hour",
+          "face": "smug",
+          "hold": "wok",
+          "holdL": "spatula",
+          "do": "spill",
+          "runTo": {"leap": [-0.95, -0.25]},
+          "move": {"hour": [0.22, 0.25], "lina": [1.32, 0.12], "sophea": [2.18, 0.15]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [24500, 168000],
+            "chat": [
+              ["តារា", "អូយ! ប្រយ័ត្នខ្ទះ!"],
+              ["នីតា", "ពងទាចៀនហោះចូលមុខពូហ៊ួរហើយ!!"]
+            ]
+          },
+          "react": {
+            "hour": {"face": "shock", "do": "jump"},
+            "lina": {"face": "shock", "pose": "face"},
+            "sophea": {"face": "shock", "pose": "face"}
+          }
+        },
+        {
+          "who": "leap",
+          "shot": "two",
+          "to": "camera",
+          "face": "blank",
+          "pose": "cook",
+          "hold": "wokEmpty",
+          "holdL": "spatula",
+          "do": "confused",
+          "sfx": "wah",
+          "sec": 1.8,
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [168000, 489000],
+            "chat": [
+              ["ម៉េង", "ហាហា ពងទាចៀនលើមួកពូហ៊ួរ!"],
+              ["ដារ៉ា", "ប្រូ V ចប់ហើយយប់នេះ ហាហា!"]
+            ]
+          },
+          "react": {
+            "hour": {"face": "dead", "pose": "slump", "do": "splatted"},
+            "lina": {"face": "shock", "pose": "face"},
+            "sophea": {"face": "laugh", "do": "laugh"}
+          }
+        },
+        {
+          "who": "hour",
+          "say": "អាលាភ! សាច់ឡុកឡាក់ទាំងពងទាចៀនហោះគ្របមុខអញហើយ! ក្រូចឆ្មារចូលភ្នែកផ្សាណាស់!",
+          "shot": "two",
+          "face": "rage",
+          "pose": "scold",
+          "to": "leap",
+          "do": "splatted",
+          "runTo": {"hour": [-0.35, 0.08], "leap": [-1.55, -0.35]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Live ពីចំហៀងហាងឡុកឡាក់",
+            "views": [489000, 790000],
+            "chat": [
+              ["តារា", "ពូហ៊ួរខឹងហើយ រត់ទៅប្រូ V!"],
+              ["នីតា", "ក្រូចឆ្មារចូលភ្នែក អាណិតពូហ៊ួរ!"]
+            ]
+          },
+          "react": {
+            "leap": {"face": "worry", "hold": "wokEmpty", "holdL": "spatula"},
+            "lina": {"face": "laugh", "do": "laugh"},
+            "sophea": {"face": "laugh", "pose": "photo", "hold": "phoneCam"}
+          }
+        }
+      ]
+    },
+    {
+      "place": "noodle_shop",
+      "time": "night",
+      "mood": "warm",
+      "music": "comedy",
+      "extras": 0,
+      "traffic": true,
+      "props": [
+        {"part": "streetshop_kitchen", "at": [0, 0.0]}
+      ],
+      "cast": [
+        {"who": "songha", "at": [-2.2, 0.35], "face": "shock", "pose": "phone", "hold": "phone"},
+        {"who": "leap", "at": [-1.15, -0.25], "face": "worry", "pose": "cook", "hold": "wokEmpty", "holdL": "spatula"},
+        {"who": "hour", "at": [0.05, 0.22], "splat": true, "face": "pout", "pose": "cross"},
+        {"who": "sophea", "at": [1.2, 0.15], "enter": "walk", "face": "happy", "pose": "photo", "hold": "phoneCam"},
+        {"who": "uncle", "at": [2.2, -0.1], "enter": "walk", "face": "grin", "pose": "offer", "hold": "money"}
+      ],
+      "beats": [
+        {
+          "who": "songha",
+          "say": "អាលាភ! ឃ្លីបឡុកឡាក់ហោះចូលមុខពូហ៊ួរមិញ ឡើងត្រេនលេខមួយពេញតិកតុកហើយ!",
+          "text": "អាលាភ! ឃ្លីបឡុកឡាក់ហោះចូលមុខពូហ៊ួរមិញ ឡើង Trend លេខ១ ពេញ TikTok ហើយ!",
+          "shot": "wide",
+          "face": "shock",
+          "pose": "phone",
+          "hold": "phone",
+          "do": "run_in",
+          "sfx": "phone",
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Trend លេខ១ ពេញ TikTok",
+            "views": [920000, 1020000],
+            "chat": [
+              ["តារា", "1M Views ហើយបងអាលាភ!"],
+              ["ម៉េង", "នៅណា? ជិះម៉ូតូទៅទិញឥឡូវ!"]
+            ]
+          },
+          "react": {
+            "leap": {"face": "shock", "do": "jump"},
+            "hour": {"face": "dead", "pose": "slump"},
+            "sophea": {"face": "laugh", "pose": "cheer"},
+            "uncle": {"face": "grin", "hold": "money"}
+          }
+        },
+        {
+          "who": "uncle",
+          "say": "ពូសុំម្ភៃប្រអប់! តែសុំអាលាភលក់ឡុកឡាក់បោះឲ្យចំមួកពូហ៊ួរម្តងទៀត ទើបពូជឿថាឆ្ងាញ់!",
+          "text": "ពូសុំ ២០ ប្រអប់! តែសុំអាលាភលក់ឡុកឡាក់បោះឲ្យចំមួកពូហ៊ួរម្តងទៀត ទើបពូជឿថាឆ្ងាញ់!",
+          "shot": "medium",
+          "face": "grin",
+          "pose": "offer",
+          "hold": "money",
+          "to": "hour",
+          "sfx": "ding",
+          "move": {"uncle": [1.05, 0.25], "sophea": [2.05, 0.15]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Trend លេខ១ ពេញ TikTok",
+            "views": [1020000, 1140000],
+            "chat": [
+              ["នីតា", "ពូទិញ ២០ ប្រអប់ឲ្យបោះម្តងទៀត!"],
+              ["ដារ៉ា", "អាណិតពូហ៊ួរណាស់ ហាហា!"]
+            ]
+          },
+          "react": {
+            "hour": {"face": "shock", "do": "jump"},
+            "leap": {"face": "grin", "hold": "wok", "holdL": "spatula"},
+            "sophea": {"face": "laugh"}
+          }
+        },
+        {
+          "who": "leap",
+          "say": "បាទពូ! អាលាភលក់ឡុកឡាក់ឆាជូនភ្លាម! ពូហ៊ួរ ឈរឲ្យស្ងៀមណា!",
+          "shot": "two",
+          "face": "grin",
+          "hold": "wok",
+          "holdL": "spatula",
+          "do": "cook",
+          "sfx": "sizzle",
+          "move": {"leap": [-0.55, 0.1], "hour": [0.42, 0.3]},
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Trend លេខ១ ពេញ TikTok",
+            "views": [1140000, 1210000],
+            "chat": [
+              ["ម៉េង", "ប្រូ V ត្រៀមបោះទៀតហើយ!"],
+              ["តារា", "រត់ឲ្យលឿនពូហ៊ួរ ហាហា!"]
+            ]
+          },
+          "react": {
+            "hour": {"face": "shock", "pose": "face", "do": "tremble"},
+            "uncle": {"face": "laugh", "do": "laugh"},
+            "songha": {"face": "laugh"}
+          }
+        },
+        {
+          "who": "hour",
+          "say": "ទេ! អត់ទេ! កុំបោះមកទៀត ជួយផង!",
+          "shot": "wide",
+          "face": "shock",
+          "runTo": {"leap": [-0.15, 0.2]},
+          "move": {"uncle": [1.35, 0.22], "songha": [-1.55, 0.25]},
+          "do": {"hour": "run_out", "leap": "steav", "uncle": "dance", "sophea": "laugh", "songha": "laugh"},
+          "sfx": "cheer",
+          "card": "អាលាភលក់ឡុកឡាក់!",
+          "live": {
+            "handle": "@broV_loklak",
+            "sub": "Trend លេខ១ ពេញ TikTok",
+            "views": [1210000, 1350000],
+            "chat": [
+              ["ដារ៉ា", "ពូហ៊ួររត់បាត់ហើយ ហាហា!"],
+              ["នីតា", "អាលាភលក់ឡុកឡាក់ល្បីហើយ!"]
+            ]
+          },
+          "react": {
+            "leap": {"face": "laugh", "hold": "wok", "holdL": "spatula"},
+            "uncle": {"face": "laugh", "hold": "money"},
+            "sophea": {"face": "laugh"},
+            "songha": {"face": "laugh"}
+          }
+        }
+      ]
+    }
+  ]
+}
