@@ -3,13 +3,25 @@
 Every agent reads this first and updates it after each finished step.
 
 **Last updated:** 1 January 2027, by Claude Code
-**Stage:** New: the country road (nature, 8 places, 148 in the whole map), a camera that glides and drives like in a game, golden-hour light and living grass. All of it is in the real map and kit, Pushed to GitHub main on 1 January 2027, when the user asked.
+**Stage:** New: the whole world looks real (light, grass, leaves, stones, wood, water) at all 148 places, and the people stay 2D drawings. Saved to GitHub main on 1 January 2027, when the user asked. The user wants no more changes to this look for now.
 
 ## Next step
 
-User looks at the demo clip (`projects/_village-map/drafts/country-road-demo.mp4`, only on this computer) and `projects/_story-kit/pictures/country-road.jpg` and confirms the Khmer sign «គុយទាវ តាមផ្លូវ». Older signs are still waiting for a yes too (see below). The user did not want the offered story ideas: wait for their own idea.
+User watches `projects/_village-map/drafts/real-look-demo.mp4` (24 s, only on this computer) and looks at `projects/_story-kit/pictures/places.jpg`, if they have not yet. The look itself is finished: do not change it unless the user asks.
+
+Still waiting from before: User looks at the demo clip (`projects/_village-map/drafts/country-road-demo.mp4`, only on this computer) and `projects/_story-kit/pictures/country-road.jpg` and confirms the Khmer sign «គុយទាវ តាមផ្លូវ». Older signs are still waiting for a yes too (see below). The user did not want the offered story ideas: wait for their own idea.
 
 ## Recent work
+
+**Real look at every place (Claude Code, 1 January 2027).** The user said: "make the world look real broo on every place. but the rule is use 2d character".
+
+- Kit: `real.js` (new: natural colours, leaves, grass, stones), light and surfaces in `engine.js`, no black lines on the world, ceilings and longer floors for rooms in `map.js`, `park` turned round so the fountain is behind the people (`places.js`), neutral foot shadow (`people2d.js`). `village.glb` was not changed.
+- Checked: pictures of all 148 places at their normal time, and 88 outdoor places at night, in rain, at sunset or golden hour; light mode at 4 places; `story.py check` on the five 2027-01-01 stories; two full test videos in a copy outside this folder (22 s with voices, and 24 s without words: 1080x1920, 30 fps, about -14 LUFS, made in about 2 minutes each). In the second: no sudden jump, no black or long silent part.
+- After those pictures the dirt colour and the grass edge were changed (a green line on the road was repaired). Checked again at 12 places, so `places.jpg` shows slightly darker dirt.
+- Walk page, old and new: big tree 37 and 33 pictures a second, forest 61 and 56, country road 29 and 30, night market 33 and 31, home 61 and 61.
+- Not checked: nobody listened to the test videos; no weak laptop was tried. Finished videos in `output/` keep the old look. The other pictures in `pictures/` still show the old look.
+- Animals, fruit, clouds and some buildings still have simple toy-like shapes. That is the 3D model, not the surface. Real photo textures or better models would need a download, so ask the user first.
+- Backup: `projects/_village-map/drafts/before-real-look/` (only on this computer).
 
 **Country road, game camera, golden light (Claude Code, 1 January 2027).** The user sent two Wobble Animation videos (camera, map, "like a game and high shader") and said "they can show their village nature. and we don't have that". Made our own way: no story, words, people or exact place was copied.
 

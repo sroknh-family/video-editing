@@ -1,6 +1,7 @@
 // Loads the big shared map (_village-map) and dresses it with the engine's materials.
 import * as THREE from "three";
 import { makeGrass } from "./grass.js";
+import { real, PLAIN_GROUND, smooth, leafSize, makeLeaves, partLeaves, makeTurf } from "./real.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { V, surface, waterSurface, runningWater, kindOf } from "./engine.js";
@@ -34,16 +35,16 @@ export async function loadMap(world, url = "assets/village.glb") {
   const root = unpackMap(gltf.scene), mats = new Map(), glow = [], chunks = new Map(), solid = [], grounds = [], soft = [], hang = [], crowns = []; root.updateMatrixWorld(true);
   const top = o => { while (o.parent && o.parent !== root) o = o.parent; return o; }, all = []; root.traverse(o => { if (o.isMesh) all.push(o); });
   const matOf = (old, sway) => {
-    const n = old.name, key = n + sway; if (mats.has(key)) return mats.get(key); let m, map = old.map; if (map) map.anisotropy = 16; const c = map ? "#fff" : n === "yellow_wall" ? "#ffd07a" : old.color;
+    const n = old.name, key = n + sway; if (mats.has(key)) return mats.get(key); let m, map = PLAIN_GROUND.test(n) ? null : old.map; if (map) map.anisotropy = 16; const c = map ? "#fff" : real(n, old.color);
     if (/^water_/.test(n)) m = runningWater(n.slice(6)); else if (/water/.test(n)) m = waterSurface(n === "water" ? "#1f7c96" : n === "pond_water" ? "#1c4a42" : "#4b9088", n === "pond_water");
     else if (n === "lamp") { m = surface("plain", { color: "#ffe2a8", emissive: "#ffc873", rough: .5 }); glow.push([m, L => .25 + 1.9 * L.lamps]); }
     else if (/^lantern/.test(n)) { m = surface("plain", { color: c, emissive: "#" + old.color.getHexString(), rim: .3 }); { const k = /white|gold/.test(n) ? .75 : 2.1; glow.push([m, L => .22 + k * L.lamps]); } }
     else if (/^lit_/.test(n)) { m = surface("plaster", { color: c, two: old.side === 2, emissive: "#" + old.color.getHexString() }); glow.push([m, L => .03 + .42 * L.lamps]); }      // walls with lamps on them
     else if (/^neon_/.test(n)) { m = surface("plain", { color: c, emissive: "#" + old.color.getHexString() }); glow.push([m, L => .42 + 1.5 * L.lamps * L.lamps]); }
     else if (/^coat_/.test(n)) m = surface("coat", { color: c, metal: .22, rough: .30, rim: .42, coat: 1 });      // paint of cars and bicycles
-    else if (n === "window") { m = surface("metal", { color: "#8fb4cc", rough: .16, metal: .2, emissive: "#ffc06a", rim: .2 }); glow.push([m, L => L.window]); }
+    else if (n === "window") { m = surface("metal", { color: "#2a343c", rough: .07, metal: .1, emissive: "#ffc06a", rim: .1 }); m.envMapIntensity = 1.5; glow.push([m, L => { m.emissive.set(L.pane || "#ffc06a"); return L.window; }]); }
     else if (n === "screen") { m = new THREE.MeshStandardMaterial({ color: "#244", emissive: "#6cc4ff", emissiveIntensity: .95 }); }
-    else m = surface(kindOf(n), { color: c, map, two: old.side === 2, sway, metal: n === "chrome" || n === "spoke" ? .7 : n === "tyre" ? 0 : n === "gold" || n === "metal" ? .55 : n === "glass" ? .3 : /^(naga_gold|naga_deep|temple_gold)$/.test(n) ? .5 : 0 });
+    else m = surface(kindOf(n), { color: c, map, two: old.side === 2, sway, metal: n === "chrome" || n === "spoke" ? .95 : n === "tyre" ? 0 : n === "gold" || n === "metal" ? .82 : n === "glass" ? .3 : /^(naga_gold|naga_deep|temple_gold)$/.test(n) ? .75 : 0 });
     m.name = n; mats.set(key, m); return m;
   };
   let id = 1000; const tall = [], parts = new Map(), small = new Set(), stalls = new Map(), { max } = Math; const ids = new Map(), M4 = new THREE.Matrix4(), moving = [];
@@ -56,17 +57,17 @@ export async function loadMap(world, url = "assets/village.glb") {
     if (/^(decor_(stall|sell|alley)_|sign_(nm|night_stall)_.*frame)/.test(name) && !stalls.has(ids.get(t)[0])) stalls.set(ids.get(t)[0], { box: new THREE.Box3().setFromObject(t), signs: [] });
     const flap = /^decor_(flags|laundry|flagpole)/.test(name), sway = flap || TREE.test(name) && !/trunk/.test(o.material.name), ground = /^(grass.*|dirt|yard|bank|hill.*|asphalt|paint_white)$/.test(o.material.name);
     // keep one of every thing, so a story can put it anywhere ("props")
-    const kind = name.replace(/^decor_/, "").replace(/_\d+$/, ""); if (!parts.has(kind)) parts.set(kind, { t, list: [] }); if (parts.get(kind).t === t) parts.get(kind).list.push([clean(plain(o.geometry), 0), matOf(o.material, false), t.matrixWorld.clone().invert().multiply(o.matrixWorld)]);
+    const kind = name.replace(/^decor_/, "").replace(/_\d+$/, ""); if (!parts.has(kind)) parts.set(kind, { t, list: [] }); if (parts.get(kind).t === t) parts.get(kind).list.push([clean(plain(o.geometry), 0), matOf(o.material, false), t.matrixWorld.clone().invert().multiply(o.matrixWorld), leafSize(name, o.material.name), real(o.material.name, o.material.color)]);
     if (MOVES.test(name)) { o.geometry = clean(plain(o.geometry), pid); o.material = matOf(o.material, false); o.castShadow = o.receiveShadow = true; if (!moving.includes(t)) moving.push(t); continue; }
     const g = clean(plain(o.geometry), pid); g.applyMatrix4(o.matrixWorld);
     // the same shape again, one by one, only for asking "is something in the way?"
-    if (!/water/.test(o.material.name) && !/^decor_(tuft|flowers|rocks|flags|lanterns|lights|shoes)/.test(name)) { const q = new THREE.Mesh(g); q.userData.pid = Math.floor(pid + .001); q.material.side = 2; const hard_ = !sway && !/^(lamp|power|night_lights)/.test(name) && !/^(cloth|leaf|palm|rice|petal|pink_cloth|gold_cloth|stem)/.test(o.material.name); if (ground || !/^decor_/.test(name)) if (!sway) grounds.push(q); if (!ground || /^mountain_/.test(name)) (hard_ ? solid : soft).push(q); } const n = g.attributes.position.count, sw = new Float32Array(n * 2);
+    if (!/water/.test(o.material.name) && !/^decor_(tuft|flowers|rocks|flags|lanterns|lights|shoes)/.test(name)) { const q = new THREE.Mesh(g); q.userData.pid = Math.floor(pid + .001); q.userData.mat = matOf(o.material, false); q.material.side = 2; const hard_ = !sway && !/^(lamp|power|night_lights)/.test(name) && !/^(cloth|leaf|palm|rice|petal|pink_cloth|gold_cloth|stem)/.test(o.material.name); if (ground || !/^decor_/.test(name)) if (!sway) grounds.push(q); if (!ground || /^mountain_/.test(name)) (hard_ ? solid : soft).push(q); } const n = g.attributes.position.count, sw = new Float32Array(n * 2);
     if (sway) { const ph = (t.position.x * 1.7 + t.position.z) % 6.28; for (let i = 0; i < n; i++) { sw[i * 2] = flap ? .03 * (/petal|cloth/.test(o.material.name) ? 1 : 0) : .011 * Math.max(0, g.attributes.position.getY(i) - t.position.y - .6); sw[i * 2 + 1] = ph; } } g.setAttribute("sway", new THREE.BufferAttribute(sw, 2));
-    const e = o.matrixWorld.elements, far = /^(ground|hills|river_water)/.test(name), cx = far ? "g" : Math.floor(e[12] / 36), cz = far ? name : Math.floor(e[14] / 36), key = [cx, cz, o.material.name, sway].join("|");
-    if (!chunks.has(key)) chunks.set(key, { list: [], mat: matOf(o.material, sway), ground, hard: !sway && !/^(lamp|power|night_lights|cloth)/.test(name) && !/^(cloth|leaf|palm|rice|pink_cloth|gold_cloth)/.test(o.material.name) }); chunks.get(key).list.push(g);
+    const e = o.matrixWorld.elements, far = /^(ground|hills|river_water)/.test(name), cx = far ? "g" : Math.floor(e[12] / 36), cz = far ? name : Math.floor(e[14] / 36), leaf = leafSize(name, o.material.name), key = [cx, cz, o.material.name, sway, leaf].join("|");
+    if (!chunks.has(key)) chunks.set(key, { leaf, cell: cx + "|" + cz, name: o.material.name, color: o.material.color, list: [], mat: matOf(o.material, sway), ground, hard: !sway && !/^(lamp|power|night_lights|cloth)/.test(name) && !/^(cloth|leaf|palm|rice|pink_cloth|gold_cloth)/.test(o.material.name) }); chunks.get(key).list.push(g);
   }
-  const fixed = new THREE.Group();
-  for (const { list, mat, ground, hard } of chunks.values()) { const idx = list.every(g => g.index), m = new THREE.Mesh(mergeGeometries(idx ? list : list.map(g => g.index ? g.toNonIndexed() : g)), mat); m.castShadow = !ground && !/water/.test(mat.name); m.receiveShadow = true; fixed.add(m); }
+  const fixed = new THREE.Group(), leafy = [];
+  for (const { list, mat, ground, hard, leaf, cell, name, color } of chunks.values()) { const idx = list.every(g => g.index), m = new THREE.Mesh(mergeGeometries(idx ? list : list.map(g => g.index ? g.toNonIndexed() : g)), mat); if (/^(hill|rock|grass_(hi|deep))/.test(name) || name === "grass") smooth(m.geometry, .25); if (leaf) leafy.push({ geo: m.geometry, size: leaf, color: real(name, color), cell, name }); if (leaf) continue; m.castShadow = !ground && !/water/.test(mat.name); m.receiveShadow = true; fixed.add(m); }
   const marks = new Map(), lamps = []; root.traverse(o => { if (!o.isMesh || /^sign_/.test(o.name)) marks.set(o.name, o); if (/^lamp_\d+$/.test(o.name)) lamps.push(o.getWorldPosition(V())); });
   const addedSigns = {};
   for (const d of Object.values(added || {})) if (d.sign && d.spot) addedSigns[d.spot.replace(/^spot_/, "sign_")] = Array.isArray(d.sign) ? d.sign : [d.sign, "#a32433", "#ffe08a"];
@@ -74,7 +75,7 @@ export async function loadMap(world, url = "assets/village.glb") {
   for (const [o, d] of signs) { const m = o.matrixWorld.clone(); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); paintSign(o, d); fixed.add(o); glow.push([o.material, L => L.lamps ? .20 + .26 * L.lamps : .12 /* signs stay easy to read at night */]); }
   for (const s of stalls.values()) { const b = s.box.clone().expandByScalar(.35); s.kin = [...stalls].filter(([, o]) => b.containsPoint(o.box.getCenter(V())) || o.box.containsPoint(s.box.getCenter(V()))).map(([k]) => k); for (const [o] of signs) if (/^sign_(nm|night_stall)_/.test(o.name) && b.containsPoint(o.position)) s.signs.push(o); }
   for (const t of moving) { const m = t.matrixWorld.clone(); t.removeFromParent(); m.decompose(t.position, t.quaternion, t.scale); fixed.add(t); if (!/^(flag|football|chicken)/.test(t.name)) solid.push(t); t.traverse(o => marks.set(o.name, o)); }
-  const makePart = n => { const p = parts.get(n), g = new THREE.Group(); if (!p) throw new Error("No part called " + n); for (const [q, m, x] of p.list) { const o = new THREE.Mesh(q, m); o.applyMatrix4(x); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; world.scene.add(g); return g; };
+  const makePart = n => { const p = parts.get(n), g = new THREE.Group(); if (!p) throw new Error("No part called " + n); for (const [q, m, x, leaf] of p.list) { if (leaf) continue; const o = new THREE.Mesh(q, m); o.applyMatrix4(x); o.castShadow = o.receiveShadow = true; g.add(o); } { const l = p.list.filter(q => q[3]).map(([q, , x, z, c]) => [q.clone().applyMatrix4(x), c, z]), m = l.length && partLeaves(l); if (m) g.add(m); } g.visible = false; world.scene.add(g); return g; };
   // Places added without Blender (added-places.json): empty buildings or free flat land, kept forever for every story and walk.py
   if (added && Object.keys(added).length) {
     const ray = new THREE.Raycaster(), DOWN = V(0, -1, 0), UP = V(0, 1, 0), tag = (g, pid) => { const n = g.attributes.position.count; g.setAttribute("pid", new THREE.BufferAttribute(new Float32Array(n).fill(pid), 1)); if (!g.attributes.sway) g.setAttribute("sway", new THREE.BufferAttribute(new Float32Array(n * 2), 2)); return g; };
@@ -132,8 +133,16 @@ export async function loadMap(world, url = "assets/village.glb") {
       registerPlace(name, d);
     }
   }
+  for (const t of moving) if (/^ceiling_/.test(t.name)) t.traverse(o => { o.castShadow = false; });      // the light of the window still comes in
+  { // rooms: the floor goes on behind the camera, and a room without a ceiling gets one, so no sky or field is seen from inside
+    const ray = new THREE.Raycaster(), hit = (p, d, far) => { ray.set(p, d); ray.near = 0; ray.far = far; return ray.intersectObjects([...grounds, ...solid], true)[0]; };
+    fixed.updateMatrixWorld(true);
+    for (const [name, P] of Object.entries(PLACES)) { const o = P.room && marks.get(P.spot); if (!o) continue; const p = o.getWorldPosition(V()), h = hit(p.clone().add(V(0, .5, 0)), V(0, -1, 0), 2), f = V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
+      const flat = (y, m, up, w, d, off) => { const g = clean(new THREE.PlaneGeometry(w, d).rotateX(up * -Math.PI / 2), 999), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * d / 2); g.setAttribute("sway", new THREE.BufferAttribute(new Float32Array(uv.count * 2), 2)); const q = new THREE.Mesh(g, m); q.position.copy(p).setY(y).addScaledVector(f, off); q.receiveShadow = true; fixed.add(q); };
+      if (h?.object.userData.mat) { let m = h.object.userData.mat; if (/^(cloth|petal|red|blue|f_)/.test(m.name)) { const e = hit(p.clone().addScaledVector(f, 1.9).add(V(0, .5, 0)), V(0, -1, 0), 2); m = e?.object.userData.mat || m; } flat(h.point.y - .03, m, 1, 18, 9, 5); }
+      if (!/cabin/.test(name) && !moving.some(t => /^ceiling_/.test(t.name) && Math.hypot(t.position.x - p.x, t.position.z - p.z) < 8) && !hit(p.clone().add(V(0, 1.9, 0)), V(0, 1, 0), 7)) { let H = 2.2; while (H < 6 && hit(p.clone().add(V(0, H, 0)), f.clone().negate(), 9)) H += .1; if (H > 2.4) flat(p.y + H - .06, surface("plaster", { color: P.time === "night" ? "#2b2630" : "#c9c1b2", two: true }), -1, 18, 16, 1); } } }
   world.scene.add(fixed); world.setLamps(lamps); world.onTime(L => { glow.forEach(([m, f]) => { m.emissiveIntensity = f(L); }); glowPainted(); });
-  makeGrass(world, marks, world.light);
+  makeGrass(world, marks, world.light); const lite = world.small; window.LEAVES = makeLeaves(world, leafy, lite); makeTurf(world, fixed, lite);
   const get = n => { const o = marks.get(n); if (!o) throw new Error("The map has nothing called " + n); return o; }, doors = new Map();
   return {
     light(props) { const l = props.filter(o => o.light).slice(0, 8).map(o => o.light); world.setLamps(l.length ? [...l, ...lamps] : lamps); },

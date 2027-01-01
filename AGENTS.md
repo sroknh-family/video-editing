@@ -78,6 +78,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 | Titles, animation, all Khmer text | HyperFrames by default. Use Remotion if the user asks. One per video. |
 | Story videos | The story kit: `tools/story.py` and `projects/_story-kit/`. The agent writes only `story.json`. Do not make story videos from still pictures with only a zoom. |
 | People | 2D drawings (white faces, black lines) in the 3D world. 3D people only if the user asks. |
+| Look of the world | Real, like a photo, at every place (`projects/_story-kit/real.js`). No cartoon colours or black lines on the world. Only the people are drawings. |
 | Things to use again | Every decoration is a named part in `projects/_village-map/parts.py`, usable in any story with `props`. Add new things there, not in one project. |
 | Normal laptops | Light mode, or leave the story WAITING for the strong computer (`tools/story.py make-waiting`). Keep it working without Blender. |
 | Old puppet kit | `projects/_motion-template/`. Only for changing older videos. |

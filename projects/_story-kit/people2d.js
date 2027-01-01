@@ -651,7 +651,7 @@ const blob = (() => {
     if (t) return t;
     const c = document.createElement("canvas"); c.width = c.height = 128;
     const g = c.getContext("2d"), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    q.addColorStop(0, "rgba(16,4,30,.76)"); q.addColorStop(.5, "rgba(16,4,30,.40)"); q.addColorStop(1, "rgba(16,4,30,0)");
+    q.addColorStop(0, "rgba(10,8,7,.76)"); q.addColorStop(.5, "rgba(10,8,7,.40)"); q.addColorStop(1, "rgba(10,8,7,0)");
     g.fillStyle = q; g.fillRect(0, 0, 128, 128);
     return (t = new THREE.CanvasTexture(c));
   };

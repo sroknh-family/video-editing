@@ -103,10 +103,21 @@ A story starts high over the village and comes down to the people. When the next
 
 | Effect | Where |
 |---|---|
+| **The real look:** natural colours, real leaves on trees and pots, grass, small stones and dry leaves on open ground | `real.js` |
 | Procedural noise and normal maps for every surface | `KIND` in `engine.js` |
 | HDRI sky, made here for each time of day. Your own `.hdr` also works | `sky.js` |
 | Reflections, light through leaves, petals and skin, glow, film colours (`GRADE`) | `engine.js` |
 | Motion blur on fast things | `motion.js` |
+
+## The world looks real, the people are 2D
+
+The user decided this on 1 January 2027. It works by itself at every place, also at new ones, because it follows the names of the materials in the map.
+
+- No black lines on the world. Only the people have them.
+- A new material in Blender gets its natural colour from `real()` in `real.js`. Add its name to `FIX` if the colour is wrong.
+- A crown made of `leaf_t*` or `leaf_m*` becomes real leaves if the name of the thing has `tree`, `bush`, `pot`, `hedge` or `planter` in it (`leafSize()`).
+- Grass grows by itself on `grass`, `lawn` and `bank`, small stones lie on `dirt` and `yard`. Never under a floor, a road or a table.
+- A room without a ceiling gets one, and its floor goes on behind the camera (`map.js`).
 
 ## The moving camera
 
@@ -170,7 +181,7 @@ To add a **new** 3D part or custom architecture, use the strong computer with Bl
 
 ## Files
 
-`engine.js` light, surfaces, water, fog, ink lines, fireflies, fireworks · `map.js` loads the map, its parts and `added-places.json` · `places.js` built-in places · `added-places.json` places added from stories without Blender · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
+`engine.js` light, surfaces, water, fog, fireflies, fireworks · `real.js` the real look · `map.js` loads the map, its parts and `added-places.json` · `places.js` built-in places · `added-places.json` places added from stories without Blender · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
 
 To make a person better for every future video, change it here, not in one project.
 
