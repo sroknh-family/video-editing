@@ -1,0 +1,428 @@
+{
+ "title": "លើកចុងក្រោយ",
+ "title_en": "The last time",
+ "end": "បើធ្លាប់ស្រលាញ់គេអស់ពីចិត្ត ចែករំលែកវីដេអូនេះ",
+ "music": "sad",
+ "scenes": [
+  {
+   "place": "lake",
+   "time": "night",
+   "rain": false,
+   "mood": "sad",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "face": "sad",
+     "pose": "slump"
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "tears",
+     "shot": "close",
+     "sec": 2.6
+    }
+   ],
+   "sec": 3.7766
+  },
+  {
+   "place": "waterfall",
+   "time": "sunset",
+   "mood": "warm",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "face": "happy",
+     "hold": "flower"
+    },
+    {
+     "who": "lina",
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "part": "picnic",
+     "at": [
+      1.9,
+      -0.6
+     ]
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "shot": "air",
+     "face": "happy",
+     "sec": 2.8
+    },
+    {
+     "who": "dara",
+     "face": "grin",
+     "pose": "offer",
+     "hold": "flower",
+     "shot": "two",
+     "sec": 2.4,
+     "react": {
+      "lina": {
+       "face": "laugh",
+       "pose": "heart"
+      }
+     }
+    }
+   ],
+   "sec": 5.6648
+  },
+  {
+   "place": "viewpoint",
+   "time": "sunset",
+   "mood": "warm",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "lina",
+     "face": "happy"
+    },
+    {
+     "who": "dara",
+     "face": "soft"
+    }
+   ],
+   "beats": [
+    {
+     "who": "lina",
+     "face": "happy",
+     "pose": "pointUp",
+     "do": "jump",
+     "shot": "wide",
+     "sec": 2.6,
+     "react": {
+      "dara": {
+       "face": "happy",
+       "do": "love"
+      }
+     }
+    }
+   ],
+   "sec": 4.7207
+  },
+  {
+   "place": "riverside",
+   "time": "night",
+   "mood": "sad",
+   "extras": 2,
+   "cast": [
+    {
+     "who": "dara",
+     "at": [
+      -1.05,
+      0.1
+     ],
+     "face": "soft"
+    },
+    {
+     "who": "lina",
+     "at": [
+      1.05,
+      0.1
+     ],
+     "face": "calm",
+     "hold": "phone"
+    }
+   ],
+   "props": [
+    {
+     "part": "table_round",
+     "at": [
+      0,
+      -0.35
+     ]
+    },
+    {
+     "part": "vase_pink",
+     "at": [
+      0,
+      -0.35
+     ]
+    },
+    {
+     "part": "food_noodles",
+     "at": [
+      -0.22,
+      -0.3
+     ]
+    },
+    {
+     "part": "food_noodles",
+     "at": [
+      0.22,
+      -0.3
+     ]
+    },
+    {
+     "part": "bulb_string",
+     "at": [
+      0,
+      -2.3
+     ],
+     "light": false
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "soft",
+     "shot": "two",
+     "sec": 2.5,
+     "react": {
+      "lina": {
+       "face": "calm",
+       "pose": "type",
+       "hold": "phone"
+      }
+     }
+    },
+    {
+     "who": "lina",
+     "face": "smug",
+     "pose": "type",
+     "hold": "phone",
+     "shot": "close",
+     "sfx": "phone",
+     "sec": 2.0
+    },
+    {
+     "who": "dara",
+     "face": "worry",
+     "shot": "close",
+     "sec": 1.9
+    }
+   ],
+   "sec": 8.4972
+  },
+  {
+   "place": "street",
+   "time": "night",
+   "rain": true,
+   "mood": "sad",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "at": [
+      -1.3,
+      0.5
+     ],
+     "face": "blank",
+     "hold": "flower"
+    },
+    {
+     "who": "lina",
+     "at": [
+      0.35,
+      -0.5
+     ],
+     "face": "happy"
+    },
+    {
+     "who": "bro",
+     "at": [
+      1.35,
+      -0.5
+     ],
+     "face": "smug"
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "shock",
+     "hold": "flower",
+     "shot": "wide",
+     "sec": 2.6,
+     "react": {
+      "lina": {
+       "face": "happy"
+      },
+      "bro": {
+       "face": "smug",
+       "pose": "hero"
+      }
+     }
+    },
+    {
+     "who": "dara",
+     "face": "hurt",
+     "hold": "flower",
+     "shot": "close",
+     "sec": 2.2
+    },
+    {
+     "who": "lina",
+     "do": {
+      "lina": "walk_out",
+      "bro": "walk_out"
+     },
+     "shot": "wide",
+     "sec": 2.8,
+     "react": {
+      "dara": {
+       "face": "sad",
+       "pose": "reach"
+      }
+     }
+    }
+   ],
+   "sec": 7.5531
+  },
+  {
+   "place": "bridge",
+   "time": "night",
+   "rain": true,
+   "mood": "sad",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "face": "sob",
+     "pose": "slump",
+     "enter": "walk"
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "gloom",
+     "pose": "slump",
+     "shot": "wide",
+     "sec": 3.0
+    },
+    {
+     "who": "dara",
+     "face": "sob",
+     "pose": "cover",
+     "do": "tremble",
+     "shot": "medium",
+     "sec": 2.8
+    }
+   ],
+   "sec": 6.609
+  },
+  {
+   "place": "rooms_for_rent",
+   "time": "night",
+   "rain": true,
+   "mood": "sad",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "sit": true,
+     "face": "tears",
+     "hold": "phone"
+    }
+   ],
+   "props": [
+    {
+     "part": "bouquet",
+     "at": [
+      0.62,
+      0.3
+     ],
+     "turn": 60
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "tears",
+     "pose": "type",
+     "hold": "phone",
+     "shot": "medium",
+     "sec": 3.0
+    }
+   ],
+   "sec": 4.7207
+  },
+  {
+   "place": "lake",
+   "time": "night",
+   "mood": "sad",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "part": "lotus_water",
+     "at": [
+      0.6,
+      -7.5
+     ],
+     "to": [
+      -0.4,
+      -11
+     ],
+     "sec": 9
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "tears",
+     "pose": "chest",
+     "shot": "wide",
+     "sec": 3.4
+    },
+    {
+     "who": "dara",
+     "face": "sadsmile",
+     "pose": "chest",
+     "shot": "close",
+     "sec": 3.0
+    },
+    {
+     "who": "dara",
+     "face": "sadsmile",
+     "pose": "wave",
+     "shot": "wide",
+     "sec": 3.2
+    }
+   ],
+   "sec": 9.4414
+  },
+  {
+   "place": "viewpoint",
+   "time": "day",
+   "mood": "warm",
+   "music": "calm",
+   "extras": 0,
+   "cast": [
+    {
+     "who": "dara",
+     "face": "sadsmile"
+    }
+   ],
+   "beats": [
+    {
+     "who": "dara",
+     "face": "sadsmile",
+     "shot": "wide",
+     "sec": 3.0
+    }
+   ],
+   "sec": 3.7766
+  }
+ ],
+ "song": {
+  "file": "references/2027-01-01-why-tena/song.wav",
+  "from": 98.293,
+  "credit": "Why - Tena"
+ }
+}

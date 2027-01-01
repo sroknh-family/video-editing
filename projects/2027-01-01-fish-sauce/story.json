@@ -1,0 +1,47 @@
+{
+  "title": "ទឹកត្រីមួយដប",
+  "title_en": "One bottle of fish sauce",
+  "music": "fun",
+  "scenes": [
+    {
+      "place": "village_house", "time": "day", "cast": ["mae", "songha"],
+      "props": [{"part": "ducks", "at": [-1.9, 1.1], "to": [1.9, 1.1], "turn": 90, "sec": 9}],
+      "beats": [
+        {"who": "mae", "say": "សង្ហា! ទៅផ្សារទិញទឹកត្រីមួយដបមក! កុំភ្លេចណា!", "face": "angry", "pose": "scold", "react": {"songha": "shock"}},
+        {"who": "songha", "say": "ម៉ែកុំបារម្ភ! ខ្ញុំមិនដែលភ្លេចទេ!", "face": "smug", "pose": "hero"},
+        {"who": "songha", "do": "run_out", "face": "happy", "shot": "wide"}
+      ]
+    },
+    {
+      "place": "village", "time": "day",
+      "props": [{"part": "motorbike", "at": [1.9, -1.2], "turn": 35}], "cast": [{"who": "songha", "enter": "walk"}, {"who": "hour", "face": "smug"}],
+      "beats": [
+        {"who": "songha", "say": "ទឹកត្រី... ទឹកត្រី... ទឹកត្រី...", "face": "focus", "shot": "wide"},
+        {"who": "hour", "say": "ហេ! សង្ហា! ឃើញស្បែកជើងថ្មីរបស់ខ្ញុំទេ?", "face": "grin", "do": "jump", "pose": "hero"},
+        {"who": "songha", "say": "អូហូ! ស្អាតណាស់បង!", "face": "shock", "pose": "face"}
+      ]
+    },
+    {
+      "place": "fruit_stall", "time": "day", "cast": ["uncle", {"who": "songha", "enter": "walk"}],
+      "beats": [
+        {"who": "uncle", "say": "ក្មួយប្រុស! មកទិញអីដែរ?", "face": "happy", "shot": "two"},
+        {"who": "songha", "say": "ខ្ញុំមកទិញ...", "face": "happy", "shot": "medium"},
+        {"who": "songha", "face": "blank", "pose": "think", "do": "confused", "shot": "close", "sfx": "crickets", "sec": 1.6, "react": {"uncle": "blank"}},
+        {"who": "songha", "say": "ខ្ញុំមកទិញអី?", "face": "worry", "pose": "head", "shot": "close"},
+        {"who": "uncle", "say": "ទូរស័ព្ទសួរម៉ែទៅ!", "face": "laugh", "do": "laugh"},
+        {"who": "songha", "say": "អត់ទេ! បើម៉ែដឹងថាខ្ញុំភ្លេច ខ្ញុំស្លាប់ហើយ!", "face": "worry", "do": "tremble", "shot": "two"}
+      ]
+    },
+    {
+      "place": "village_house", "time": "sunset", "cast": ["mae", {"who": "songha", "enter": "walk", "hold": "flower"}, {"who": "grandma", "face": "happy"}],
+      "beats": [
+        {"who": "mae", "say": "ទឹកត្រីនៅឯណា?", "face": "angry", "pose": "hips", "react": {"songha": "worry"}},
+        {"who": "songha", "say": "ខ្ញុំទិញផ្កានេះ ជូនម៉ែដែលស្អាតជាងគេ!", "face": "soft", "pose": "offer", "shot": "two"},
+        {"who": "mae", "say": "អូយ... កូនម៉ែល្អណាស់!", "face": "happy", "do": "love", "shot": "close", "react": {"songha": "grin"}},
+        {"who": "grandma", "say": "ឪពុកវាក៏អញ្ចឹងដែរ! សាមសិបឆ្នាំហើយ ផ្ទះយើងមានតែផ្កា គ្មានទឹកត្រីទេ!", "face": "laugh", "do": "laugh", "shot": "medium"},
+        {"shot": "wide", "sfx": "crickets", "sec": 1.5, "react": {"mae": "blank", "songha": "blank"}}
+      ]
+    }
+  ],
+  "end": "កុំភ្លេចទឹកត្រី!"
+}
