@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "walk", "runtimeExecutable": "python3", "runtimeArgs": ["tools/walk.py"], "port": 8123 }
+  ]
+}

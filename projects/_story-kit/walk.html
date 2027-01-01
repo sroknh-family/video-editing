@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<title>Walk in the village</title>
+<script type="importmap">
+{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }
+</script>
+<link rel="stylesheet" href="overlay.css">
+<style>
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #1c2340; font: 600 15px/1.45 "KBat", system-ui, sans-serif; color: #211a33; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; touch-action: none; cursor: grab; outline: 0; }
+#scene:active { cursor: grabbing; }
+#bar { position: fixed; top: 14px; left: 14px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 28px); }
+select, button { font: inherit; color: inherit; background: #fffaf0; border: 2.5px solid #211a33; border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+select:focus-visible, button:focus-visible { outline: 3px solid #ffb42e; outline-offset: 2px; }
+button[aria-pressed=true] { background: #ffcf4a; }
+#help, #who { position: fixed; bottom: 14px; background: #fffaf0ee; border: 2.5px solid #211a33; border-radius: 12px; padding: 9px 14px; }
+#help { left: 14px; } #who { right: 14px; bottom: auto; top: 70px; max-width: 300px; } #who:empty { display: none; }
+#wait { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; font-size: 20px; background: #1c2340; }
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="The village. Walk with the arrow keys"></canvas>
+<div id="bar"><select id="place" aria-label="Go to a place"></select><select id="me" aria-label="Who you are"></select><select id="time" aria-label="Time of day"><option value="day">Day</option><option value="sunset">Sunset</option><option value="night">Night</option><option value="rain">Rain</option></select><button id="fly" aria-pressed="false">Fly (F)</button></div>
+<div id="help">Walk: W A S D or arrows. Run: Shift. Jump: Space. Look: drag the mouse. Zoom: wheel.</div>
+<div id="who" role="status"></div>
+<div id="wait">Opening the village. This takes a few seconds.</div>
+<script type="module" src="walk.js"></script>
+</body>
+</html>
