@@ -73,9 +73,9 @@ Give **only one file**, and in the same message:
 3. The Khmer lines with an English meaning, so they can check the wording.
 4. "Please listen once before you post. I cannot hear."
 
-Then add one row under "Already made" in `docs/STORIES.md` and update `PROGRESS.md` (with one clear next step). Do not commit, push or post unless asked.
+Then add one row under "Already made" in `docs/STORIES.md` and update `PROGRESS.md` (with one clear next step). Then run `python3 tools/save_story.py projects/NAME "Add story: short name"`: it saves to GitHub by itself only on a computer where that is switched on, and does nothing on the others. Tell the person in one line if it was saved. Apart from that, do not commit, push or post unless asked.
 
-If they want a change, edit `story.json` and run `make` again. It saves `-v2` and keeps the old video.
+If they want a change, edit `story.json` and run `make` again. It saves `-v2` and keeps the old video. Then run `tools/save_story.py` again.
 
 ## On a schedule
 

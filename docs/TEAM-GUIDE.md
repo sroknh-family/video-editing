@@ -32,6 +32,29 @@ It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If yo
 - Read the Khmer. The AI can make spelling and wording mistakes.
 - You post it. The AI never posts.
 
+## 5. Stop, or let another person continue
+
+When you stop working, finished or not, write only:
+
+> done
+
+The AI checks the story and writes a short note for the next person. Then one of two things happens:
+
+- **Automatic saving is on:** it is saved to GitHub for the team. You do nothing more.
+- **It is off, or GitHub does not work:** the AI gives you **one file**, such as `2027-01-02-lost-phone.story.json`. Send it on Telegram, and the video if there is one.
+
+**You got a `.story.json` file?** Download it and drop it into Claude Code. Press send. The AI puts it in the right place, checks it and saves it to GitHub for the team (if automatic saving is on).
+
+To continue a story from another person, write:
+
+> Get the newest version from GitHub and continue the story lost-phone.
+
+Only one person works on a story at a time. Tell the group first.
+
+**Switch on automatic saving (one time, one computer).** You need a GitHub login with Write permission. Write this to the AI:
+
+> Get the newest version from GitHub. Then switch on automatic saving on this computer with tools/save_story.py and check that my GitHub login works.
+
 ## Who and where
 
 | | |

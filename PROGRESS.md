@@ -13,6 +13,15 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**Automatic saving and "done" (Claude Code, 1 January 2027).** Songha wants one teammate's finished stories to go to GitHub without asking, and wants "done" to mean "I stop, another person can continue".
+
+- New: `tools/save_story.py` (off on every computer until someone runs it with `--on`), one file to hand over a story (`--pack` and `--open`), rules in `AGENTS.md` and the daily-video skill, section 5 in `docs/TEAM-GUIDE.md`.
+- Checked on a Mac with copies and a pretend GitHub: off, on, two people writing in `PROGRESS.md` (both lines stay), two people changing the same story (nothing replaced, it stops), no permission, then saving again, wrong folder, deleted file. One-file handover: new story, continued story, same file twice, both people changed it (it stops), and a wrong file.
+- Not checked: Windows, the real GitHub login on the teammate's computer, and an agent doing the whole "done" routine.
+- Everyone works on `main` only (Songha, 1 January 2027).
+- Saved to GitHub main on 1 January 2027, when Songha asked.
+- Next: switch it on at that teammate's computer, and give their GitHub account Write permission.
+
 **Real look at every place (Claude Code, 1 January 2027).** The user said: "make the world look real broo on every place. but the rule is use 2d character".
 
 - Kit: `real.js` (new: natural colours, leaves, grass, stones), light and surfaces in `engine.js`, no black lines on the world, ceilings and longer floors for rooms in `map.js`, `park` turned round so the fountain is behind the people (`places.js`), neutral foot shadow (`people2d.js`). `village.glb` was not changed.
