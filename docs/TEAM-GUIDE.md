@@ -89,7 +89,7 @@ Say "no flying camera" to stop the flights, or "use cuts" if you do not want the
 
 ## My laptop is not strong
 
-That is fine. Write your message the same way. If your laptop cannot make the video, the AI checks your story and marks it **WAITING**. Say "save it to GitHub". On the strong computer, someone says **"make the waiting videos"**.
+That is fine. Write your message the same way. If your laptop cannot make the video, the AI checks your story and marks it **WAITING**. It is saved by itself if automatic saving is on. If not, say "done" and send the file. On the strong computer, someone says **"make the waiting videos"**.
 
 ## Not allowed
 

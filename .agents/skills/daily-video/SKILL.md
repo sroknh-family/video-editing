@@ -61,7 +61,7 @@ python3 tools/story.py make projects/NAME
 It can take several minutes, so run it in the background. It builds voices, music and video, runs the FFprobe/loudness/black/white-flash/silence checks from `AGENTS.md`, and saves one file in `output/`.
 
 - If it says **NOT ready**, fix the cause and run `make` again.
-- If it says **WAITING**, this computer has no voice tools: tell the person and ask if they want the story saved to GitHub for the strong computer (`python3 tools/story.py make-waiting`).
+- If it says **WAITING**, this computer has no voice tools: the strong computer makes the video later (`python3 tools/story.py make-waiting`). Run `python3 tools/save_story.py projects/NAME "Add waiting story: short name"`. If it was saved, tell the person in one line. If automatic saving is off, give them the one file to send (`note.md`, then `--pack`, see "done" in `AGENTS.md`).
 - Open the final `projects/NAME/look.jpg` (captured from the finished MP4) to verify every scene.
 
 ## 5. Give and hand over

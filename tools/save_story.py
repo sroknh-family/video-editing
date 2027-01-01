@@ -170,7 +170,7 @@ def pack(folder):
     if not note.exists(): stop("write note.md first, so the next person knows what to do")
     known = set(read(out).get("grew_from", [])) | {read(out)["mark"]} if out.exists() else set()
     known |= versions(f"projects/{folder.name}/story.json")
-    write(out, json.dumps({"kind": "sroknh-story", "name": folder.name, "mark": mark(story), "grew_from": sorted(known - {mark(story)}), "note": note.read_text(encoding="utf-8"), "story": story}, ensure_ascii=False, indent=1))
+    write(out, json.dumps({"kind": "sroknh-story", "name": folder.name, "mark": mark(story), "grew_from": sorted(known - {mark(story)}), "note": note.read_text(encoding="utf-8"), "waiting": (folder / "WAITING").exists(), "story": story}, ensure_ascii=False, indent=1))
     print(f"SEND THIS ONE FILE to the team: {out}")
 
 def unpack(file):
@@ -190,6 +190,7 @@ def unpack(file):
         if here in d.get("grew_from", []): break
     folder = f.parent
     write(f, json.dumps(d["story"], ensure_ascii=False, indent=2) + "\n"); write(folder / "note.md", d["note"])
+    if d.get("waiting") is True: write(folder / "WAITING", "Checked. Waiting for the strong computer: python3 tools/story.py make-waiting\n"); said.append("WAITING: the video must still be made on the strong computer")
     print("\n".join([f"OPENED: projects/{folder.name} (story.json and note.md)", *said] + ([f"This story has new places. Run: python3 tools/story.py add-places projects/{folder.name}"] if d["story"].get("new_places") else [])))
 
 def ready():

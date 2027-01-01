@@ -21,7 +21,8 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 - Not checked: Windows, the real GitHub login on the teammate's computer, and a real file dropped into Claude Code. The "done" routine was done once on Songha's Mac with Ah Leap's story (`note.md` is in its folder).
 - Everyone works on `main` only (Songha, 1 January 2027).
 - Saved to GitHub main on 1 January 2027, when Songha asked.
-- Next: switch it on at that teammate's computer, and give their GitHub account Write permission.
+- A story marked WAITING keeps that mark in the handover file and is saved by itself too. Saved to GitHub main on 1 January 2027, when Songha asked.
+- The teammate's GitHub account has Write permission now. Next: switch automatic saving on at that computer, then try one real handover.
 
 **Real look at every place (Claude Code, 1 January 2027).** The user said: "make the world look real broo on every place. but the rule is use 2d character".
 
