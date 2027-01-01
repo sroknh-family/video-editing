@@ -5,11 +5,12 @@ import { loadMap } from "./map.js";
 import { PLACES } from "./places.js";
 import { LIVES, DOING } from "./world.js";
 import { makeLife } from "./life.js";
+import { makeAnimals } from "./animals.js";
 import { LOOKS, POSE, blend, height, clamp, ease, makeFlat } from "./people2d.js";
 const { sin, cos, PI, abs, min, max, hypot, atan2 } = Math, $ = id => document.getElementById(id), wrap = a => atan2(sin(a), cos(a)), G = 9.8, RADIUS = .34;
 const canvas = $("scene"), ask = new URLSearchParams(location.search), scale = min(1, (Number(ask.get("quality")) || 1100) / innerHeight), size = [innerWidth, innerHeight].map(v => max(320, Math.round(v * scale / 2) * 2));
 await document.fonts.ready;
-const world = makeWorld(canvas, true, size), map = await loadMap(world), life = makeLife(world), cam = world.camera; cam.fov = 46; cam.updateProjectionMatrix();
+const world = makeWorld(canvas, true, size), map = await loadMap(world), life = makeLife(world), animals = makeAnimals(world, map), cam = world.camera; cam.fov = 46; cam.updateProjectionMatrix();
 const makeActor = n => makeFlat(world, n, { res: 2, tall: height(LOOKS[n]) * (/^(kid|kidboy|kid1|kid2)$/.test(n) ? .0102 : .0117) });
 
 // ---------- what is near: only these things are asked "are you in the way?" ----------
@@ -76,8 +77,8 @@ function frame(now) {
     q.a.show({ t: T, id: q.id, x: q.p.x, y: q.p.y + (A.hop || 0) * abs(sin(T * A.speed + q.id)), z: q.p.z, yaw: to, turn: clamp(B.k, -1, 1), back: B.back, face: d < 3.2 ? "happy" : ["happy", "calm", "soft", "grin"][q.id % 4], talk: A.talk ? max(0, .4 * sin(T * 12 + q.id)) : 0, blink: (T + q.id) % 3.3 < .1, hands: A.hold ? { R: A.hold } : {}, pose: d < 2.6 ? POSE.wave : blend(POSE[A.pose[0]], POSE[A.pose[1]], ease(u)) });
   }
   if (n % 10 === 0) $("who").textContent = close ? `${nice(close.n)}: ${close.l.work}. Family: ${close.l.family}.` : "";
-  life.draw(T, me.p); const lake = hypot(me.p.x + 106, me.p.z + 126) < 45 ? .5 : hypot(me.p.x + 55, me.p.z + 165) < 40 ? 4.18 : null, river = abs(me.p.x - 58) < 32 && me.p.z > -100, wet = time === "rain", night = time === "night";
-  world.render(T, me.p, { mirror: room || fly ? null : lake !== null ? [lake, -1] : river ? [RIVER, 1] : wet || night ? [me.p.y, .8] : null, focus: max(2, view.now), blur: .15, raining: wet && !room, inAir: room || wet ? [] : night ? ["fireflies", ...(river ? ["lanterns"] : [])] : ["petals"] });
+  life.draw(T, me.p); animals.draw(T, me.p, world.camera.position, [], time === "night"); const lake = hypot(me.p.x + 106, me.p.z + 126) < 45 ? .5 : hypot(me.p.x + 55, me.p.z + 165) < 40 ? 4.18 : null, river = abs(me.p.x - 58) < 32 && me.p.z > -100, wet = time === "rain", night = time === "night";
+  world.render(T, me.p, { mirror: room || fly ? null : lake !== null ? [lake, -1] : river ? [RIVER, 1] : [me.p.y, wet || night ? .8 : .7], focus: max(2, view.now), blur: .15, raining: wet && !room, inAir: room || wet ? [] : night ? ["fireflies", ...(river ? ["lanterns"] : [])] : ["petals"] });
   window.WALK.fps += ((1 / max(.001, dt)) - window.WALK.fps) * .05; 
 }
 const loop = now => { frame(now); requestAnimationFrame(loop); };

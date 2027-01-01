@@ -20,7 +20,7 @@ export function unfold(list, sets = {}, at = [0, 0], turn = 0, size = 1, from = 
 const painted = new Map(), box = new THREE.Box3(), ray = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0);
 function paint(g, color) {
   const c = COLORS[color] || color, mats = new Map(); g.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingSphere(); const s = o.geometry.boundingSphere.radius ** 2, n = o.material.name; mats.set(n, (mats.get(n) || 0) + s * o.geometry.attributes.position.count ** .3); });
-  const tint = [...mats].filter(([n]) => /^tint_/.test(n)).sort((a, b) => b[1] - a[1]), glow = [...mats].filter(([n]) => /^lantern_/.test(n)), leaf = [...mats].filter(([n]) => /^petal_/.test(n)).sort((a, b) => b[1] - a[1]), pick = (tint[0] || glow[0] || leaf[0] || [...mats].sort((a, b) => b[1] - a[1])[0])[0];
+  const tint = [...mats].filter(([n]) => /^(tint|coat)_/.test(n)).sort((a, b) => b[1] - a[1]), glow = [...mats].filter(([n]) => /^lantern_/.test(n)), leaf = [...mats].filter(([n]) => /^petal_/.test(n)).sort((a, b) => b[1] - a[1]), pick = (tint[0] || glow[0] || leaf[0] || [...mats].sort((a, b) => b[1] - a[1])[0])[0];
   g.traverse(o => { if (!o.isMesh || o.material.name !== pick) return; const k = pick + "|" + c; if (!painted.has(k)) { const m = o.material.clone(); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.color.set(c); if (/^lantern_/.test(pick)) m.emissive.set(c); m.userData.like = o.material; painted.set(k, m); } o.material = painted.get(k); });
 }
 // called for every picture, so coloured lanterns get brighter at night like the others

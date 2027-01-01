@@ -19,10 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent; KIT = ROOT / "projects/_story-kit"; MAP = ROOT / "projects/_village-map/assets/village.glb"
 VOX, ASR = ROOT / "tools/voxcpm/bin/python", ROOT / "tools/khmer-asr/bin/python"
-TIMES, MUSIC, STYLES = ["day", "sunset", "night"], ["fun", "festive", "calm", "sad", "tense", "none"], ["2d", "3d"]
+TIMES, MUSIC, STYLES = ["day", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d", "3d"]
 SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air"]
-ACTS = ["walk_in", "run_in", "walk_out", "run_out", "come_close", "step_back", "sit", "stand", "jump", "nod", "shake", "laugh", "tremble", "dance", "bow", "spin", "hide", "faint", "fall", "love", "dizzy", "sing", "confused", "idea"]
-SFX = ["whoosh", "pop", "boom", "ding", "clang", "scratch", "crickets", "gong", "cheer", "phone", "knock", "drum"]
+RIDES = ["bike_old", "bike_city", "bike_pink", "moto_dream", "moto_scooter"]
+ACTS = ["walk_in", "run_in", "walk_out", "run_out", "come_close", "step_back", "sit", "stand", "jump", "nod", "shake", "laugh", "tremble", "dance", "steav", "cook", "spill", "splatted", "bow", "spin", "hide", "faint", "fall", "love", "dizzy", "sing", "confused", "idea"]
+SFX = ["whoosh", "pop", "boom", "ding", "clang", "scratch", "crickets", "gong", "cheer", "phone", "knock", "drum", "boing", "sizzle", "splat", "record", "wah"]
 TONE = {"happy": "happy, smiling", "grin": "cheeky, grinning", "laugh": "laughing out loud", "shock": "shocked, high and sudden", "angry": "angry, scolding in a funny way", "rage": "furious, shouting in a funny way", "worry": "worried, nervous", "smug": "proud, showing off", "bored": "flat, tired, deadpan", "dead": "flat, lifeless, deadpan", "sad": "sad, slow and quiet", "soft": "warm, gentle", "gloom": "very sad, almost crying", "cry": "crying", "sob": "crying hard, broken voice", "tears": "quietly crying", "hurt": "in pain", "pout": "sulking, annoyed", "serious": "serious, firm"}
 
 def names(file, block, form=r"(?:^|[,{]\s|\s\s)(\w+): \{"):
@@ -63,28 +64,30 @@ def read(project):
     for n, d in S.get("sets", {}).items():
         for q in d.get("parts", []): want(q.get("part") or q.get("set"), C["parts"] + C["sets"] + list(S["sets"]), f"set {n}", "part or set")
     for i, sc in enumerate(S.get("scenes", []), 1):
-        w = f"scene {i}"; want(sc.get("place"), C["places"], w, "place"); want(sc.get("time"), TIMES, w, "time"); want(sc.get("music"), MUSIC, w, "music"); want(sc.get("sky"), ["fireworks"], w, "sky")
+        w = f"scene {i}"; want(sc.get("place"), C["places"], w, "place"); want(sc.get("time"), TIMES, w, "time"); want(sc.get("music"), MUSIC, w, "music"); want(sc.get("sky"), ["fireworks"], w, "sky"); want(sc.get("ride") if sc.get("ride") is not True else None, RIDES, w, "ride")
         if not sc.get("place"): bad.append(f"{w}: \"place\" is missing")
         sc.setdefault("time", "night" if str(sc.get("place")).startswith(("night_market", "karaoke")) else "day"); sc["room"] = sc.get("place") in inside
         sc["cast"] = [{"who": c} if isinstance(c, str) else c for c in sc.get("cast", [])]; who = [c.get("who") for c in sc["cast"]]
         if not who: bad.append(f"{w}: \"cast\" is empty")
         if len(who) > 6: bad.append(f"{w}: 6 people at most. Use \"extras\" for a crowd")
         if len(set(who)) < len(who): bad.append(f"{w}: the same person is in \"cast\" twice")
-        for c in sc["cast"]: want(c.get("who"), C["people"], w, "person"); want(c.get("face"), C["faces"], w, "face"); want(c.get("pose"), C["poses"], w, "pose"); want(c.get("hold"), C["hold"], w, "thing to hold"); want(c.get("enter"), ["walk", "run"], w, "enter")
+        for c in sc["cast"]: want(c.get("who"), C["people"], w, "person"); want(c.get("face"), C["faces"], w, "face"); want(c.get("pose"), C["poses"], w, "pose"); want(c.get("hold"), C["hold"], w, "thing to hold"); want(c.get("holdL"), C["hold"], w, "thing to hold"); want(c.get("enter"), ["walk", "run"], w, "enter")
         for q in sc.get("props", []):
             want(q.get("part") or q.get("set"), C["parts"] + C["sets"] + list(S.get("sets", {})), w, "part or set")
             if not (isinstance(q.get("at"), list) and len(q["at"]) == 2): bad.append(f"{w}: part \"{q.get('part')}\" needs \"at\": [right, back], in metres, for example [1.8, -1]")
         if not sc.get("beats"): bad.append(f"{w}: \"beats\" is empty")
         for j, b in enumerate(sc.get("beats", []), 1):
-            v = f"{w}, beat {j}"; want(b.get("who"), who + ["nar"], v, "person in this scene"); want(b.get("face"), C["faces"], v, "face"); want(b.get("pose"), C["poses"], v, "pose"); want(b.get("hold"), C["hold"], v, "thing to hold"); want(b.get("shot"), SHOTS, v, "shot"); want(b.get("sfx"), SFX, v, "sound"); want(b.get("to"), who + ["camera"], v, "person")
+            v = f"{w}, beat {j}"; want(b.get("who"), who + ["nar"], v, "person in this scene"); want(b.get("face"), C["faces"], v, "face"); want(b.get("pose"), C["poses"], v, "pose"); want(b.get("hold"), C["hold"], v, "thing to hold"); want(b.get("holdL"), C["hold"], v, "thing to hold"); want(b.get("shot"), SHOTS, v, "shot"); want(b.get("sfx"), SFX, v, "sound"); want(b.get("to"), who + ["camera"], v, "person")
             if b.get("say") and not b.get("who"): bad.append(f"{v}: who says this?")
             if re.search(r"[0-9០-៩A-Za-z]", b.get("say", "")): bad.append(f"{v}: write numbers and English as Khmer words in \"say\" (the voice reads it). Put the short form in \"text\"")
             if len(b.get("say", "")) > 170: bad.append(f"{v}: this line is long. Split it into two beats")
             b["react"] = {k: {"face": r} if isinstance(r, str) else r for k, r in (b.get("react") or {}).items()}; d = b.get("do"); b["acts"] = {b.get("who") or (who[0] if who else None): d} if isinstance(d, str) else dict(d or {})
             for k, r in b["react"].items():
-                want(k, who, v, "person in this scene"); want(r.get("face"), C["faces"], v, "face"); want(r.get("pose"), C["poses"], v, "pose"); want(r.get("hold"), C["hold"], v, "thing to hold")
+                want(k, who, v, "person in this scene"); want(r.get("face"), C["faces"], v, "face"); want(r.get("pose"), C["poses"], v, "pose"); want(r.get("hold"), C["hold"], v, "thing to hold"); want(r.get("holdL"), C["hold"], v, "thing to hold")
                 if r.get("do"): b["acts"][k] = r["do"]
             for k, a in b["acts"].items(): want(k, who, v, "person in this scene"); want(a, ACTS, v, "action")
+            for k in (b.get("move") or {}): want(k, who, v, "person in this scene")
+            for k in (b.get("runTo") or {}): want(k, who, v, "person in this scene")
     if bad: stop("story.json needs fixing:\n - " + "\n - ".join(bad))
     return S
 
@@ -131,8 +134,10 @@ def checks(video, T, project):
     if (v.get("width"), v.get("height"), v.get("r_frame_rate"), v.get("codec_name")) != (1080, 1920, "30/1", "h264"): bad.append("the picture is not 1080x1920, 30 fps, H.264")
     if not a: bad.append("there is no sound")
     if abs(sec - T["length"]) > .3: bad.append(f"the length is {sec:.1f}s, not {T['length']}s")
-    err = subprocess.run(["ffmpeg", "-i", str(video), "-vf", "blackdetect=d=0.5:pix_th=0.05", "-af", "silencedetect=n=-45dB:d=1,ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    err = subprocess.run(["ffmpeg", "-i", str(video), "-vf", "blackdetect=d=0.5:pix_th=0.05,scale=64:-2,signalstats,metadata=print:key=lavfi.signalstats.YLOW", "-af", "silencedetect=n=-45dB:d=1,ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     black = [float(x) for x in re.findall(r"black_start:([\d.]+)", err)]; quiet = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", err)]; loud = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
+    white = sorted({round(float(t), 1) for t, y in re.findall(r"pts_time:([\d.]+)[^\n]*\n[^\n]*YLOW=([\d.]+)", err) if float(y) > 225})
+    if white: bad.append(f"white flash at {white}s. Make the video again")
     if [x for x in black if x < sec - 1]: bad.append(f"black picture at {black}s")
     if [x for x in quiet if x < sec - 2]: bad.append(f"silence at {quiet}s")
     if not -17 < loud < -11: bad.append(f"loudness is {loud} LUFS, it should be near -14")

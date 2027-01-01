@@ -28,6 +28,7 @@ export const PAT = {
   hearts(c, b) { c.fillStyle = b; for (let y = -108; y < 0; y += 13) for (let x = -44; x < 48; x += 13) { const q = x + (floor(y / 13) % 2 ? 6 : 0); c.beginPath(); c.moveTo(q, y + 3); c.bezierCurveTo(q - 6, y - 2, q - 2, y - 5, q, y - 2); c.bezierCurveTo(q + 2, y - 5, q + 6, y - 2, q, y + 3); c.fill(); } },
   bananas(c, b) { for (let y = -106; y < 0; y += 14) for (let x = -44; x < 48; x += 15) { const q = x + (floor(y / 14) % 2 ? 7 : 0); c.strokeStyle = b; c.lineWidth = 3; c.beginPath(); c.arc(q, y - 3, 4.6, .3, 2.5); c.stroke(); } },
   phamuong(c, b) { c.strokeStyle = b; c.lineWidth = 1.3; for (let y = -70; y < 0; y += 9) for (let x = -48; x < 50; x += 9) { c.beginPath(); c.moveTo(x, y - 3.5); c.lineTo(x + 3, y); c.lineTo(x, y + 3.5); c.lineTo(x - 3, y); c.closePath(); c.stroke(); } c.fillStyle = b; c.fillRect(-60, -36, 120, 3); },
+  rips(c, b) { c.lineCap = "round"; for (const [x, y, w] of [[-12, -41, 10], [-10, -34, 7], [11, -39, 10], [13, -32, 7]]) { c.strokeStyle = b; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y); c.stroke(); c.strokeStyle = "#f4f9ff"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x - w / 2 + 1, y - .5); c.lineTo(x + w / 2 - 1, y + .5); c.stroke(); } },
 };
 const inside = (c, p, f) => { c.save(); c.clip(p); f(); c.restore(); };
 const shade = (c, p, x0, y0, x1, y1, k = .30) => inside(c, p, () => {
@@ -63,6 +64,21 @@ const HAIR = {
   crown: { front(c, h, x, k) { HAIR.bun.front(c, h, x, k); fs(c, path(c, `M${-h.a + 1},-13 L${-h.a - 1},-24 L-14,${-h.b - 4} L-9,${-h.b - 15} L-4,${-h.b - 9} L0,${-h.b - 32} L4,${-h.b - 9} L9,${-h.b - 15} L14,${-h.b - 4} L${h.a + 1},-24 L${h.a - 1},-13 Q0,${-h.b + 5} ${-h.a + 1},-13Z`), "#f4bd3c", 2.4); for (let i = -2; i < 3; i++) el(c, i * 9, -h.b + 4 - (2 - abs(i)) * 1.5 + abs(i) * 2, 2, 2, "#e2374a", 1); } },
   messy: { front(c, h, x, k) { fs(c, path(c, `M${-h.a - 2},8 C${-h.a - 8},-12 ${-h.a - 2},${-h.b - 10} -12,${-h.b - 9} L-15,${-h.b - 17} L-3,${-h.b - 12} L2,${-h.b - 20} L9,${-h.b - 12} L20,${-h.b - 15} L18,${-h.b - 7} C${h.a + 8},${-h.b + 2} ${h.a + 5},-8 ${h.a + 2},8 L${h.a - 4},2 L${h.a - 9},-9 L${h.a - 15},-4 L2,-13 L-6,-7 L-13,-13 L${-h.a + 5},-2Z`), k); } },
   side: { front(c, h, x, k) { fs(c, path(c, `M${-h.a - 1.5},4 C${-h.a - 5},-20 ${-h.a},${-h.b - 12} -4,${-h.b - 13} C18,${-h.b - 15} ${h.a + 5},${-h.b} ${h.a + 1.5},4 L${h.a - 4},3 Q${h.a - 3},-12 ${h.a - 11},-15 C8,${-h.b + 1} -6,${-h.b + 1} -14,${-h.b + 5} Q${-h.a + 3},-12 ${-h.a + 4},3Z`), k); qd(c, 1.5, "#8f86a8", -12, -h.b - 2, 2, -h.b - 8, 16, -h.b - 4); } },
+  steav: {
+    front(c, h, x, k) {
+      // Crisp shaved dark undercut temples on both sides
+      fs(c, path(c, `M${-h.a - 1.5},4 C${-h.a - 3.5},-6 ${-h.a - 1.5},-15 ${-h.a + 4},-19 L${-h.a + 8.5},-13 C${-h.a + 5.5},-7 ${-h.a + 4.5},-1 ${-h.a + 3.5},3.5Z`), "#262034", 2.4);
+      fs(c, path(c, `M${h.a + 1.5},4 C${h.a + 3.5},-6 ${h.a + 1.5},-15 ${h.a - 4},-19 L${h.a - 8.5},-13 C${h.a - 5.5},-7 ${h.a - 4.5},-1 ${h.a - 3.5},3.5Z`), "#262034", 2.4);
+      // Sleek asymmetrical bleached golden-blonde Steav swoop fringe (clean, silky, never blocky!)
+      const p = path(c, `M${-h.a + 1},-12 C${-h.a - 2},${-h.b - 6} -12,${-h.b - 15} 5,${-h.b - 14} C21,${-h.b - 13} ${h.a + 8},${-h.b + 1} ${h.a + 9},-6 C${h.a + 3},-9 ${h.a - 2},-11 ${h.a - 6},-10 L${h.a + 2},-5 C${h.a - 6},-8 8,${-h.b + 10} -4,${-h.b + 11} C-13,${-h.b + 12} -18,${-h.b + 8} ${-h.a + 1},-12Z`);
+      fs(c, p, k, 2.6);
+      // Silky hair sheen + warm underside shading + directional strands
+      qd(c, 2.8, "#fff5ba", -11, -h.b - 8, 5, -h.b - 12, 22, -h.b - 3);
+      qd(c, 1.8, "#d49120", -16, -h.b + 4, 2, -h.b + 3, 24, -10);
+      qd(c, 1.6, "#ffe98c", -16, -14, -2, -h.b - 4, 17, -h.b + 1);
+      qd(c, 1.4, "#c98318", -4, -h.b - 7, 11, -h.b - 5, 27, -7);
+    },
+  },
 };
 const HATS = {
   bucket(c, h) { fs(c, path(c, `M${-h.a + 1},-13 L${-h.a + 7},${-h.b - 14} Q0,${-h.b - 20} ${h.a - 7},${-h.b - 14} L${h.a - 1},-13Z`), "#ffd23f"); fs(c, path(c, `M${-h.a - 9},-7 Q0,${-h.b - 1} ${h.a + 9},-7 L${h.a - 2},-17 Q0,${-h.b - 7} ${-h.a + 2},-17Z`), "#f2b01f"); },
@@ -213,6 +229,11 @@ export const PROPS = {
   broom(c) { ln(c, 5, INK, 4, -40, -4, 30); ln(c, 2.4, "#c99554", 4, -40, -4, 30); fs(c, path(c, "M-9,26 L2,28 L6,50 L-18,48Z"), "#e6bd6a", 2.2); },
   keys(c) { c.strokeStyle = "#ffd34d"; c.lineWidth = 2.6; c.beginPath(); c.arc(0, 2, 5, 0, 7); c.stroke(); ln(c, 3, "#ffd34d", 1, 7, 4, 20); ln(c, 3, "#ffd34d", -2, 7, -5, 18); },
   // Khmer paper umbrella, red with gold. The hand holds the stick; the top is above the head.
+  leafUmbrella(c) {      // one big leaf to hide from the sun and the rain
+    ln(c, 6, INK, 0, 14, -18, -112); ln(c, 3, "#8fbf55", 0, 14, -18, -112); c.save(); c.translate(-26, -40); c.scale(1.35, 1.2); fs(c, path(c, "M-46,-52 C-50,-78 -18,-96 8,-94 C36,-92 56,-74 60,-48 C48,-58 38,-58 30,-52 C22,-60 12,-62 4,-56 C-6,-62 -16,-60 -24,-53 C-32,-58 -40,-57 -46,-52Z"), "#5aa845", 2.6);
+    for (const [x, y] of [[-40, -58], [-22, -62], [4, -60], [30, -60], [52, -56]]) qd(c, 2, "#8fd06a", 6, -90, (x + 6) / 2 + (x - 6) * .15, -80, x, y);
+    c.restore();
+  },
   umbrella(c) {
     ln(c, 5, INK, 2, 14, -22, -118); ln(c, 2.6, "#c98d4a", 2, 14, -22, -118); c.save(); c.translate(-22, 0);
     const p = path(c, "M-78,-104 Q-66,-142 0,-152 Q66,-142 78,-104 Q65,-112 52,-104 Q39,-112 26,-104 Q13,-112 0,-104 Q-13,-112 -26,-104 Q-39,-112 -52,-104 Q-65,-112 -78,-104Z");
@@ -279,6 +300,48 @@ export const PROPS = {
   },
   book(c) { rr(c, -10, -14, 20, 24, 2.5, "#2f6fd6", 2.2); c.fillStyle = "#fff"; c.fillRect(-7, -10, 14, 5); },
   flower(c) { ln(c, 2.4, "#2f8f4a", 0, 8, 0, -8); for (let i = 0; i < 6; i++) el(c, 5 * cos(i * 1.05), -13 + 5 * sin(i * 1.05), 4, 4, "#ff8fb8", 1.6); el(c, 0, -13, 3, 3, "#ffd34d", 1.4); },
+  wok(c, t = 0) {
+    ln(c, 5.8, INK, -8, 3, 2, -2);
+    ln(c, 3.0, "#b86d32", -8, 3, 2, -2);
+    fs(c, path(c, "M-1,-7 L33,-7 Q30,9 16,9 Q2,9 -1,-7Z"), "#2e2b3c", 2.4);
+    el(c, 16, -7, 17, 4.6, "#4d4860", 2.0);
+    const hop = abs(sin(t * 12)) * 6.0;
+    // Seared Lok Lak beef cubes, tomato slice, crisp lettuce & sunny-side-up fried egg!
+    el(c, 24, -8, 4.2, 2.6, "#48bf5c", 1.3);
+    el(c, 7, -8, 3.8, 2.4, "#eb3c34", 1.3);
+    for (const [dx, dy, col] of [[9, -9, "#7d2c18"], [15, -10 - hop * .6, "#9e3c1f"], [22, -9, "#7d2c18"], [12, -12 - hop, "#8f3219"], [19, -12 - hop * .8, "#b04522"]]) {
+      rr(c, dx - 3.0, dy - 2.4, 6.0, 4.8, 1.4, col, 1.6);
+    }
+    el(c, 16, -11 - hop * .45, 5.5, 3.1, "#fffaf0", 1.4);
+    el(c, 16, -11.5 - hop * .45, 2.5, 1.8, "#ffbf24", 1.0);
+    // Dancing wok flames + rising steam!
+    const f1 = 1 + .35 * sin(t * 18), f2 = 1 + .35 * cos(t * 15);
+    fs(c, path(c, `M5,-12 Q9,${-25 * f1} 14,-14 Q17,${-30 * f2} 21,-14 Q24,${-23 * f1} 28,-12 Q16,-10 5,-12Z`), "#ff7020", 1.6);
+    fs(c, path(c, `M10,-12 Q16,${-22 * f2} 19,-14 Q22,${-19 * f1} 24,-12Z`), "#ffe052", 0);
+    for (let i = -1; i <= 1; i++) {
+      const ph = sin(t * 7 + i * 2) * 2.2;
+      qd(c, 1.6, "rgba(255,255,255,.8)", 16 + i * 6, -21, 16 + i * 6 + ph, -29, 16 + i * 6 - ph, -37);
+    }
+  },
+  wokEmpty(c, t = 0) {
+    ln(c, 5.8, INK, -8, 3, 2, -2);
+    ln(c, 3.0, "#b86d32", -8, 3, 2, -2);
+    fs(c, path(c, "M-1,-7 L33,-7 Q30,9 16,9 Q2,9 -1,-7Z"), "#2e2b3c", 2.4);
+    el(c, 16, -7, 17, 4.6, "#3b374a", 2.0);
+    // Sad tiny curls of grey smoke from the empty pan!
+    for (let i = -1; i <= 1; i += 2) {
+      const ph = sin(t * 4 + i) * 3.5;
+      qd(c, 2.0, "rgba(220,224,238,.78)", 16 + i * 4, -12, 16 + i * 4 + ph, -24, 16 + i * 4 - ph, -36);
+    }
+  },
+  spatula(c) {
+    // Shiny Cambodian street-food wok spatula (វែកឆា)
+    ln(c, 5.2, INK, 0, 8, 0, -24);
+    ln(c, 2.6, "#d4dce8", 0, 8, 0, -24);
+    rr(c, -3.2, 2, 6.4, 11, 2, "#b86d32", 2);
+    fs(c, path(c, "M-9,-36 L9,-36 L6,-22 L-6,-22Z"), "#e4eaf4", 2.2);
+    ln(c, 1.5, "#ffffff", -5, -33, 5, -33);
+  },
 };
 
 // ---------- cast looks ----------
@@ -337,6 +400,7 @@ Object.assign(LOOKS, {
   bride: { a: 24, b: 24, w: 17, n: 50, leg: 48, hair: "crown", hairC: "#241c30", top: "#f2b63a", pat: ["phamuong", "#c23a2c"], sashG: true, low: "gown", lowC: "#c8283f", lowP: ["phamuong", "#ffd768"], lash: true, blush: true, earring: true, brow: 3 },
   barista: { a: 24, b: 24, w: 18, n: 49, leg: 47, hair: "messy", hairC: "#3a2218", top: "#f6f1e6", pat: "none", collar: "#fff", apron: "#3f6b58", low: "pants", lowC: "#3a3444", ears: true, brow: 3.2 },
   chef: { a: 26, b: 24, w: 26, n: 51, leg: 42, hair: "bowl", hairC: "#241c30", hat: "chef", top: "#ffffff", pat: "none", bow: "#d8243c", apron: "#f4efe6", low: "pants", lowC: "#4a4a5c", stache: true, ears: true, brow: 4.2 },
+  leap: { a: 25, b: 24, w: 20, n: 52, leg: 49, hair: "steav", hairC: "#f4c44e", top: "#3b3e52", longSleeve: "#5c6078", pat: "none", steavTop: true, redBelt: true, low: "shorts", lowC: "#2e5da8", lowP: ["rips", "#d6ecff"], shoe: "#3588e6", ears: true, brow: 4.0 },
 });
 LOOKS.kid = LOOKS.kid1; LOOKS.kidboy = LOOKS.kid2;
 // Skin for the 3D people. The 2D people are white like paper.
@@ -396,6 +460,12 @@ export const POSE = {
   wave: { L: [-7, 38, 7], R: [18, -40, 8] },
   beg: { L: [15, 6, 13], R: [-15, 6, 13] },
   vow: { L: [-7, 38, 7], R: [12, -38, 12] },
+  hairflip: { L: [-2, 26, 16], R: [20, -48, 12] },
+  steav1: { L: [10, 8, 14], R: [34, -10, 12] },
+  steav2: { L: [-34, -10, 12], R: [-10, 8, 14] },
+  steavUp: { L: [-2, 26, 16], R: [26, -42, 10] },
+  cook: { L: [-16, 10, 12], R: [12, 6, 12] },
+  cookToss: { L: [-22, -14, 10], R: [14, -14, 12] },
 };
 export function blend(a, b, u) { const f = (p, q) => p.map((v, i) => mix(v, q[i], u)); return { L: f(a.L, b.L), R: f(a.R, b.R) }; }
 
@@ -408,6 +478,14 @@ export function dress(c, L, w, sh, hip) {
   if (L.vest) { for (const q of [-1, 1]) fs(c, path(c, `M${q * 5},${sh} L${q * w * 1.25},${sh} L${q * w * 1.25},${hip} L${q * 4},${hip}Z`), L.vest, 2); c.fillStyle = "#fff3a0"; c.fillRect(-w * 1.2, hip - 17, w * 2.4, 4.5); }
   if (L.zip) { ln(c, 2, INK, 0, sh + 4, 0, hip); ln(c, 3, "#fff", -w, hip - 4, w, hip - 4); }
   if (L.pocket) { rr(c, 4, sh + 16, 9, 9, 1.5, null, 1.6); ln(c, 2.2, "#2a62c8", 8, sh + 12, 8, sh + 19); }
+  if (L.steavTop) {
+    // Cool two-tone streetwear sweatshirt graphic + Bro V emblem + collar trim
+    fs(c, path(c, `M${-w * 1.05},${sh + 22} Q0,${sh + 14} ${w * 1.05},${sh + 26} L${w * 1.05},${sh + 37} Q0,${sh + 29} ${-w * 1.05},${sh + 35}Z`), "#5c6078", 0);
+    ln(c, 5.2, INK, -9, sh + 12, 0, sh + 28, 9, sh + 12);
+    ln(c, 3.2, "#ffe066", -9, sh + 12, 0, sh + 28, 9, sh + 12);
+    ln(c, 1.4, "#ffffff", -6.5, sh + 12, 0, sh + 24, 6.5, sh + 12);
+    qd(c, 2.4, "#7a809c", -9, sh + 2, 0, sh + 8, 9, sh + 2);
+  }
 }
 
 function drawPerson(c, L, s) {
@@ -441,7 +519,15 @@ function drawPerson(c, L, s) {
     let nx = -dy / l, ny = dx / l; if (nx * q < 0) { nx = -nx; ny = -ny; }
     const ex = mx + nx * P[2] * 1.5, ey = my + ny * P[2] * 1.5;
     qd(c, 5.4, INK, ax, ay, ex, ey, x, y);
-    fs(c, path(c, `M${ax - q * 5},${ay - 9} Q${ax + q * 5},${ay - 6} ${mix(ax, ex, .52) + 5.4 * q * cos(atan2(ey - ay, ex - ax) - PI / 2)},${mix(ay, ey, .52) + 5.4 * q * sin(atan2(ey - ay, ex - ax) - PI / 2)} L${mix(ax, ex, .52) - 5.4 * q * cos(atan2(ey - ay, ex - ax) - PI / 2)},${mix(ay, ey, .52) - 5.4 * q * sin(atan2(ey - ay, ex - ax) - PI / 2)} Q${ax - q * 1},${ay + 7} ${ax - q * 5},${ay + 4}Z`), L.top, 2.2);
+    if (L.longSleeve) {
+      // Full streetwear raglan long sleeve cleanly wrapping the arm down to the wrist cuff!
+      const sx = mix(ex, x, .78), sy = mix(ey, y, .78);
+      qd(c, 11.4, INK, ax, ay, ex, ey, sx, sy);
+      qd(c, 7.0, L.longSleeve, ax, ay, ex, ey, sx, sy);
+      qd(c, 3.0, "#3b3e52", mix(ex, x, .68), mix(ey, y, .68), mix(ex, x, .74), mix(ey, y, .74), sx, sy);
+    } else {
+      fs(c, path(c, `M${ax - q * 5},${ay - 9} Q${ax + q * 5},${ay - 6} ${mix(ax, ex, .52) + 5.4 * q * cos(atan2(ey - ay, ex - ax) - PI / 2)},${mix(ay, ey, .52) + 5.4 * q * sin(atan2(ey - ay, ex - ax) - PI / 2)} L${mix(ax, ex, .52) - 5.4 * q * cos(atan2(ey - ay, ex - ax) - PI / 2)},${mix(ay, ey, .52) - 5.4 * q * sin(atan2(ey - ay, ex - ax) - PI / 2)} Q${ax - q * 1},${ay + 7} ${ax - q * 5},${ay + 4}Z`), L.top, 2.2);
+    }
     const pr = q < 0 ? hx.L : hx.R;
     c.save(); c.translate(x, y);
     if (pr && PROPS[pr]) { c.save(); if (hx.rot) c.rotate(hx.rot * q); PROPS[pr](c, t); c.restore(); }
@@ -473,11 +559,25 @@ function drawPerson(c, L, s) {
     if (L.pearls) for (let i = -3; i < 4; i++) el(c, i * 3.4, sh + 5 + 5 * (1 - i * i / 9), 1.7, 1.7, "#fff", 1.2);
     if (L.apron) { fs(c, path(c, `M${-w * .6},${sh + 18} L${w * .6},${sh + 18} L${w * .82},${hip + 13} Q0,${hip + 20} ${-w * .82},${hip + 13}Z`), L.apron, 2.2); rr(c, -9, hip - 14, 18, 13, 3, "#ffd9a0", 1.8); }
     inside(c, pb, () => dress(c, L, w, sh, hip));
+    if (L.redBelt) {
+      // Bright red designer belt + gold buckle cleanly right at the jeans waistband!
+      rr(c, -w * .94, hip - 7, w * 1.88, 7.5, 2.5, "#e32636", 2.2);
+      rr(c, -6.5, hip - 8.5, 13, 10.5, 2.2, "#ffd54a", 2.2);
+      rr(c, -2.6, hip - 5.6, 5.2, 4.6, 1, "#b81a28", 1.2);
+    }
     if (L.sash || L.sashG) { const p = path(c, `M${-w * .95},${sh + 5} L${-w * .4},${sh - 1} L${w * 1.02},${hip - 10} L${w * .7},${hip}Z`); inside(c, pb, () => fs(c, p, L.sash || "#d8283f", 2.2)); }
     if (L.bow) fs(c, path(c, `M0,${sh + 9} L-13,${sh + 2} L-13,${sh + 17} Z M0,${sh + 9} L13,${sh + 2} L13,${sh + 17}Z`), L.bow, 2.2);
     if (L.bag) { inside(c, pb, () => ln(c, 3.2, "#3a2540", -w * .7, sh, w * .9, hip - 6)); rr(c, w * .42, hip - 13, 15, 13, 3, L.bag, 2.2); }
     if (L.scarf) { const p = path(c, `M-18,${sh + 1} Q0,${sh + 13} 18,${sh + 1} L20,${sh - 5} Q0,${sh + 3} -20,${sh - 5}Z M-15,${sh + 3} L-7,${sh + 6} L-9,${sh + 32} L-18,${sh + 30}Z`); fs(c, p, "#f4f6ff", 0); inside(c, p, () => { c.save(); c.translate(0, hip + 40); PAT.checks(c, L.scarf); c.restore(); }); fs(c, p, null, 2.2); }
     if (L.badge) { ln(c, 1.8, "#0c2a86", 4, sh + 10, 10, sh + 24); c.save(); c.translate(10, sh + 23); c.rotate(.06 + .05 * sin(t * 2)); rr(c, -9, 0, 18, 22, 2, "#0c2a86", 2); c.fillStyle = "#f2702a"; c.fillRect(-7, 2, 14, 5); el(c, 0, 12, 4, 4, "#fff", 1.2); c.fillStyle = "#fff"; c.fillRect(-5, 18, 10, 1.8); c.restore(); }
+    // Lok Lak splatter stuck onto shirt when splatted!
+    if (s.splat) {
+      fs(c, path(c, `M-10,${sh + 16} Q-4,${sh + 28} -8,${sh + 34} Q-14,${sh + 28} -10,${sh + 16}Z`), "#6b2814", 1.4);
+      fs(c, path(c, `M8,${sh + 20} Q13,${sh + 30} 9,${sh + 37} Q4,${sh + 30} 8,${sh + 20}Z`), "#6b2814", 1.4);
+      rr(c, -12, sh + 14, 7.5, 6, 1.6, "#8a3018", 1.8);
+      rr(c, 4, sh + 24, 7.5, 6, 1.6, "#9e3c1f", 1.8);
+      el(c, -2, sh + 30, 5.2, 3.2, "#46b858", 1.5);
+    }
   }
 
   if (s.neck && !s.back) { c.strokeStyle = INK; c.lineWidth = 8; c.beginPath(); c.ellipse(0, sh + 1, 19, 11, 0, .1, PI - .1); c.stroke(); c.strokeStyle = "#2f7fe0"; c.lineWidth = 3.6; c.stroke(); for (const q of [-1, 1]) rr(c, q * 17 - 5, sh - 3, 10, 16, 5, "#2f7fe0"); }
@@ -502,6 +602,26 @@ function drawPerson(c, L, s) {
   }
   if (L.earring) for (const q of [-1, 1]) el(c, q * (h.a - 1), 15, 2.8, 2.8, "#ffd34d", 1.5);
   if (L.hat && !s.nohat) { c.save(); c.translate(0, -(s.hatUp || 0)); HATS[L.hat](c, h); c.restore(); }
+  if (s.splat && !s.back) {
+    // Detailed Lok Lak splatter on head/hat/face: fried egg draped over hat, beef cubes, tomato slice on cheek, lettuce on ear, dripping sauce!
+    const drip = (t * 6) % 10;
+    // Lettuce leaf hanging off left ear/brim
+    fs(c, path(c, `M${-h.a - 4},-10 Q${-h.a - 14},-4 ${-h.a - 8},8 Q${-h.a - 2},12 ${-h.a + 2},2 Q${-h.a + 1},-8 ${-h.a - 4},-10Z`), "#46c25a", 2.0);
+    // Fried egg draped hilariously over top of hat/forehead!
+    fs(c, path(c, `M-18,${-h.b - 6} Q-6,${-h.b - 18} 12,${-h.b - 10} Q22,${-h.b - 2} 14,${-h.b + 8} Q4,${-h.b + 4} -4,${-h.b + 12} Q-14,${-h.b + 12} -18,${-h.b - 6}Z`), "#fffaf0", 2.2);
+    el(c, 2, -h.b - 4, 6.2, 5.2, "#ffb81c", 1.8);
+    el(c, 0, -h.b - 6, 1.8, 1.4, "#fff5ba", 0);
+    // Seared Lok Lak beef cubes perched on hat brim
+    rr(c, -18, -h.b + 4, 8, 6.5, 1.8, "#7d2c18", 1.8);
+    rr(c, 11, -h.b + 2, 8.5, 6.5, 1.8, "#9c3a1d", 1.8);
+    // Red tomato slice slapped right onto right cheek!
+    el(c, h.a - 6, 8, 6.5, 5.8, "#e83830", 1.8);
+    el(c, h.a - 6, 8, 3.6, 3.2, "#ff786e", 0);
+    el(c, h.a - 7.5, 7, 1.0, 1.0, "#ffe88a", 0); el(c, h.a - 4.5, 9.5, 1.0, 1.0, "#ffe88a", 0);
+    // Dripping pepper-lime sauce streaks running down forehead/cheek!
+    fs(c, path(c, `M-11,${-h.b + 10} Q-10,${-h.b + 20 + drip * .5} -12,${-h.b + 24 + drip * .5} Q-15,${-h.b + 20 + drip * .5} -11,${-h.b + 10}Z`), "#6b2814", 1.2);
+    fs(c, path(c, `M10,${-h.b + 12} Q12,${-h.b + 22 + ((drip + 4) % 10) * .5} 10,${-h.b + 26 + ((drip + 4) % 10) * .5} Q7,${-h.b + 22 + ((drip + 4) % 10) * .5} 10,${-h.b + 12}Z`), "#6b2814", 1.2);
+  }
   if (s.sweat) for (const [x, y, k] of [[-h.a - 6, -14, 0], [h.a + 7, -8, .5]]) { const u = (t * 1.3 + k) % 1; c.globalAlpha = s.sweat * (1 - u); fs(c, path(c, `M${x},${y + u * 16 - 7} q5,8 0,10 q-5,-2 0,-10Z`), "#7fd0ff", 1.8); c.globalAlpha = 1; }
   if (s.steam) for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { const u = (t * 1.6 + i / 3) % 1; c.globalAlpha = s.steam * (1 - u); el(c, q * (h.a + 8 + u * 20), -4 - u * 12, 3 + u * 6, 3 + u * 5, "#fff", 1.8); c.globalAlpha = 1; }
   if (s.wet) for (let i = 0; i < 6; i++) { const u = (t * 1.1 + i * .37) % 1, x = (i - 2.5) * h.a * .42; c.globalAlpha = s.wet * (1 - u * u); if (abs(i - 2.5) > 1) el(c, x, -h.b * .3 + u * u * 62, 1.5, 2.8, "#c8ecff", 0); c.globalAlpha = 1; }

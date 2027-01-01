@@ -1,7 +1,7 @@
 // Khmer captions, title, big words and the end card.
 import { clamp, ease, mix, back } from "./people2d.js";
 const { min, max, floor } = Math, INK = "#15101c", GOLD = "#ffe27a", RED = "#6b1420", NAVY = "#0c2a86", seg = new Intl.Segmenter("km", { granularity: "word" });
-const COLOR = { nar: "#ffe89c", songha: "#ffd7b2", hour: "#fff0a0", lina: "#ffd6ec", dara: "#cfe6ff", nita: "#dcd6ff", uncle: "#ffd9c4", mae: "#ffc4e0", teacher: "#d9f4ff", kid: "#fff3b0", kidboy: "#cdf3ff", grandma: "#ffe7c9", grandpa: "#f2e6cf" };
+const COLOR = { nar: "#ffe89c", songha: "#ffd7b2", hour: "#fff0a0", leap: "#ffe066", lina: "#ffd6ec", dara: "#cfe6ff", nita: "#dcd6ff", uncle: "#ffd9c4", mae: "#ffc4e0", teacher: "#d9f4ff", kid: "#fff3b0", kidboy: "#cdf3ff", grandma: "#ffe7c9", grandpa: "#f2e6cf", sophea: "#ffec99", meng: "#b8f5d8" };
 
 export function makeOverlay(story) {
   const cv = document.getElementById("over"), g = cv.getContext("2d"), logo = new Image(); logo.src = "assets/sroknh-logo.webp";
@@ -26,8 +26,66 @@ export function makeOverlay(story) {
     const tot = out.reduce((s, p) => s + p.length + 3, 0); let u = 0; for (const p of out) { const v = u + (p.length + 3) / tot; caps.push([mix(b.start, b.end, u), v > .999 ? min(b.end + .36, lines[n + 1]?.start ?? 1e9) : mix(b.start, b.end, v), b.who, p]); u = v; }
   }
   const big = story.scenes.flatMap(s => s.beats).filter(b => b.card), E = story.endAt, T = story.titleAt ?? .25;
+  const liveBeats = story.scenes.flatMap(s => s.beats).filter(b => b.live);
+  const drawLive = (t, lb) => {
+    const u = clamp((t - lb.start) / .28), fadeOut = lb.end - t < .18 ? clamp((lb.end - t) / .18) : 1;
+    const lv = lb.live, al = min(u, fadeOut);
+    if (al <= .01) return;
+    g.save(); g.globalAlpha = al;
+    // Subtle Live phone camera corner brackets
+    g.strokeStyle = "rgba(255,255,255,.42)"; g.lineWidth = 4; g.lineCap = "round";
+    for (const [x, y, dx, dy] of [[32, 74, 34, 34], [1048, 74, -34, 34], [32, 1440, 34, -34], [1048, 1440, -34, -34]]) {
+      g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x, y); g.lineTo(x, y + dy); g.stroke();
+    }
+    // Top-left streamer pill: avatar + handle
+    box(38, 86, 378, 78, 39, "rgba(18,14,28,.72)", "rgba(255,255,255,.22)", 2);
+    g.fillStyle = "#f4c44e"; g.beginPath(); g.arc(78, 125, 27, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#ff385c"; g.lineWidth = 4; g.stroke();
+    text("V", 78, 137, 34, INK, { f: "Latin" });
+    text(lv.handle || "@broV_loklak", 118, 121, 25, "#ffffff", { al: "left", f: "Latin" });
+    text(lv.sub || "អាលាភលក់ឡុកឡាក់", 118, 150, 21, "#ffe066", { al: "left", f: "KBat, Latin" });
+    // Pulsing LIVE badge + animated climbing viewer count!
+    const pulse = .75 + .25 * Math.sin(t * 9);
+    box(430, 94, 130, 60, 14, `rgba(235,34,68,${.85 + .15 * pulse})`, null, 0);
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(454, 124, 7, 0, Math.PI * 2); g.fill();
+    text("LIVE", 470, 135, 30, "#ffffff", { al: "left", f: "Latin" });
+    // Interpolate viewer count smoothly upward during this beat
+    const v0 = lv.views?.[0] ?? 1200, v1 = lv.views?.[1] ?? v0;
+    const cur = Math.round(mix(v0, v1, clamp((t - lb.start) / max(.2, lb.end - lb.start))));
+    const fmt = cur >= 1e6 ? (cur / 1e6).toFixed(1) + "M" : cur >= 1000 ? (cur >= 10000 ? (cur / 1000).toFixed(1) + "K" : cur.toLocaleString("en-US")) : String(cur);
+    box(572, 94, 185, 60, 14, "rgba(18,14,28,.72)", "rgba(255,255,255,.22)", 2);
+    g.fillStyle = "#ff6b8b"; g.beginPath(); g.arc(600, 124, 9, 0, Math.PI * 2); g.fill();
+    text(fmt, 622, 135, 29, "#ffffff", { al: "left", f: "Latin" });
+    // Scrolling real Khmer live comments (positioned cleanly above captions: y = 1135..1400)
+    const msgs = lv.chat || [];
+    const prog = (t - lb.start) / max(.2, lb.end - lb.start);
+    msgs.forEach((m, idx) => {
+      const appear = idx * .26;
+      if (prog < appear) return;
+      const k = clamp((prog - appear) / .14), y = 1365 - (msgs.length - 1 - idx) * 76 + (1 - k) * 28;
+      g.save(); g.globalAlpha = al * k;
+      const line = `${m[0]}: ${m[1]}`;
+      font(28, "KBat, Latin"); const tw = min(760, g.measureText(line).width + 58);
+      box(40, y - 42, tw, 60, 30, "rgba(14,10,24,.68)", "rgba(255,255,255,.18)", 1.5);
+      text(m[0], 62, y - 2, 27, "#ffe066", { al: "left", f: "KBat, Latin" });
+      const nw = g.measureText(m[0] + " ").width;
+      text(m[1], 62 + nw, y - 2, 27, "#ffffff", { al: "left", f: "KBat, Latin" });
+      g.restore();
+    });
+    // Floating TikTok Live hearts & sparkles rising up the right side!
+    const cols = ["#ff3864", "#ff9e2c", "#ffe052", "#ff66b2", "#4cc9ff"];
+    for (let i = 0; i < 9; i++) {
+      const ph = ((t * .75 + i * .19) % 1), x = 975 + 28 * Math.sin(t * 3.2 + i * 1.7), y = 1410 - ph * 410, sc = (.7 + .45 * Math.sin(ph * Math.PI)) * (1 - ph * .25);
+      g.save(); g.globalAlpha = al * Math.sin(ph * Math.PI) * .92; g.translate(x, y); g.scale(sc, sc);
+      g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(0, 10); g.bezierCurveTo(-22, -6, -14, -24, 0, -9); g.bezierCurveTo(14, -24, 22, -6, 0, 10); g.fill();
+      g.restore();
+    }
+    g.restore();
+  };
   return t => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1080, 1920); g.textBaseline = "alphabetic";
+    const activeLive = liveBeats.find(b => t >= b.start && t <= b.end);
+    if (activeLive && t < E) drawLive(t, activeLive);
     pop(540, 400, inout(t, T, T + 2.7, .35), () => { const L = wrap(story.title, 150, 930, "KKoulen, Latin"), s = min(...L.map(q => fit(q, 150, 940, "KKoulen, Latin"))); kbach(0, -130, 360, ease((t - T - .1) / .9)); L.forEach((q, i) => text(q, 0, 40 + i * s * 1.5, s, GOLD, { f: "KKoulen, Latin", out: 28, oc: RED })); });
     for (const b of big) pop(540, 430, inout(t, b.start, max(b.end, b.start + 1.3), .25), () => { const s = fit(b.card, 130, 920, "KKoulen, Latin"); text(b.card, 0, 40, s, GOLD, { f: "KKoulen, Latin", out: 26, oc: RED }); kbach(0, 130, 260, ease((t - b.start) / .5)); });
     const e = clamp((t - E) / .7);

@@ -3,6 +3,8 @@
 // 5 soft shadows          6 subsurface light     7 planar reflection   8 water caustics
 // 9 fresnel rim light    10 volumetric fog      11 emissive bloom     12 ACES tone mapping
 // plus drawn ink lines, lens blur, rain and a colour grade.
+import { makeSky, readSkies } from "./sky.js";
+import { MotionPass, SHUTTER } from "./motion.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Pass, FullScreenQuad } from "three/addons/postprocessing/Pass.js";
@@ -35,59 +37,78 @@ export const U = {
 };
 const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true; U.mMap.value = black;
 
-// height = small bumps (normal map), col = colour change, ro = roughness change. q = flat position, W = world, N = world normal
+// every surface has its own noise. h: the small hills and holes at a place q (in metres). The normal map is made from it: we look at h a
+// little to the right and a little up, so the light is clean and not in blocks. c: what the noise does to the colour and the shine (ro).
+// q = flat position on the thing itself (so it does not swim when the thing moves), Nl = normal of the thing, s = a number for each thing, H = h
+const NOISE2 = `vec3 vo(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,k=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=vec2(h2(i+g),h2(i+g+31.7))*.8+.1;float d=length(g+o-f);if(d<a){b=a;a=d;k=h2(i+g+5.3);}else if(d<b)b=d;}return vec3(a,b-a,k);}
+float rid(vec2 p){return 1.-abs(2.*fb(p)-1.);}float scl(vec2 p){p.x+=.5*mod(floor(p.y),2.);vec2 f=fract(p)-vec2(.5,0.);return smoothstep(1.05,.15,length(f*vec2(1.5,1.)))*(.4+.6*f.y);}`;
+const WARP = "vec2 w=q+.35*vec2(fb(q*.7+vP*3.),fb(q*.7+9.));";
 const KIND = {
-  wood:    "float g=fb(vec2(q.x*3.,q.y*26.)+vP*7.),k=fb(q.yx*vec2(3.,26.)+vP*5.);g=mix(g,k,step(.5,abs(Nw.y)*.4+h1(vP)*.0));height=g*.010;col*=.78+.40*g;ro*=.85+.35*g;",
-  plaster: "float g=fb(q*1.3),d=fb(vec2(q.x*3.,q.y*.4)),f=vn(q*46.);height=f*.0022+g*.004;col*=.90+.16*g;col*=1.-.15*smoothstep(.56,.84,d);ro*=.9+.2*f;",
-  ground:  "float g=fb(q*.9),f=fb(q*9.);height=f*.016;col*=.82+.22*g+.14*f;ro*=.85+.25*f;",
-  grass:   "float g=fb(q*.55),f=fb(q*vec2(17.,23.)),b=vn(q*vec2(64.,38.));height=b*.022+f*.02;col*=.66+.36*g+.28*f;col*=.90+.22*b;",
-  asphalt: "float g=fb(q*.5),f=vn(q*58.);height=f*.005;col*=.80+.24*g+.12*f;ro*=.8+.3*f;",
-  tile:    "float g=fb(q*2.2),f=vn(q*30.);height=f*.0012;col*=.92+.14*g;ro*=.45+.35*g;",
-  roof:    "float g=fb(q*2.4),f=vn(q*18.);height=f*.006;col*=.84+.28*g;ro*=.75+.3*g;",
-  leaf:    "float g=fb(q*2.6),f=vn(q*19.);height=f*.022;col*=.62+.50*g+.20*f;",
-  cloth:   "float g=fb(q*2.2+vP*3.),f=sin(q.x*210.)*sin(q.y*210.);height=g*.02;col*=.88+.20*g+.03*f;",
-  metal:   "float g=fb(q*vec2(1.,7.)*2.),f=vn(q*40.);height=f*.0012;col*=.88+.2*g;ro*=.6+.7*g;",
-  plain:   "float g=fb(q*3.);col*=.93+.12*g;ro*=.9+.2*g;",
+  wood:    { h: "return .0016*fb(vec2(q.x*3.,q.y*26.)+s*7.)+.0006*fb(q*19.);", c: "float g=fb(vec2(q.x*3.,q.y*26.)+vP*7.),n=vo(q*vec2(1.1,3.1)+vP*9.).x;col*=.76+.44*g;col*=1.-.30*smoothstep(.16,.03,n);col*=.93+.14*h1(vP*3.1);ro*=.82+.4*g;" },
+  bark:    { h: "vec2 a=abs(N.y)>.6?q:vec2(q.x*9.,q.y*1.7);return .016*rid(a+s*5.)+.004*vn(a*5.3);", c: "vec2 a=vec2(q.x*9.,q.y*1.7);float g=rid(a+vP*5.);col*=.62+.55*g;col=mix(col,col*vec3(.72,1.02,.62),.5*smoothstep(.52,.75,fb(q*1.6+vP)));" },
+  plaster: { h: "return .0024*fb(q*5.)+.0009*vn(q*46.)-.0016*smoothstep(.62,.72,fb(q*2.1+4.));", c: WARP + "float g=fb(q*1.3),d=fb(vec2(w.x*3.,w.y*.4)),f=vn(q*46.);col*=.90+.16*g;col*=1.-.17*smoothstep(.54,.84,d);col*=1.-.10*smoothstep(.06,.0,vo(w*.55).y)*smoothstep(.45,.7,g);ro*=.88+.25*f;" },
+  ground:  { h: "vec3 v=vo(q*7.);return .011*fb(q*5.)+.0035*vn(q*31.)+.010*smoothstep(.30,.05,v.x)*step(.72,v.z);", c: WARP + "float g=fb(w*.9),f=fb(q*9.);vec3 v=vo(q*7.);col*=.80+.24*g+.16*f;col=mix(col,col*mix(vec3(.72),vec3(1.22,1.18,1.10),h1(v.z*9.)),smoothstep(.28,.18,v.x)*step(.72,v.z));col*=1.-.14*smoothstep(.55,.75,fb(w*.33+5.));ro*=.85+.25*f;" },
+  stone:   { h: "return .012*fb(q*4.+s)+.004*fb(q*19.)-.009*smoothstep(.05,.0,vo(q*1.5+.3*fb(q*3.)+s).y);", c: WARP + "float g=fb(w*1.7+vP),f=fb(q*17.),k=smoothstep(.05,.0,vo(q*1.5+.3*fb(q*3.)+vP).y);col*=.76+.34*g+.14*f;col*=1.-.28*k;col=mix(col,col*vec3(.66,.92,.52),.55*smoothstep(.50,.72,fb(w*1.1+21.))*smoothstep(-.2,.7,Nw.y+.25));ro*=.9+.2*f;" },
+  grass:   { h: "return .016*vn(q*vec2(64.,38.))+.020*fb(q*vec2(17.,23.));", c: WARP + "float g=fb(w*.55),f=fb(q*vec2(17.,23.)),b=vn(q*vec2(64.,38.)),y=fb(w*.16+3.);col*=.64+.36*g+.30*f;col*=.90+.22*b;col=mix(col,col*vec3(1.16,1.05,.62),.42*smoothstep(.48,.78,y));" },
+  asphalt: { h: "return .0032*vn(q*58.)+.0018*vn(q*131.)-.005*smoothstep(.025,.0,vo(q*.32+.2*fb(q*1.3)).y);", c: "float g=fb(q*.5),f=vn(q*58.),k=smoothstep(.022,.0,vo(q*.32+.2*fb(q*1.3)).y);col*=.80+.24*g+.12*f;col*=1.-.25*k;ro*=.78+.34*f;" },
+  tile:    { h: "return .0011*fb(q*3.2)+.0004*vn(q*38.);", c: "float g=fb(q*2.2+vP*3.),f=vn(q*30.);col*=.91+.16*g;ro*=.42+.45*g+.1*f;" },
+  roof:    { h: "return .0040*fb(q*18.)+.0016*vn(q*55.);", c: WARP + "float g=fb(w*2.4),f=vn(q*18.);col*=.82+.30*g;col*=1.-.20*smoothstep(.56,.80,fb(vec2(w.x*2.2,w.y*.5)+7.));col*=.94+.12*f;ro*=.74+.34*g;" },
+  leaf:    { h: "return .0060*fb(q*12.)+.0030*rid(q*vec2(9.,26.)+s);", c: "float g=fb(q*2.6+vP),f=vn(q*19.),v=rid(q*vec2(9.,26.)+vP);col*=.60+.50*g+.20*f;col=mix(col,col*vec3(1.22,1.10,.60),.30*smoothstep(.5,.85,h1(vP*7.)*.5+g*.6));col*=.95+.10*v;ro*=.85+.3*f;" },
+  cloth:   { h: "return .0085*fb(q*2.2+s*3.)+.0007*sin(q.x*210.)*sin(q.y*210.);", c: "float g=fb(q*2.2+vP*3.),f=sin(q.x*210.)*sin(q.y*210.);col*=.87+.22*g+.04*f*smoothstep(.02,.0,fwidth(q.x));" },
+  petal:   { h: "return .0022*rid(q*vec2(24.,60.)+s);", c: "float g=fb(q*9.+vP*3.),v=rid(q*vec2(24.,60.)+vP);col*=.90+.16*g;col*=.96+.07*v;ro*=.75;" },
+  metal:   { h: "return .0005*vn(q*40.)+.00018*vn(q*vec2(9.,230.));", c: "float g=fb(q*vec2(1.,7.)*2.),f=vn(q*40.);col*=.88+.2*g;ro*=.6+.7*g+.15*f;" },
+  coat:    { h: "return .00035*fb(q*5.);", c: "float g=fb(q*2.+vP),f=vn(q*260.);col*=.96+.07*g;col+=.05*step(.93,f)*smoothstep(.01,.0,fwidth(q.x));ro*=.85+.35*g;" },
+  gold:    { h: "return .0020*fb(q*15.)+.0007*vn(q*62.);", c: "float g=fb(q*6.),f=vn(q*33.);col*=.80+.34*g;col=mix(col,col*vec3(1.08,.86,.62),.5*smoothstep(.5,.75,fb(q*3.+4.)));ro*=.62+.62*g+.1*f;" },
+  fur:     { h: "return .0016*vn(vec2(q.x*70.,q.y*210.)+s)+.0030*fb(q*13.);", c: "FUR" },
+  furp:    { h: "return .0016*vn(vec2(q.x*70.,q.y*210.)+s)+.0030*fb(q*13.);", c: "float k=smoothstep(.50,.53,fb(vL.zy*1.5+vec2(vL.x*.9,0.)+3.7));col=mix(col,vec3(.93,.86,.76),k);FUR" },
+  furt:    { h: "return .0014*vn(vec2(q.x*90.,q.y*260.)+s)+.0020*fb(q*18.);", c: "float k=smoothstep(.10,.55,sin(vL.z*62.+4.*fb(vL.xy*9.)+vL.y*9.));col*=1.-.36*k*smoothstep(-.1,.5,Nl.y+.45);FUR" },
+  hide:    { h: "vec2 w=q+.05*vec2(vn(q*7.),vn(q*7.+4.));return -.0045*smoothstep(.16,.0,vo(w*vec2(11.,17.)).y)+.0040*fb(q*8.);", c: "float g=fb(q*3.),k=smoothstep(.14,.0,vo(q*vec2(11.,17.)).y);col*=.84+.28*g;col*=1.-.14*k;col=mix(col,col*vec3(1.16,.98,.84),.4*smoothstep(.5,.75,fb(q*1.7+8.)));" },
+  feather: { h: "return .0040*scl(q*vec2(26.,30.));", c: "float k=scl(q*vec2(26.,30.)),g=fb(q*5.);col*=.80+.20*g+.22*k;" },
+  plain:   { h: "return .0005*fb(q*22.);", c: "float g=fb(q*3.);col*=.93+.12*g;ro*=.9+.2*g;" },
 };
-const RO = { wood: .68, plaster: .88, ground: .95, grass: .95, asphalt: .86, tile: .42, roof: .62, leaf: .70, cloth: .92, metal: .34, plain: .6 };
+for (const k of Object.values(KIND)) k.c = k.c.replace("FUR", "float g=fb(q*4.+vP),f=vn(vec2(q.x*70.,q.y*210.));col*=.82+.24*g+.12*f;col=mix(col,col*1.25+.05,.45*smoothstep(-.25,-.9,Nl.y));");
+const RO = { bark: .9, stone: .9, petal: .62, coat: .26, gold: .32, fur: .88, furp: .88, furt: .88, hide: .78, feather: .8, wood: .68, plaster: .88, ground: .95, grass: .95, asphalt: .86, tile: .42, roof: .62, leaf: .70, cloth: .92, metal: .34, plain: .6 };
 export const SURFACE = {          // Blender material name -> how it behaves
+  furp: /^furp_/, furt: /^furt_/, fur: /^fur_/, hide: /^(hide.*|buffalo|beast_hoof)$/, feather: /^feather_/, bark: /^(trunk.*|log.*)$/, stone: /^(stone|rock.*|concrete|bank)$/, gold: /^(gold|temple_gold|naga_gold|naga_deep)$/, petal: /^(petal_.*|tint_pink|pink|lotus)$/,
   wood: /^(bamboo|log.*|wood.*|trunk.*|wall_wood|floor_wood|board)$/, tile: /^(tile_.*|floor_tile|sheet)$/, asphalt: /^(asphalt|paint_white|kerb|pave)$/, grass: /^(grass.*|terrace_.*|lawn|hill.*)$/,
-  ground: /^(dirt|yard|bank|clay|stone|concrete|soil|rock.*|pot_.*)$/, roof: /^(roof_.*|thatch|tin_.*|straw|brick)$/, leaf: /^(stem|leaf.*|palm.*|rice.*|skin_banana)$/, cloth: /^(petal_.*|cloth.*|gold_cloth|pink_cloth)$/, metal: /^(metal|gold|glass|rubber|dark2?)$/, plaster: /^(wall_.*|shop_.*|yellow_wall|cream|tower_.*|white)$/,
+  ground: /^(dirt|yard|bank|clay|stone|concrete|soil|rock.*|pot_.*)$/, roof: /^(roof_.*|thatch|tin_.*|straw|brick)$/, leaf: /^(stem|leaf.*|palm.*|rice.*|skin_banana)$/, cloth: /^(petal_.*|cloth.*|gold_cloth|pink_cloth)$/, metal: /^(metal|gold|glass|rubber|dark2?|coat_.*|chrome|spoke|tyre|engine|glass_dark)$/, plaster: /^(wall_.*|shop_.*|yellow_wall|cream|tower_.*|white)$/,
 };
 export const kindOf = n => Object.keys(SURFACE).find(k => SURFACE[k].test(n)) || "plain";
 
 // One material with all the surface effects. sss = how much light shines through (leaves, cloth, skin).
-export function surface(kind, { color = "#fff", map = null, two = false, sss = { leaf: .9, cloth: .5, skin: .45 }[kind] || 0, rim = .30, emissive, glow = 0, metal = kind === "metal" ? .55 : 0, rough = RO[kind] ?? .8, sway = false, flat = false, clear = false, vertexColors = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color, map, roughness: rough, metalness: metal, side: two ? 2 : 0, transparent: clear, vertexColors });
+export function surface(kind, { color = "#fff", map = null, two = false, sss = { leaf: 1.05, petal: 1.15, cloth: .55, skin: .6, fur: .28, furp: .28, furt: .28, feather: .5, hide: .2 }[kind] || 0, rim = .30, emissive, glow = 0, metal = kind === "metal" || kind === "gold" ? .55 : 0, coat = 0, rough = RO[kind] ?? .8, sway = false, flat = false, clear = false, vertexColors = false } = {}) {
+  const o_ = { color, map, roughness: rough, metalness: metal, side: two ? 2 : 0, transparent: clear, vertexColors }, m = coat ? new THREE.MeshPhysicalMaterial({ ...o_, clearcoat: coat, clearcoatRoughness: .07 }) : new THREE.MeshStandardMaterial(o_);
   if (emissive) { m.emissive.set(emissive); m.emissiveIntensity = glow; }
-  const floor = /ground|asphalt|tile|plaster|wood|grass/.test(kind);
+  const floor = /ground|asphalt|tile|plaster|wood|grass|stone/.test(kind), shiny = /asphalt|tile|wood|plaster|stone/.test(kind);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { fD: { value: 46 } });
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\nattribute float pid;attribute vec2 sway;uniform float T;uniform float hid[32];varying vec3 vW,vNw;varying float vP;`).replace("#include <project_vertex>", `#include <project_vertex>\nfor(int i=0;i<32;i++)if(abs(floor(pid+.05)-hid[i])<.5)gl_Position=vec4(2.,2.,2.,1.);`)
-      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvNw=normalize(mat3(modelMatrix)*objectNormal);")
+      .replace("#include <common>", `#include <common>\nattribute float pid;attribute vec2 sway;uniform float T;uniform float hid[32];varying vec3 vW,vNw,vL,vNl;varying float vP;`).replace("#include <project_vertex>", `#include <project_vertex>\nfor(int i=0;i<32;i++)if(abs(floor(pid+.05)-hid[i])<.5)gl_Position=vec4(2.,2.,2.,1.);`)
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nvNl=objectNormal;vL=position;vNw=normalize(mat3(modelMatrix)*objectNormal);")
       .replace("#include <begin_vertex>", `#include <begin_vertex>\nvP=pid;${sway ? "transformed.xz+=sway.x*vec2(sin(T*1.25+sway.y),sin(T*1.05+sway.y*1.7));transformed.y+=sway.x*.25*sin(T*2.1+sway.y+position.x);" : ""}vW=(modelMatrix*vec4(transformed,1.)).xyz;`);
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vW,vNw;varying float vP;uniform float T,wet,mOn,mY,day;uniform vec3 sunV,sunC,rimC;uniform sampler2D mMap;uniform mat4 mMat;float gH,gR,gWet;${NOISE}
+      .replace("#include <common>", `#include <common>\nvarying vec3 vW,vNw,vL,vNl;varying float vP;uniform mat3 normalMatrix;uniform float T,wet,mOn,mY,day;uniform vec3 sunV,sunC,rimC;uniform sampler2D mMap;uniform mat4 mMat;float gH,gR,gWet;${NOISE}${NOISE2}
+float hh(vec2 q,vec3 N,float s){ ${(KIND[kind] ?? KIND.plain).h} }
+vec2 flatq(vec3 N,out vec3 A,out vec3 B){vec3 n=abs(N);if(n.y>.6){A=vec3(1.,0.,0.);B=vec3(0.,0.,1.);return vL.xz;}if(n.x>n.z){A=vec3(0.,0.,1.);B=vec3(0.,1.,0.);return vL.zy;}A=vec3(1.,0.,0.);B=vec3(0.,1.,0.);return vL.xy;}
 vec3 bump(vec3 p,vec3 n,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross(n,a);float d=dot(a,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}`)
       .replace("#include <map_fragment>", `#include <map_fragment>
-{ vec3 Nw=normalize(vNw),col=diffuseColor.rgb;vec2 q=abs(Nw.y)>.6?vW.xz:abs(Nw.x)>abs(Nw.z)?vW.zy:vW.xy;float height=0.,ro=1.,dist=length(cameraPosition-vW);
- ${KIND[kind] ?? KIND.plain}
+{ vec3 Nw=normalize(vNw),Nl=normalize(vNl),col=diffuseColor.rgb,A_,B_;vec2 q=flatq(Nl,A_,B_);float ro=1.,dist=length(cameraPosition-vW);
+ ${(KIND[kind] ?? KIND.plain).c}
  float near=smoothstep(60.,16.,dist);col=mix(diffuseColor.rgb*.96,col,mix(.55,1.,near));
  ${/leaf|grass/.test(kind) ? "" : "col*=mix(.74,1.,smoothstep(-.05,.5,vW.y-floor(mY*0.)));"}
- gWet=wet*(Nw.y>.5?1.:.35);col*=1.-.34*gWet;gH=height*near*(1.-.8*gWet);gR=mix(ro,.28,gWet*.8);
+ gWet=wet*(Nw.y>.5?1.:.35);col*=1.-.34*gWet;gH=near*(1.-.8*gWet);gR=mix(ro,.28,gWet*.8);
  float up=smoothstep(1.6,-.5,vW.y)*smoothstep(13.,8.,abs(vW.x-58.-5.*sin(-vW.z/26.)));
  ${kind === "grass" || kind === "leaf" ? "" : "if(up>.01&&vW.y<1.6)col+=col*caustic(q*1.1,T*.5+23.)*up*(.3+.9*day);"}
  diffuseColor.rgb=col; }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*gR,.05,1.);")
-      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\nnormal=bump(-vViewPosition,normal,gH);`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{vec3 Nl=normalize(vNl),A,B;vec2 q=flatq(Nl,A,B);float fw=max(length(dFdx(q)),length(dFdy(q))),e=.0016+.75*fw,k=gH*smoothstep(.060,.012,fw);if(k>.01){float h0=hh(q,Nl,vP);vec3 g=(A*(hh(q+vec2(e,0.),Nl,vP)-h0)+B*(hh(q+vec2(0.,e),Nl,vP)-h0))/e*k;g-=Nl*dot(g,Nl);normal=normalize(normal-clamp(normalMatrix*g,-.9,.9));}}`)
       .replace("#include <opaque_fragment>", `{ vec3 E=normalize(vViewPosition);float fr=pow(1.-clamp(dot(E,normal),0.,1.),3.2);
- ${sss ? `float back=pow(clamp(dot(E,-normalize(sunV+normal*.35)),0.,1.),2.5)+.32*pow(clamp(.5+.5*dot(normal,-sunV),0.,1.),2.);outgoingLight+=diffuseColor.rgb*sunC*back*${sss.toFixed(2)}*${kind === "skin" ? "vec3(1.,.52,.40)" : kind === "leaf" ? "vec3(1.,1.12,.45)" : "vec3(1.)"}*.30;` : ""}
+ ${sss ? `float back=pow(clamp(dot(E,-normalize(sunV+normal*.35)),0.,1.),2.5)+.32*pow(clamp(.5+.5*dot(normal,-sunV),0.,1.),2.);outgoingLight+=diffuseColor.rgb*sunC*back*${sss.toFixed(2)}*${/skin|hide/.test(kind) ? "vec3(1.,.52,.40)" : kind === "leaf" ? "vec3(1.,1.12,.45)" : /fur|feather/.test(kind) ? "vec3(1.,.80,.62)" : "vec3(1.)"}*.30;float wr=dot(normal,sunV);outgoingLight+=diffuseColor.rgb*mix(diffuseColor.rgb,vec3(1.,.62,.48),${/skin|hide|petal/.test(kind) ? ".35" : ".12"})*sunC*smoothstep(-.55,.05,wr)*smoothstep(.45,.0,wr)*${(sss * .16).toFixed(3)};` : ""}
  ${rim ? `outgoingLight+=rimC*fr*${rim.toFixed(2)}*(.35+.65*clamp(normalize(vNw).y+.5,0.,1.))*(1.-.75*step(.9,normalize(vNw).y))*mix(vec3(1.),diffuseColor.rgb*2.,.6);` : ""}
- ${floor ? `if(mOn>0.&&normalize(vNw).y>.85&&abs(vW.y-mY)<.24){ float pud=${kind === "tile" || kind === "wood" ? "1." : "smoothstep(.40,.62,fb(vW.xz*.42+13.))"};vec2 rip=(vec2(vn(vW.xz*7.+T*.4),vn(vW.zx*7.+4.-T*.3))-.5)*.010*(1.+wet);vec4 uv=mMat*vec4(vW,1.);vec2 u=uv.xy/uv.w+rip;vec3 r=vec3(0.);for(int i=0;i<5;i++)r+=textureLod(mMap,u+vec2(0.,(float(i)-2.)*.006),mix(3.,.8,pud)).rgb;r*=.2;float Ey=normalize(cameraPosition-vW).y;outgoingLight=mix(outgoingLight,min(r,vec3(2.2)),clamp((.07+.75*pow(1.-max(0.,Ey),2.8))*mix(.25,1.,pud)*mOn,0.,.9)); }` : ""}
+ ${floor ? `if(mOn>0.&&normalize(vNw).y>.85&&abs(vW.y-mY)<.24){ float pud=${kind === "tile" || kind === "wood" ? "1." : "smoothstep(.40,.62,fb(vW.xz*.42+13.))"};vec2 rip=(vec2(vn(vW.xz*7.+T*.4),vn(vW.zx*7.+4.-T*.3))-.5)*.010*(1.+wet);vec4 uv=mMat*vec4(vW,1.);vec2 u=uv.xy/uv.w+rip;vec3 r=vec3(0.);float sf=mix(mix(3.,.8,pud),2.6+.5*gR,(1.-wet)*day);for(int i=0;i<9;i++){float a=float(i)*2.4,k=sqrt((float(i)+.5)/9.);r+=textureLod(mMap,u+vec2(cos(a)*.5,sin(a))*k*.0032*sf,sf).rgb;}r/=9.;float Ey=normalize(cameraPosition-vW).y;float dry=(1.-wet)*smoothstep(.3,.9,day);outgoingLight=mix(outgoingLight,min(r,vec3(2.2)),clamp((.07+.75*pow(1.-max(0.,Ey),2.8))*mix(.25,1.,mix(pud,.45,dry))*mOn*mix(${shiny ? ".70" : ".22"},${shiny ? ".62" : "0."},dry)*mix(1.,1.3,wet),0.,.9)); }` : ""}
  }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => ["kit1", kind, sss, rim, sway, floor].join();
+  m.customProgramCacheKey = () => ["kit2", kind, sss, rim, sway, floor, coat].join();
   return m;
 }
 
@@ -181,7 +202,7 @@ void main(){float zm=lz(D,vUv),zg=lz(GD,vUv);vec3 c=textureLod(C,vUv,0.).rgb;
  if(blur>0.){float coc=clamp((zm-focus)/max(3.5,focus*.85)-.18,0.,1.4)*blur*.0075;if(coc>.0004){vec3 s=c;float w=1.;for(int i=0;i<24;i++){float k=sqrt((float(i)+.5)/24.),a=float(i)*2.39996;vec2 u=vUv+vec2(cos(a),sin(a)*px.y/px.x)*k*coc;if(lz(D,u)>focus*.92){vec3 t=min(textureLod(C,u,0.).rgb,vec3(4.8));float l=max(t.r,max(t.g,t.b)),b=1.+smoothstep(1.,2.5,l)*2.4;s+=t*b;w+=b;}}c=s/w;}}
  vec3 A3=soft(vUv);c*=mix(aoC,vec3(1.),A3.r);
  if(zm>zg-.06-zg*.01){float r=mix(1.30,.62,smoothstep(5.,30.,zg));float e=.25*(edge(vUv+px*vec2(.25,.12),r)+edge(vUv+px*vec2(-.25,-.12),r)+edge(vUv+px*vec2(.12,-.25),r)+edge(vUv+px*vec2(-.12,.25),r));c=mix(c,c*vec3(.13,.08,.12)+vec3(.006,.003,.010),e*line*mix(1.,.30,clamp((zm-focus)/14.*blur,0.,1.)));}
- c=mix(c,haze,clamp(A3.g,0.,.75));c+=shaft*A3.b;gl_FragColor=vec4(c,1.);}` }));
+ c=mix(c,haze,clamp(A3.g,0.,.75));c+=shaft*A3.b;if(!(c.r+c.g+c.b<1e4))c=haze;gl_FragColor=vec4(max(c,0.),1.);}      /* isnan: one broken point must not fill the picture */` }));
   }
   render(r, write) {
     r.setRenderTarget(this.main); r.clear(); r.render(this.scene, this.camera); const e = this.eye, c = this.camera;
@@ -190,23 +211,6 @@ void main(){float zm=lz(D,vUv),zg=lz(GD,vUv);vec3 c=textureLod(C,vUv,0.).rgb;
     this.fog.S.value = this.sun.shadow.map.depthTexture; this.fog.SM.value.copy(this.sun.shadow.matrix);
     r.setRenderTarget(this.ao); this.aoQ.render(r); r.setRenderTarget(this.renderToScreen ? null : write); this.mix.render(r);
   }
-}
-
-function skyPicture(L) {
-  const R = rng(17), c = document.createElement("canvas"); c.width = 4096; c.height = 2048; const g = c.getContext("2d"), k = g.createLinearGradient(0, 0, 0, 1080);
-  L.sky.forEach((s, i) => k.addColorStop([0, .62, 1][i], s)); g.fillStyle = k; g.fillRect(0, 0, 4096, 2048);
-  if (L.stars) {
-    for (let i = 0; i < 1300; i++) { g.fillStyle = `rgba(${R() > .6 ? "255,232,190" : "214,228,255"},${R(.3, 1)})`; g.beginPath(); g.arc(R(0, 4096), R(30, 940), R() ** 3 * 2.2 + .5, 0, 7); g.fill(); }
-    for (const mx of [900, 2950]) { const q = g.createRadialGradient(mx, 470, 12, mx, 470, 170); q.addColorStop(0, "rgba(255,244,205,.85)"); q.addColorStop(.25, "rgba(255,216,148,.25)"); q.addColorStop(1, "rgba(255,216,148,0)"); g.fillStyle = q; g.fillRect(mx - 180, 290, 360, 360); g.fillStyle = "#fff8dc"; g.beginPath(); g.arc(mx, 470, 30, 0, 7); g.fill(); }
-  }
-  for (let i = 0; i < 17; i++) {
-    const x = 120 + i * 236 + R(-60, 60), y = R(560, 900), w = R(60, 130), night = L.stars ? .5 : 1;
-    for (let q = -3; q <= 3; q++) for (const [dx, dy, r, col, a] of [[0, 0, 1, L.cloud, .9], [-.10, -.16, .72, "#ffffff", L.stars ? .05 : .35]]) {
-      const px = x + (q * .42 + dx) * w, py = y + dy * w - w * .14 * (3 - Math.abs(q)) * .5, rr = w * (.56 - .09 * Math.abs(q)) * r, s = g.createRadialGradient(px, py, rr * .55, px, py, rr);
-      s.addColorStop(0, col); s.addColorStop(1, col + "00"); g.globalAlpha = a * night; g.fillStyle = s; g.fillRect(px - rr, py - rr, 2 * rr, 2 * rr);
-    } g.globalAlpha = 1;
-  }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
 // ---------- rain ----------
@@ -247,40 +251,58 @@ function makeAir(scene) {
   return (what, at, back) => { bird.visible = fly2.visible = what.includes("petals"); lotus.visible = flame.visible = what.includes("lanterns"); if (lotus.visible) float(at, U.T.value); c.value.copy(at); if (back) sky.value.copy(back); fly.visible = what.includes("fireflies"); petal.visible = what.includes("petals"); fire.visible = what.includes("fireworks"); };
 }
 
+// The film colours of each time of day. lo = colour added to the shadows, hi = to the lights, gam under 1 = brighter middle, sat = strong colours,
+// con = contrast, bloom = [how strong, how wide, how bright a thing must be before it glows]
+export const GRADE = {
+  day:    { lo: [.006, .012, .034], hi: [.022, .014, -.006], gam: [1, 1, 1], sat: 1.26, con: .34, bloom: [.18, .55, 1.45] },
+  sunset: { lo: [.014, .006, .046], hi: [.022, .012, -.004], gam: [1, 1, .97], sat: 1.04, con: .30, bloom: [.20, .60, 1.45] },
+  night:  { lo: [.004, .008, .046], hi: [.040, .018, -.010], gam: [1, .99, .96], sat: 1.28, con: .30, bloom: [.30, .72, 1.12] },
+  rain:   { lo: [.002, .014, .026], hi: [.004, .010, .012], gam: [1, .99, .98], sat: 1.12, con: .30, bloom: [.30, .62, 1.15] },
+  inside: { lo: [.014, .008, .022], hi: [.024, .014, -.006], gam: [1, 1, 1.01], sat: 1.24, con: .32, bloom: [.18, .55, 1.45] },
+  insideNight: { lo: [.012, .004, .036], hi: [.036, .016, -.010], gam: [1, 1, 1], sat: 1.24, con: .32, bloom: [.20, .60, 1.35] },
+};
+
 // light = for a normal laptop: a smaller picture (made bigger again on the page) and smaller shadows
 // size = [width, height] for another shape of picture, for example the walk page
+const skies = await readSkies();
 export function makeWorld(canvas, light = false, size = null) {
   const width = size ? size[0] : light ? 720 : 1080, height = size ? size[1] : light ? 1280 : 1920, SH = light ? 2048 : 4096;
   const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, powerPreference: "high-performance" }); renderer.setPixelRatio(1); renderer.setSize(width, height, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, width / height, .12, 900); camera.layers.enable(1); scene.fog = new THREE.FogExp2("#fff", .003);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(620, 48, 32), new THREE.MeshBasicMaterial({ side: 1, fog: false, depthWrite: false })); dome.renderOrder = -10; dome.frustumCulled = false; dome.layers.set(1); scene.add(dome);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(620, 48, 32), new THREE.MeshBasicMaterial({ side: 1, fog: false, depthWrite: false, toneMapped: false })); dome.renderOrder = -10; dome.frustumCulled = false; dome.layers.set(1); scene.add(dome);
   const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(), fill = new THREE.DirectionalLight("#fff", 0); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 34, bottom: -26, near: 1, far: 220 }); sun.shadow.mapSize.set(SH, SH); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3.2; scene.add(hemi, sun, sun.target, fill, fill.target);
   const pool = Array.from({ length: 10 }, () => { const l = new THREE.PointLight("#ffb765", 0, 15, 1.5); scene.add(l); return l; });
   const pm = new THREE.PMREMGenerator(renderer), cache = new Map(), rain = makeRain(scene), air = makeAir(scene), mirror = new Mirror(width >> 1, height >> 1);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType })), ink = new InkPass(scene, camera, width, height, sun), bloom = new UnrealBloomPass(new THREE.Vector2(width, height), .24, .50, 1.35);
-  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: U.T, dark: { value: 0 }, sad: { value: 0 }, warm: { value: 0 } }, vertexShader: VS, fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform float t,dark,sad,warm;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,mix(1.30,.78,sad));c=mix(c,c*c*(3.-2.*c),.34);c+=vec3(.012,.006,.026)*(1.-l)+vec3(.018,.011,-.004)*smoothstep(.52,1.,l);if(sad>0.)c=mix(c,c*vec3(.84,.92,1.12)+vec3(-.006,.002,.022)*(1.-l),sad);if(warm>0.)c=mix(c,c*vec3(1.08,1.01,.88)+vec3(.02,.01,-.006),warm);vec2 q=vUv-.5;c*=1.-.26*smoothstep(.40,.90,length(q*vec2(.95,.84)));c*=1.-dark;c+=(fract(sin(dot(gl_FragCoord.xy+floor(t*12.),vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(c,1.);}` });
-  composer.addPass(ink); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(grade);
+  // the colour grade, like in a film: shadows get one colour, lights another, then contrast and a soft glow of warm light round bright things
+  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: U.T, dark: { value: 0 }, sad: { value: 0 }, warm: { value: 0 }, lo: { value: V() }, hi: { value: V() }, gam: { value: V(1, 1, 1) }, sat: { value: 1.3 }, con: { value: .34 }, px: { value: new THREE.Vector2(1 / width, 1 / height) } }, vertexShader: VS, fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform float t,dark,sad,warm,sat,con;uniform vec3 lo,hi,gam;uniform vec2 px;
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec3 hal=vec3(0.);for(int i=0;i<10;i++){float a=float(i)*2.4,k=sqrt((float(i)+.5)/10.);vec3 s=texture2D(tDiffuse,vUv+vec2(cos(a),sin(a))*k*13.*px).rgb;hal+=max(vec3(0.),s-.86);}c+=hal/10.*vec3(.34,.12,.05)*(1.-c);
+ c=pow(max(c,0.),gam);float l=dot(c,vec3(.25,.62,.13)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),v=(mx-mn)/max(mx,.001);c=mix(vec3(l),c,mix(sat+(1.-v)*.16-.14*v,.78,sad));c=mix(c,c*c*(3.-2.*c),con);
+ c+=lo*(1.-l)*(1.-l)+hi*smoothstep(.45,1.,l)*(1.-.5*l);if(sad>0.)c=mix(c,c*vec3(.84,.92,1.12)+vec3(-.006,.002,.022)*(1.-l),sad);if(warm>0.)c=mix(c,c*vec3(1.08,1.01,.88)+vec3(.02,.01,-.006),warm);
+ vec2 q=vUv-.5;c*=1.-.26*smoothstep(.40,.90,length(q*vec2(.95,.84)));c*=1.-dark;c+=(fract(sin(dot(gl_FragCoord.xy+floor(t*12.),vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(c,1.);}` });
+  const motion = new MotionPass(scene, camera, ink, width, height), was = new THREE.PerspectiveCamera(); composer.addPass(ink); composer.addPass(motion); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(grade);
   let L = LIGHT.day, lamps = [], onTime = [];
-  const look = n => { if (!cache.has(n)) { const map = skyPicture(LIGHT[n]), es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map, side: 1 }))); cache.set(n, { map, env: pm.fromScene(es, .02).texture }); } return cache.get(n); };
+  const look = n => { if (!cache.has(n)) { const map = skies[n] || makeSky(renderer, LIGHT[n], n, light ? 2048 : 4096), es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map, side: 1, toneMapped: false }))); cache.set(n, { map, env: pm.fromScene(es, .02).texture }); } return cache.get(n); };
   return {
-    renderer, scene, camera, sun, hemi, bloom, get light() { return L; }, setLamps: l => { lamps = l; }, onTime: f => onTime.push(f),
+    renderer, scene, camera, sun, hemi, bloom, grade, motion, get light() { return L; }, setLamps: l => { lamps = l; }, onTime: f => onTime.push(f),
     setTime(name) {
       const q = look(name); L = LIGHT[name]; dome.material.map = q.map; dome.material.needsUpdate = true; scene.environment = q.env; scene.environmentIntensity = L.env; scene.fog.color.set(L.fog[0]); scene.fog.density = L.fog[1];
       hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; renderer.toneMappingExposure = L.exposure;
       U.sunC.value.set(L.sun[0]).multiplyScalar(Math.min(1, L.sun[1] / 2.6)); U.rimC.value.setRGB(...L.rim); U.day.value = L.stars ? .12 : 1; U.wet.value = name === "rain" ? 1 : 0;
-      ink.u.haze.value.set(L.fog[0]); ink.u.shaft.value.set(...L.shaft).multiplyScalar(L.shaftK); ink.fog.mist.value = L.mist; onTime.forEach(f => f(L, name));
+      ink.u.haze.value.set(L.fog[0]); ink.u.shaft.value.set(...L.shaft).multiplyScalar(L.shaftK); ink.fog.mist.value = L.mist; { const g = GRADE[name] || GRADE.day, u = grade.uniforms; u.lo.value.set(...g.lo); u.hi.value.set(...g.hi); u.gam.value.set(...g.gam); u.sat.value = g.sat; u.con.value = g.con; bloom.strength = g.bloom[0]; bloom.radius = g.bloom[1]; bloom.threshold = g.bloom[2]; } onTime.forEach(f => f(L, name));
     },
     // at = the place we are looking at. mirror = [height, strength] or null
-    render(t, at, { mirror: mi = null, blur = .8, focus = 6, dark = 0, sad = 0, warm = 0, line = 1, raining = false, inAir = [], skyAt = null } = {}) {
+    render(t, at, { mirror: mi = null, blur = .8, focus = 6, dark = 0, sad = 0, warm = 0, line = 1, raining = false, inAir = [], skyAt = null, movers = [], eye = null, clear = 0 } = {}) {
+      scene.fog.density = L.fog[1] * (1 - .62 * clear); ink.fog.mist.value = L.mist * (1 - .7 * clear);      // clean air when the camera is high, so the whole village can be seen
       U.T.value = t; dome.position.copy(camera.position).setY(0); camera.updateMatrixWorld();
       const d = V(...L.sun[2]).normalize(), sn = 60 / SH, tx = Math.round(at.x / sn) * sn, tz = Math.round(at.z / sn) * sn; sun.target.position.set(tx, at.y, tz); sun.position.copy(sun.target.position).addScaledVector(d, 90); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
       fill.position.copy(camera.position).add(V(0, 3, 0)); fill.target.position.copy(at); fill.target.updateMatrixWorld(); fill.intensity = L.stars ? .55 : .35;
       U.sunV.value.copy(d).transformDirection(camera.matrixWorldInverse); ink.fog.sunD.value.copy(d); ink.fog.base.value = at.y;
       if (L.lamps) { const near = lamps.map(p => [p.distanceTo(at), p]).sort((a, b) => a[0] - b[0]); pool.forEach((l, i) => { const q = near[i]; l.intensity = q && q[0] < 34 ? 12 * L.lamps : 0; if (q) l.position.copy(q[1]); }); } else pool.forEach(l => { l.intensity = 0; });
       rain(raining, at); air(inAir, at, skyAt); renderer.shadowMap.needsUpdate = true; if (mi) mirror.draw(renderer, scene, camera, mi[0], mi[1]); else { U.mOn.value = 0; U.mMap.value = black; }
-      ink.u.blur.value = blur; ink.u.focus.value = focus; ink.u.line.value = line; grade.uniforms.dark.value = dark; grade.uniforms.sad.value = sad; grade.uniforms.warm.value = warm; composer.render();
+      ink.u.blur.value = blur; ink.u.focus.value = focus; ink.u.line.value = line; grade.uniforms.dark.value = dark; grade.uniforms.sad.value = sad; grade.uniforms.warm.value = warm; if (eye) { was.position.copy(eye.p); was.up.copy(camera.up); was.lookAt(eye.look); was.updateMatrixWorld(); } motion.set(movers, eye ? was : camera); composer.render();
     },
   };
 }

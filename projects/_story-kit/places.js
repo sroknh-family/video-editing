@@ -3,16 +3,24 @@
 export const PLACES = {
   // ---- village
   village: { spot: "spot_crossroads" }, market: { spot: "spot_market_entrance", extras: 6 }, market_gate: { spot: "spot_market_entrance", extras: 5 }, market_inside: { spot: "spot_market_center", extras: 5 }, fish_stall: { spot: "spot_stall_fish", extras: 3 }, fruit_stall: { spot: "spot_stall_fruit", extras: 3 },
-  coffee_shop: { spot: "spot_coffee_shop", extras: 4 }, school: { spot: "spot_school_yard", extras: 4 }, pagoda: { spot: "spot_pagoda_gate", extras: 2 }, pagoda_steps: { spot: "spot_pagoda_steps", extras: 1 },
+  coffee_shop: { spot: "spot_coffee_shop", extras: 4 }, school: { spot: "spot_school_yard", extras: 4 }, pagoda: { spot: "spot_pagoda_gate", extras: 2 }, pagoda_steps: { spot: "spot_pagoda_steps", extras: 1, far: 9, tilt: .5 },
   pier: { spot: "spot_pier", mirror: "water", extras: 0 }, bridge: { spot: "spot_bridge", yaw: -90, mirror: "water", extras: 0, far: 8.6 }, bridge_gate: { spot: "spot_bridge_gate", yaw: -90, extras: 1, far: 9 }, bridge_umbrellas: { spot: "spot_bridge_umbrellas", yaw: 90, mirror: "water", extras: 0 }, bridge_flowers: { spot: "spot_bridge_flowers", yaw: -90, mirror: "water", extras: 0 },
   bridge_heart: { spot: "spot_bridge_heart", yaw: 0, mirror: "water", extras: 0 }, bridge_swing: { spot: "spot_bridge_swing", yaw: 180, mirror: "water", extras: 0 }, bridge_view: { spot: "spot_bridge_view", yaw: -7, mirror: "water", extras: 0, far: 9.5, up: -.4 }, rice_field: { spot: "spot_rice_field", extras: 0 }, big_tree: { spot: "spot_big_tree", extras: 2 }, well: { spot: "spot_well", extras: 1 }, lotus_pond: { spot: "spot_lotus_pond", extras: 1 },
   village_house: { spot: "spot_house_mae", extras: 0 }, river_house: { spot: "spot_house_river", extras: 0 },
+  // ---- New Year: festival square west of the village
+  festival: { spot: "spot_festival", yaw: 0, extras: 7, far: 8.6, up: -.3, tilt: .5, air: [[9, 9, 21], [0, 3.5, -12]] }, festival_stage: { spot: "spot_festival_stage", yaw: 0, extras: 0, far: 7.6 }, festival_gate: { spot: "spot_festival_gate", yaw: 0, extras: 3, far: 10.5, up: -.6, tilt: 1.3 }, festival_food: { spot: "spot_festival_food", yaw: 90, extras: 4 }, festival_sound: { spot: "spot_festival_sound", yaw: 0, extras: 2 },
+  // ---- Phnom Penh: palace, river and cafe at the end of the main street
+  palace: { spot: "spot_palace", yaw: 0, extras: 3, far: 8.6, up: -.7, tilt: 1.15, air: [[14, 13, 34], [-4, 7, -22]] }, palace_river: { spot: "spot_palace_river", yaw: 180, mirror: .22, extras: 0, far: 7.6 }, palace_year: { spot: "spot_palace_year", yaw: 0, extras: 1, far: 8.6, up: -.5, tilt: .9 }, cafe_pp: { spot: "spot_cafe_pp", yaw: 0, extras: 2, far: 9, tilt: .5 },
+  // ---- flower garden west of the village: tulips and lotus
+  flower_garden: { spot: "spot_flower_garden", yaw: 0, extras: 1, far: 8.6, tilt: .3, air: [[12, 9, 17], [0, 1, -14]] }, tulip_field: { spot: "spot_tulip_field", yaw: 0, extras: 0, far: 7.4 }, lotus_lake: { spot: "spot_lotus_lake", yaw: 38, mirror: .12, extras: 0, far: 7.6 }, lotus_pavilion: { spot: "spot_lotus_pavilion", yaw: 0, mirror: .12, extras: 0, far: 8.6, tilt: .5 },
+  // ---- road between the rice fields, good for "ride"
+  field_road: { spot: "spot_field_road", yaw: 90, extras: 0, far: 7.2 },
   // ---- homes: poor, middle, very rich
   poor_house: { spot: "spot_poor_house", extras: 0, air: [[-2, 3.2, 13], [0, 2.1, -5]], far: 7.6 }, middle_house: { spot: "spot_middle_house", extras: 0, air: [[8.0, 2.8, 13.5], [-2.1, 3.5, -8]], far: 8.8 }, middle_porch: { spot: "spot_middle_house_porch", extras: 0 },
   rich_gate: { spot: "spot_rich_gate", extras: 0, air: [[0, 34, 35], [0, 3, -25]], far: 9.5 }, rich_house: { spot: "spot_rich_house", extras: 0, far: 6.6, air: [[0, 34, 48], [0, 3, -12]] }, rich_steps: { spot: "spot_rich_steps", extras: 0, far: 8.5 },
   // ---- mountain and nature
   mountain: { spot: "spot_mountain_foot", extras: 1, far: 9, up: -.7, air: [[3, 9, 22], [0, 24, -60]] }, forest: { spot: "spot_forest", extras: 1, far: 7.6 }, waterfall: { spot: "spot_waterfall", mirror: 4.18, extras: 1, far: 9.5, up: -.5, air: [[1, 6, 17], [0, 10, -22]] }, hanging_bridge: { spot: "spot_hanging_bridge", mirror: 4.18, extras: 0, far: 8 },
-  camp: { spot: "spot_camp", extras: 0, far: 7.6 }, viewpoint: { spot: "spot_viewpoint", extras: 1, far: 8, up: 2.4, tilt: -.5 }, mountain_hut: { spot: "spot_mountain_hut", extras: 1, far: 8 }, lake: { spot: "spot_lake", mirror: .5, extras: 1, far: 7.6 },
+  camp: { spot: "spot_camp", extras: 0, far: 7.6 }, viewpoint: { spot: "spot_viewpoint", clear: 1, extras: 1, far: 8, up: 2.4, tilt: -.5 }, mountain_hut: { spot: "spot_mountain_hut", extras: 1, far: 8 }, lake: { spot: "spot_lake", mirror: .5, extras: 1, far: 7.6 },
   // ---- town
   town_coffee: { spot: "spot_shop_coffee", far: 9.4, extras: 2 }, cake_stall: { spot: "spot_stall_cakes", extras: 3 }, drinks_stall: { spot: "spot_stall_drinks", extras: 3 }, noodle_stall: { spot: "spot_stall_noodle", extras: 3 }, street: { spot: "spot_shop_mart", far: 8.8, extras: 4 }, phone_shop: { spot: "spot_shop_phone", far: 8.8, extras: 2 }, barber: { spot: "spot_shop_barber", far: 8.8, extras: 2 }, noodle_shop: { spot: "spot_shop_noodle", far: 8.8, extras: 3 }, clothes_shop: { spot: "spot_shop_clothes", far: 8.8, extras: 2 }, pharmacy: { spot: "spot_shop_pharmacy", far: 8.8, extras: 2 },
   tea_shop: { spot: "spot_shop_tea", far: 8.8, extras: 3 }, book_shop: { spot: "spot_shop_books", far: 8.8, extras: 2 }, repair_shop: { spot: "spot_shop_repair", far: 8.8, extras: 1 }, town_cafe: { spot: "spot_cafe_town", extras: 3 }, cafe_terrace: { spot: "spot_cafe_terrace", extras: 2 },
@@ -21,5 +29,6 @@ export const PLACES = {
   university: { spot: "spot_university_yard", extras: 5 }, university_gate: { spot: "spot_university_gate", extras: 4 }, university_steps: { spot: "spot_university_steps", extras: 3 }, wedding: { spot: "spot_wedding_gate", extras: 5 }, wedding_stage: { spot: "spot_wedding_stage", extras: 2 },
   // ---- inside
   rich_room: { spot: "spot_room_rich", room: true }, poor_room: { spot: "spot_room_poor", room: true },
+  cafe_pp_inside: { spot: "spot_room_cafe", room: true }, coding_room: { spot: "spot_room_code", room: true, time: "night" },
   room: { spot: "spot_room_rent", room: true }, home: { spot: "spot_room_home", room: true }, kitchen: { spot: "spot_room_kitchen", room: true }, classroom: { spot: "spot_room_class", room: true }, office: { spot: "spot_room_office", room: true }, hospital_room: { spot: "spot_room_hospital", room: true }, shop_inside: { spot: "spot_room_shop", room: true }, karaoke: { spot: "spot_room_karaoke", room: true, time: "night" },
 };

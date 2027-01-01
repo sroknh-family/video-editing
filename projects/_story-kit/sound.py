@@ -3,7 +3,7 @@
 Started by tools/story.py. All music and effects are made here from numbers, so nothing is copied.
     tools/voxcpm/bin/python projects/_story-kit/sound.py PROJECT
 """
-import json, sys, zlib
+import json, re, sys, zlib
 from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import fftconvolve, butter, sosfilt, resample
@@ -19,15 +19,22 @@ def load(f, rms=.135):
     x = np.tanh(x * rms / (np.sqrt(np.mean(x[loud] ** 2)) + 1e-9) * 1.5) / 1.5; n = int(.008 * SR); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); return x
 
 # ---------- time of every line and action ----------
-SEC = {"walk_in": 1.9, "run_in": 1.2, "walk_out": 1.9, "run_out": 1.3, "faint": 1.7, "fall": 1.7, "bow": 1.5, "dance": 2.4, "jump": 1.1}
+SEC = {"walk_in": 1.9, "run_in": 1.2, "walk_out": 1.9, "run_out": 1.3, "faint": 1.7, "fall": 1.7, "bow": 1.5, "dance": 2.4, "steav": 2.6, "cook": 2.0, "spill": 1.6, "jump": 1.1}
 LEAD = {"walk_in": .9, "run_in": .6, "come_close": .5}
 for i, sc in enumerate(story["scenes"]):      # "sec" on a scene: its moments without words are stretched until the scene has exactly this length
     if sc.get("sec") and not any(b.get("say") for b in sc["beats"]):
         fixed = (.55 if i == 0 else .40) + (.5 if any(c.get("enter") for c in sc["cast"]) else 0) + sum(b.get("wait", 0) for b in sc["beats"]) + .16 * (len(sc["beats"]) - 1) + sc.get("hold", .35); have = sum(b.get("sec", 1.3) for b in sc["beats"])
         assert sc["sec"] > fixed + .4 * len(sc["beats"]), f"scene {i + 1}: sec is too short"
         for b in sc["beats"]: b["sec"] = b.get("sec", 1.3) * (sc["sec"] - fixed) / have
+ROOMS = set(re.findall(r"(\w+): \{[^{}]*?room: true", (Path(__file__).resolve().parent / "places.js").read_text(encoding="utf-8")))
+def travel(i, sc):      # seconds of flying over the village before this scene. "travel": false or a number on a scene changes it
+    if "travel" in sc: return float(sc["travel"] or 0)
+    if story.get("song") or any(s.get("sec") for s in story["scenes"]) or sc["place"] in ROOMS: return 0
+    if i == 0: return 3.2
+    b = story["scenes"][i - 1]["place"]; return 0 if b == sc["place"] else 2.0 if b in ROOMS else 3.0
 now = 0.0; n = 0; spoken = []
 for i, sc in enumerate(story["scenes"]):
+    sc["travel"] = travel(i, sc); now += sc["travel"]
     sc["start"] = round(now, 3); now += .55 if i == 0 else .40
     if any(c.get("enter") for c in sc["cast"]): now += .5
     for j, b in enumerate(sc["beats"]):
@@ -239,8 +246,37 @@ def tense(a, b):
         for q in (1.5, 3.25):
             if t + q < b: put(music, t + q, cut(string(G + 12 + int(rng.choice([0, 1, 3])), 1.4, .6), 1.2), .10, rng.uniform(-.4, .4))
         t += 4; k += 1
+def comedy(a, b, bpm=136, vol=1.0, start=0):
+    """Bouncy cartoon slapstick + punchy Khmer 3-Cha / Steav remix bass groove!"""
+    e = 30 / bpm; k = 0; t = a
+    # Quirky comic pizzicato/xylophone riff + heavy upbeat 3-cha kick-clap-bass drop
+    RIFF = [0, 4, 7, 12, 11, 12, 9, None, 7, 9, 7, 4, 2, 0, 4, None]
+    while t < b - .05:
+        ph = (start + k) % 4; on = lambda j: t + j * e; drop = (k % 2 == 1)
+        for j in range(16):
+            u = on(j)
+            if u >= b: break
+            r, q = CH[ph][j // 8]; c = tones(r, q)
+            # Punchy 3-cha / comedy bass bounce (oom-pah-pah-boom!)
+            if j % 4 == 0: put(music, u, kick(), (.68 if drop else .46) * vol); put(music, u, bass(G - 24 + c[0], .24), .42 * vol)
+            elif j % 4 == 2: put(music, u, snare(False), (.28 if drop else .18) * vol, .06); put(music, u, bass(G - 17 + c[0], .20), .30 * vol)
+            if drop and j % 8 in (3, 6): put(music, u, kick(), .48 * vol)
+            if j % 2 == 1: put(music, u, hat(j % 4 == 3), .12 * vol, .28)
+            # Cheeky staccato roneat / cartoon xylophone lead
+            n = RIFF[(j + ph * 4) % 16]
+            if n is not None:
+                put(music, u, roneat(G + 12 + n, 1.3), (.20 if drop else .15) * vol, .22 if j % 2 else -.22)
+                if drop and j % 2 == 0: put(music, u, organ(G + n, round(e * .72, 3)), .14 * vol, -.18)
+            # Playful Khmer skor + chhing slapstick syncopation
+            if j % 2 == 0: put(music, u, chhing(j % 4 == 0), .12 * vol, -.12)
+            h = "T.tkT.tkTtk.Tktk"[j]
+            if h == "T": put(music, u, thom(), .26 * vol, .08)
+            elif h in "tk": put(music, u, tock() if h == "t" else ting(), .18 * vol, -.24 if h == "t" else .24)
+        t += 16 * e; k += 1
+
 def play(mood, a, b, k):
     if mood == "festive": dance(a, b, 128, .9, start=k, big=True)
+    elif mood == "comedy": comedy(a, b, 136, .95, start=k)
     elif mood == "fun": (sneak if k % 2 == 0 else lambda x, y, *_: dance(x, y, 118, .72, start=k))(a, b)
     elif mood == "sad": ballad(a, b, 70, 1.0)
     elif mood == "calm": ballad(a, b, 92, .85)
@@ -274,11 +310,42 @@ def cheer(a, sec=1.6, vol=.16):
     x = T(sec); y = np.zeros(len(x))
     for _ in range(26): f = rng.uniform(210, 620) * (1 + .12 * np.sin(2 * np.pi * rng.uniform(.5, 2) * x + rng.uniform(0, 6))); y += np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.clip(np.sin(np.pi * x / sec) * rng.uniform(.4, 1), 0, 1)
     put(fx, a, band(y, 500, 3200) / 9, vol)
-EFFECT = {"whoosh": lambda t: put(fx, t, whoosh(.5), .4), "pop": lambda t: put(fx, t, pop(600), .3), "boom": lambda t: put(fx, t, boom(), .45), "ding": lambda t: put(fx, t, ping(84), .24), "clang": lambda t: put(fx, t, clang(), .4), "scratch": lambda t: put(fx, t, scratch(), .5), "crickets": lambda t: crickets(t, min(LEN, t + 1.8), .04), "gong": lambda t: put(fx, t, gong(), .6), "cheer": cheer, "phone": lambda t: [put(fx, t + q, ping(n), .16) for q, n in ((0, 84), (.14, 88), (.28, 91), (.7, 84), (.84, 88), (.98, 91))], "knock": lambda t: [put(fx, t + q, tock(), .6) for q in (0, .2, .4)], "drum": lambda t: [put(fx, t + q, thom(), .6) for q in (0, .18, .36)]}
-ACT = {"jump": "pop", "faint": "clang", "fall": "clang", "spin": "whoosh", "idea": "ding", "confused": "pop", "love": "ding", "bow": "pop"}
+def boing():
+    x = T(.55); f = 140 + 340 * (1 - np.exp(-x * 7)) + 45 * np.sin(2 * np.pi * 19 * x) * np.exp(-x * 4)
+    p = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(p) + .45 * np.sin(2 * p) + .2 * np.sin(3 * p)) * np.exp(-x * 4.2) * np.minimum(1, x / .006) * .55
+
+def sizzle():
+    x = T(.95); hiss = high(noise(.95)[:len(x)], 2800) * (.32 + .18 * np.sin(2 * np.pi * 12 * x)) * np.minimum(1, x / .05) * np.minimum(1, (.95 - x) / .2)
+    cl = clang()[:int(.35 * SR)] * .35; hiss[:len(cl)] += cl
+    return hiss
+
+def splat():
+    x = T(.45); thump = np.sin(2 * np.pi * (120 * x * np.exp(-x * 6))) * np.exp(-x * 16) * .7
+    squelch = band(noise(.45)[:len(x)], 400, 3400) * (1 + .7 * np.sin(2 * np.pi * 24 * x)) * np.exp(-x * 10) * .85
+    return np.tanh((thump + squelch) * 1.2) * .65
+
+def record():
+    x = T(.38); f = 950 - 780 * (x / .38) + 260 * np.sin(2 * np.pi * 22 * x)
+    p = 2 * np.pi * np.cumsum(np.maximum(80, f)) / SR
+    return (np.tanh(2.2 * np.sin(p)) * .45 + band(noise(.38)[:len(x)], 900, 5200) * .55) * np.minimum(1, x / .01) * np.minimum(1, (.38 - x) / .04) * .65
+
+def wah():
+    # Classic descending slapstick comedy trombone: Bb -> A -> Ab -> G!
+    out = np.zeros(int(1.65 * SR)); notes = [(58, .32), (57, .32), (56, .32), (55, .64)]; t0 = 0
+    for idx, (n, d) in enumerate(notes):
+        x = T(d); f = hz(n) * (1 - (.06 * x / d if idx == 3 else 0) + (.018 * np.sin(2 * np.pi * 6.5 * x) if idx == 3 else 0))
+        p = 2 * np.pi * np.cumsum(f) / SR
+        y = low(sum(np.sin(k * p) / k ** .85 for k in range(1, 9)), 1400) * np.minimum(1, x / .02) * np.minimum(1, (d - x) / .06) * .38
+        i = int(t0 * SR); out[i:i + len(y)] += y; t0 += d
+    return out
+
+EFFECT = {"whoosh": lambda t: put(fx, t, whoosh(.5), .4), "pop": lambda t: put(fx, t, pop(600), .3), "boom": lambda t: put(fx, t, boom(), .45), "ding": lambda t: put(fx, t, ping(84), .24), "clang": lambda t: put(fx, t, clang(), .4), "scratch": lambda t: put(fx, t, scratch(), .5), "crickets": lambda t: crickets(t, min(LEN, t + 1.8), .04), "gong": lambda t: put(fx, t, gong(), .6), "cheer": cheer, "phone": lambda t: [put(fx, t + q, ping(n), .16) for q, n in ((0, 84), (.14, 88), (.28, 91), (.7, 84), (.84, 88), (.98, 91))], "knock": lambda t: [put(fx, t + q, tock(), .6) for q in (0, .2, .4)], "drum": lambda t: [put(fx, t + q, thom(), .6) for q in (0, .18, .36)], "boing": lambda t: put(fx, t, boing(), .55), "sizzle": lambda t: put(fx, t, sizzle(), .45), "splat": lambda t: put(fx, t, splat(), .65), "record": lambda t: put(fx, t, record(), .65), "wah": lambda t: put(fx, t, wah(), .55)}
+ACT = {"jump": "pop", "faint": "clang", "fall": "clang", "spin": "whoosh", "idea": "ding", "confused": "pop", "love": "ding", "bow": "pop", "cook": "sizzle"}
 last = None; runs = []
 for i, sc in enumerate(story["scenes"]):
-    a, z = sc["start"], sc["end"]; mood = sc.get("music") or story["music"]
+    a, z = sc["start"] - sc["travel"], sc["end"]; mood = sc.get("music") or story["music"]      # the music plays during the flight too
+    if sc["travel"]: put(fx, a + .1, whoosh(sc["travel"] - .2, 140, 900), .20)      # soft wind
     if runs and runs[-1][0] == mood: runs[-1][2] = z
     else: runs.append([mood, a, z])
     where = (sc["place"], sc.get("time"))
@@ -295,15 +362,22 @@ for i, sc in enumerate(story["scenes"]):
     for b in sc["beats"]:
         for act in (b.get("acts") or {}).values():
             if act in ACT: EFFECT[ACT[act]](b["start"] + (.28 if act in ("faint", "fall") else 0))
+            if act == "spill": EFFECT["boing"](b["start"] + 1.15); EFFECT["splat"](b["start"] + 1.82); EFFECT["clang"](b["start"] + 1.88)
             if act.endswith(("_in", "_out")): steps(b["start"], b["start"] + 1.1, 20 if act.startswith("run") else 11, .36)
         if b.get("card"): EFFECT["pop"](b["start"])
         if b.get("sfx"): EFFECT[b["sfx"]](b["start"])
 SONG = story.get("song")      # a real song instead of new music: only with permission from its owner
 for k, (mood, a, z) in enumerate([] if SONG else runs):
     if mood != "none": play(mood, a, z, k)
+# Dramatic comedy record-scratch dead-stop: mute background music on any "record" / "wah" silent beat!
+for sc in story["scenes"]:
+    for b in sc["beats"]:
+        if b.get("sfx") in ("record", "wah") and not b.get("say"):
+            i0, i1 = int(b["start"] * SR), min(N, int(b["end"] * SR)); music[i0:i1] *= .03
 E = story["endAt"]; put(fx, E, whoosh(.5), .3); final = runs[-1][0] if runs else "fun"
 if SONG: pass
 elif final in ("sad", "calm"): ballad(E, LEN - .1, 80, 1.0)
+elif final == "comedy": comedy(E, LEN - .1, 136, .95)
 elif final != "none": dance(E, LEN - .1, 124, .9, big=True)
 q = int(1.2 * SR); music[-q:] *= np.linspace(1, 0, q)[:, None]
 

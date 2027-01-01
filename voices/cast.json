@@ -29,5 +29,6 @@
   "waiter": {"voice": "dara", "style": "polite young waiter"},
   "chef": {"voice": "boss", "style": "loud, proud cook"},
   "kid": {"voice": "kid", "style": "cute, cheeky little child"},
-  "kidboy": {"voice": "kid", "style": "loud, naughty little child"}
+  "kidboy": {"voice": "kid", "style": "loud, naughty little child"},
+  "leap": {"voice": "dara", "style": "confident, cheeky young Khmer guy trying to sound cool and trendy"}
 }
