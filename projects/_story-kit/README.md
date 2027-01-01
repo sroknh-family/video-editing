@@ -4,12 +4,14 @@ One story file in, one finished video with voices and music out. The map, people
 
 ```bash
 python3 tools/story.py list                                  # every name you may use
+python3 tools/story.py places                                # built-in places, grown places, and free buildings/land
 python3 tools/story.py new 2027-01-05-lost-phone             # makes projects/2027-01-05-lost-phone/story.json
 python3 tools/story.py check projects/2027-01-05-lost-phone  # finds mistakes in seconds
+python3 tools/story.py add-places projects/NAME              # add new_places to the map (no Blender) + day/night picture
 python3 tools/story.py make projects/2027-01-05-lost-phone   # output/2027-01-05-lost-phone.mp4
 ```
 
-Look at the pictures: `pictures/places.jpg`, `pictures/people.jpg`, `pictures/parts.jpg`, `pictures/parts-2.jpg`, `pictures/parts-3.jpg`, `pictures/sets.jpg`. A full example is `story-example.json`.
+Look at the pictures: `pictures/places.jpg`, `pictures/new-places.jpg`, `pictures/loklak-shop.jpg`, `pictures/night-market.jpg`, `pictures/people.jpg`, `pictures/parts.jpg`, `pictures/parts-2.jpg`, `pictures/parts-3.jpg`, `pictures/sets.jpg`. A full example is `story-example.json`.
 
 ## story.json
 
@@ -106,11 +108,48 @@ A story starts high over the village and comes down to the people. When the next
 | Reflections, light through leaves, petals and skin, glow, film colours (`GRADE`) | `engine.js` |
 | Motion blur on fast things | `motion.js` |
 
+## The big night market
+
+47 places, all shown with their names in `pictures/night-market-places.jpg`. Change the place for every scene, so one story can use many of them. The time is night if you do not write `time`. Every name starts with `night_market_`, only the main street is just `night_market`:
+
+- **Big views:** `gate`, `food` (mats), `show` (stage), `wheel`, `carousel`, `castle`, `roof` (terrace over everything), `river` (deck on the water), `pier`.
+- **Stalls:** `seafood`, `grill`, `noodles`, `fried`, `insects`, `corn`, `bread`, `sweets`, `icecream`, `fruit`, `shakes`, `sugarcane`, `milktea`, `clothes`, `shoes`, `bags`, `krama`, `phones`, `toys`, `flowers`.
+- **Games and fun:** `games` (balloon darts), `rings`, `arcade`, `ghost`, `fortune`, `photo` (wings of light), `massage`, `candy`, `eggs`, `coffee`.
+- **Quiet corners:** `alley` (behind the stalls), `parking`.
+- **Inside:** `cabin` (in the big wheel), `ghost_inside`, `arcade_inside`, `fortune_inside`, `backstage`.
+
+A stall between the camera and the people steps aside by itself, with its sign. The crowd does not stand in front of the camera.
+
+The wheel, the carousel, the smoke, the sellers and the people walking are there by themselves (`market.js`). `"extras": 0` in a scene makes the market empty of people. Rain sends them home too.
+
+To build your own stall anywhere, put two parts at the same point: `stall_red` (or `blue`, `yellow`, `pink`, `khmer`, `green`, `purple`, `neon_rose`, `neon_sky`) and `sell_grill` (or `seafood`, `noodles`, `sugarcane`, `shakes`, `sweets`, `fruit`, `insects`, `icecream`, `shirts`, `shoes`, `toys`, `phones`, `krama`, `bags`, `flowers`, `corn`, `bread`, `fried`, `milktea`, `darts`, `rings`).
+
+## Grow the map without Blender (`new_places`)
+
+If a story needs a new shop, stall, home or place that is not already on the map, add `"new_places"` at the top of `story.json` instead of hiding it only in one scene's `props`. Look first with `python3 tools/story.py places`: if the map already has it, use it.
+
+```json
+"new_places": {
+  "coconut_cafe": {
+    "about": "Coconut coffee shop across from the night market",
+    "kind": "shop",
+    "sign": ["កាហ្វេដូង", "#5b3424", "#fff1d0"],
+    "parts": [{"part": "counter", "at": [-1.2, -1.75]}, {"part": "food_drinks", "at": [-1.2, -1.75]}, {"part": "bulb_string", "at": [0, -1.9]}],
+    "people": {"barista": {"night": "serve"}}
+  }
+}
+```
+
+- `kind`: `shop` (takes an empty town shophouse first, or free flat land with a patio), `stall` (empty market stall), `home` (empty village house), or `open` (free flat land). Add `"land": "open"` to force open land, and `"zone": "town"` or `"village"`.
+- `sign`: required for a `shop`. Write `"Khmer text"` or `["Khmer text", "#bg", "#text"]`. Empty shophouses repaint their built-in sign; open-land places and stalls get a framed 3D signboard automatically.
+- `people`: optional `{ "person": { "day"|"sunset"|"night": "doing" } }` so someone lives or works there in future videos and `tools/walk.py`.
+- `tools/story.py add-places projects/NAME` (also run automatically by `look` and `make`) assigns an empty building or verified clear land, saves it permanently to `added-places.json`, adds a line to `../_village-map/MAP.md`, and takes a day/sunset/night picture `pictures/place-NAME.jpg`. Use `preview-place NAME` to take a fresh picture or `remove-place NAME` to remove a grown place.
+
 ## Parts you can use again
 
-Every decoration is a part with a name. The same part is used all over the map and can be used in any story with `props`. No Blender is needed.
+Every decoration is a part with a name. The same part is used all over the map and can be used in any story with `props` or `new_places`. No Blender is needed.
 
-To add a **new** part or place, use the strong computer with Blender: see `../_village-map/MAP.md`. After that everyone can use it.
+To add a **new** 3D part or custom architecture, use the strong computer with Blender: see `../_village-map/MAP.md`. After that everyone can use it.
 
 ## Normal laptops
 
@@ -119,7 +158,7 @@ To add a **new** part or place, use the strong computer with Blender: see `../_v
 
 ## Files
 
-`engine.js` light, surfaces, water, fog, ink lines, fireflies, fireworks · `map.js` loads the map and its parts · `places.js` names of places · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
+`engine.js` light, surfaces, water, fog, ink lines, fireflies, fireworks · `map.js` loads the map, its parts and `added-places.json` · `places.js` built-in places · `added-places.json` places added from stories without Blender · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
 
 To make a person better for every future video, change it here, not in one project.
 

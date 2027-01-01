@@ -1359,3 +1359,348 @@ def _(m):
 def outline(m, pts, c="neon_gold", gap=.55, r=.055):
     """Small lamps along a line, like the lights on the palace on a festival night."""
     for a, b in zip(pts, pts[1:]): a, b = Vector(a), Vector(b); n = max(1, round((b - a).length / gap)); [m.ball(a.lerp(b, k / n), (r, r, r), c, 5, 3) for k in range(n)]
+
+# ---------- THE NIGHT MARKET ----------
+# stall_*  an empty stall with its roof (3.4 m wide, the counter is .90 m high).   sell_*  the goods for a stall: put both at the same point.
+# night_*  big things: gate, stage, carousel... Any story can use them in "props".
+def stripes(m, P, Q, n, a, b):      # a cloth between two lines of points, in n coloured stripes
+    P, Q = [Vector(p) for p in P], [Vector(q) for q in Q]
+    for k in range(n): flat_(m, [P[0].lerp(P[1], k / n), P[0].lerp(P[1], (k + 1) / n), Q[0].lerp(Q[1], (k + 1) / n), Q[0].lerp(Q[1], k / n)], [a, b][k % 2])
+def valance(m, x0, x1, y, z, n, a, b, h=.2):      # the cloth edge with round teeth
+    w = (x1 - x0) / n
+    for k in range(n): c = x0 + (k + .5) * w; flat_(m, [(c - w / 2, y, z), (c + w / 2, y, z), (c + w / 2, y, z - h * .55), (c + w * .25, y, z - h * .92), (c, y, z - h), (c - w * .25, y, z - h * .92), (c - w / 2, y, z - h * .55)], [a, b][k % 2])
+def heap(m, x, y, z, r, cs, n, s, sq=.8):      # a hill of round things
+    for k in range(n): t = (k + .5) / n; q = r * math.sqrt(t); a = k * 2.4; m.ball((x + q * math.cos(a), y + q * math.sin(a), z + s * .5 + (1 - t) * r * .62), (s, s, s * sq), cs[k % len(cs)], 6, 4)
+def tray(m, x, y, z, w, d, c="metal", h=.05): m.box((x, y, z + .01), (w, d, .02), c); [m.box((x, y + e * d / 2, z + h / 2), (w, .02, h), c) for e in (-1, 1)]; [m.box((x + e * w / 2, y, z + h / 2), (.02, d, h), c) for e in (-1, 1)]
+def cup(m, x, y, z, c, h=.17, r=.045, straw="petal_red"): m.cyl((x, y, z), (x, y, z + h), r * .78, r, c, 9); m.cyl((x, y, z + h), (x, y, z + h + .015), r * 1.08, r * 1.08, "petal_white", 9); m.cyl((x, y, z + h), (x + .03, y, z + h + .11), .007, .007, straw, 4)
+def bottle(m, x, y, z, c, h=.22): m.cyl((x, y, z), (x, y, z + h * .65), .032, .032, c, 7); m.cyl((x, y, z + h * .65), (x, y, z + h), .03, .012, c, 7); m.cyl((x, y, z + h), (x, y, z + h + .025), .016, .016, "petal_red", 6)
+def plush(m, x, y, z, c, s=1, ear="round"):
+    m.ball((x, y, z + .13 * s), (.12 * s, .1 * s, .13 * s), c, 9, 6); m.ball((x, y - .01, z + .33 * s), (.12 * s, .11 * s, .11 * s), c, 9, 6); m.ball((x, y - .1 * s, z + .30 * s), (.05 * s, .04 * s, .04 * s), "petal_white", 7, 5); m.ball((x, y - .135 * s, z + .315 * s), (.016 * s,) * 3, "black", 5, 4)
+    for e in (-1, 1): m.ball((x + e * .09 * s, y, z + (.43 if ear == "round" else .50) * s), (.04 * s, .03 * s, (.04 if ear == "round" else .1) * s), c, 6, 5); m.ball((x + e * .045 * s, y - .1 * s, z + .36 * s), (.014 * s,) * 3, "black", 5, 4); m.ball((x + e * .12 * s, y - .04 * s, z + .17 * s), (.05 * s, .05 * s, .07 * s), c, 6, 5); m.ball((x + e * .07 * s, y - .09 * s, z + .04 * s), (.06 * s, .07 * s, .05 * s), c, 6, 5)
+def glows(m, pts, cs, r=.045): [m.ball(p, (r, r, r * 1.15), cs[k % len(cs)], 6, 4) for k, p in enumerate(pts)]
+def line(n, a, b): a, b = Vector(a), Vector(b); return [a.lerp(b, k / (n - 1)) for k in range(n)]
+ZC = .90
+def base_(m, wood, a, b):      # posts, counter with a cloth, shelf and a cloth wall at the back
+    for x in (-1.62, 1.62): m.cyl((x, -1.0, 0), (x, -1.0, 2.32), .04, .04, "wood_dark", 7); m.cyl((x, 1.05, 0), (x, 1.05, 2.5), .04, .04, "wood_dark", 7)
+    m.box((0, -.55, .43), (3.2, .72, .84), wood); m.box((0, -.56, .875), (3.36, .86, .05), "wood_pale"); [m.box((x, -.925, .42), (.05, .03, .8), "wood_dark") for x in (-1.58, -.53, .53, 1.58)]
+    valance(m, -1.66, 1.66, -1.0, .88, 13, a, b, .26); m.box((0, 1.06, 1.15), (3.2, .03, 2.1), a); [m.box((0, 1.03, z), (3.1, .02, .05), b) for z in (.35, 2.0)]; m.box((0, .88, 1.0), (3.1, .34, .04), "wood_pale"); [m.box((x, .9, .5), (.05, .3, 1.0), "wood_dark") for x in (-1.5, 0, 1.5)]
+    m.cyl((0, 0, 2.12), (0, 0, 2.3), .008, .008, "black", 4); m.ball((0, 0, 2.05), (.08, .08, .1), "lamp", 8, 6); m.cyl((0, 0, 2.1), (0, 0, 2.2), .16, .03, "metal", 10)
+def peak(m, a, b):
+    base_(m, "wood_teal" if a != "petal_blue" else "wood_blue", a, b); c = (0, 0, 3.35); q = [(-1.85, -1.3, 2.35), (1.85, -1.3, 2.35), (1.85, 1.2, 2.35), (-1.85, 1.2, 2.35)]
+    for k in range(4): A, B = Vector(q[k]), Vector(q[(k + 1) % 4]); n = 7; [flat_(m, [A.lerp(B, i / n), A.lerp(B, (i + 1) / n), (A.lerp(B, (i + 1) / n) * .45 + Vector(c) * .55 - Vector((0, 0, .17))), (A.lerp(B, i / n) * .45 + Vector(c) * .55 - Vector((0, 0, .17)))], [a, b][i % 2]) for i in range(n)]; [flat_(m, [(A.lerp(B, i / n) * .45 + Vector(c) * .55 - Vector((0, 0, .17))), (A.lerp(B, (i + 1) / n) * .45 + Vector(c) * .55 - Vector((0, 0, .17))), c], [a, b][i % 2]) for i in range(n)]
+    valance(m, -1.85, 1.85, -1.3, 2.37, 14, b, a); m.cyl(c, (0, 0, 3.8), .02, .02, "gold", 5); flat_(m, [(0, 0, 3.78), (.42, .02, 3.68), (0, 0, 3.56)], "petal_red"); m.ball((0, 0, 3.82), (.05, .05, .05), "gold", 7, 5); glows(m, line(13, (-1.8, -1.33, 2.13), (1.8, -1.33, 2.13)), ["neon_milk", "neon_amber"])
+def slope(m, a, b):
+    base_(m, "wood_yellow", a, b); stripes(m, [(-1.85, 1.2, 2.95), (1.85, 1.2, 2.95)], [(-1.85, -.4, 2.75), (1.85, -.4, 2.75)], 12, a, b); stripes(m, [(-1.85, -.4, 2.75), (1.85, -.4, 2.75)], [(-1.85, -1.45, 2.3), (1.85, -1.45, 2.3)], 12, a, b); valance(m, -1.85, 1.85, -1.45, 2.31, 12, a, b, .24)
+    [m.cyl((x, -1.0, 2.25), (x, -1.44, 2.3), .02, .02, "metal", 5) for x in (-1.62, 1.62)]; [(m.cyl((x, -1.25, 2.2), (x, -1.25, 2.32), .007, .007, "black", 4), m.ball((x, -1.25, 2.08), (.11, .11, .13), c, 9, 6), m.cyl((x, -1.25, 1.94), (x, -1.25, 1.82), .018, .03, "gold", 5)) for x, c in ((-1.3, "lantern_red"), (1.3, "lantern_gold"))]
+def khmer_(m):
+    base_(m, "wood_dark", "petal_red", "gold_cloth" if "gold_cloth" in MATS else "petal_yellow"); W, D = 4.0, 2.9
+    for w, d, z, h in ((W, D, 2.36, .62), (W * .62, D * .62, 2.86, .62)):
+        q = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]; t = [(x * .45, y * .45) for x, y in q]
+        for k in range(4): flat_(m, [(*q[k], z), (*q[(k + 1) % 4], z), (*t[(k + 1) % 4], z + h), (*t[k], z + h)], "roof_tile"); m.tube([(*q[k], z), (q[k][0] * 1.08, q[k][1] * 1.08, z + .1), (q[k][0] * 1.13, q[k][1] * 1.13, z + .32)], .035, "gold", .3, 5)
+        m.box((0, -d / 2, z), (w, .05, .1), "gold"); m.box((0, d / 2, z), (w, .05, .1), "gold"); [m.box((e * w / 2, 0, z), (.05, d, .1), "gold") for e in (-1, 1)]
+    m.cyl((0, 0, 3.4), (0, 0, 4.1), .09, .01, "gold", 8); glows(m, line(15, (-1.95, -1.48, 2.32), (1.95, -1.48, 2.32)), ["neon_gold"]); glows(m, line(9, (-1.2, -.93, 2.84), (1.2, -.93, 2.84)), ["neon_milk"], .035)
+def arch_(m, a, b):
+    base_(m, "wood_green", a, b); n = 10; P = [(-1.85 * math.cos(pi * k / n), 2.3 + .85 * math.sin(pi * k / n)) for k in range(n + 1)]
+    for k in range(n): (xa, za), (xb, zb) = P[k], P[k + 1]; flat_(m, [(xa, -1.35, za), (xb, -1.35, zb), (xb, 1.2, zb), (xa, 1.2, za)], [a, b][k % 2])
+    flat_(m, [(x, 1.15, z) for x, z in P], a); m.tube([(x, -1.36, z) for x, z in P], .03, "neon_gold", 1, 5); glows(m, [(x * .93, -1.37, 2.28 + (z - 2.3) * .9) for x, z in P], ["neon_rose", "neon_milk"], .04)
+def modern(m, neon, a):
+    base_(m, "black", a, "petal_white"); m.box((0, -.1, 2.42), (3.7, 2.7, .1), "black"); m.box((0, -1.42, 2.66), (3.7, .08, .56), "black")
+    line_(m, [(-1.8, -1.47, 2.40), (1.8, -1.47, 2.40), (1.8, -1.47, 2.92), (-1.8, -1.47, 2.92), (-1.8, -1.47, 2.40)], neon, .022); line_(m, [(-1.6, -.93, .2), (1.6, -.93, .2)], neon, .02); [line_(m, [(x, -1.05, .1), (x, -1.05, 2.3)], neon, .016) for x in (-1.62, 1.62)]
+for n_k, f_k in (("red", lambda m: peak(m, "petal_red", "petal_white")), ("blue", lambda m: peak(m, "petal_blue", "petal_white")), ("yellow", lambda m: slope(m, "petal_yellow", "petal_white")), ("pink", lambda m: slope(m, "petal_pink", "petal_white")), ("khmer", khmer_), ("green", lambda m: arch_(m, "leaf_light", "petal_white")), ("purple", lambda m: arch_(m, "petal_purple", "petal_yellow")), ("neon_rose", lambda m: modern(m, "neon_rose", "petal_purple")), ("neon_sky", lambda m: modern(m, "neon_sky", "petal_blue"))): kind("stall_" + n_k)(f_k)
+
+@kind("sell_grill")      # meat on sticks over red coals
+def _(m):
+    m.box((-.45, -.6, ZC + .09), (1.9, .46, .18), "black"); m.box((-.45, -.6, ZC + .175), (1.8, .36, .02), "lantern_red"); [m.cyl((-1.35 + k * .2, -.85, ZC + .2), (-1.35 + k * .2, -.35, ZC + .2), .008, .008, "metal", 4) for k in range(10)]
+    for k in range(14): x = -1.3 + k * .13; m.cyl((x, -.98, ZC + .22), (x, -.38, ZC + .22), .008, .008, "bamboo", 4); c = ("petal_orange", "fur_brown", "petal_red")[k // 5]; [m.ball((x, -.80 + q * .1, ZC + .23), (.045, .048, .035), c if q % 2 or k // 5 else "leaf_light", 6, 4) for q in range(5)]
+    tray(m, 1.0, -.6, ZC, .8, .6); [(m.cyl((.68 + k * .1, -.85, ZC + .04 + .03 * (k % 2)), (.68 + k * .1, -.38, ZC + .04 + .03 * (k % 2)), .007, .007, "bamboo", 4), [m.ball((.68 + k * .1, -.75 + q * .11, ZC + .06 + .03 * (k % 2)), (.04, .05, .03), ("petal_red", "petal_orange")[k % 2], 6, 4) for q in range(4)]) for k in range(7)]
+    [bottle(m, -1.4 + k * .1, .85, 1.02, c) for k, c in enumerate(("petal_red", "petal_orange", "fur_brown", "petal_red"))]; m.ball((.3, .88, 1.1), (.22, .15, .1), "leaf_light", 9, 6); heap(m, .95, .88, 1.02, .2, ["petal_red", "leaf_light"], 12, .05)
+@kind("sell_seafood")      # crabs, prawns, squid and fish on ice
+def _(m):
+    for x, w in ((-1.08, 1.0), (0, 1.0), (1.08, 1.0)): tray(m, x, -.58, ZC, w, .72, "petal_blue", .1); [m.box((x + U(-.42, .42), -.58 + U(-.28, .28), ZC + .06), (.11, .1, .07), "petal_white", (U(0, 1), U(0, 1), U(0, 3))) for _ in range(24)]
+    for x, y in ((-1.3, -.75), (-.9, -.72), (-1.1, -.42)):
+        m.ball((x, y, ZC + .16), (.13, .1, .06), "petal_red", 9, 6); [m.ball((x + e * .05, y - .1, ZC + .2), (.014,) * 3, "black", 4, 3) for e in (-1, 1)]
+        for e in (-1, 1): [m.tube([(x + e * .1, y + q * .05, ZC + .16), (x + e * .19, y + q * .07, ZC + .21), (x + e * .23, y + q * .09, ZC + .12)], .011, "petal_red", .6, 4) for q in (-1, 0, 1)]; m.ball((x + e * .17, y - .13, ZC + .18), (.045, .055, .035), "petal_orange", 6, 4)
+    for k in range(9): x, y = -.38 + (k % 5) * .18, -.78 + (k // 5) * .34; m.tube([(x - .06, y, ZC + .13), (x, y + .05, ZC + .19), (x + .07, y, ZC + .15), (x + .06, y - .06, ZC + .12)], .034, "petal_orange", .45, 6); m.ball((x - .07, y, ZC + .15), (.035, .03, .03), "petal_pink", 6, 4)
+    for k in range(4): y = -.82 + k * .16; m.ball((1.05, y, ZC + .15), (.3, .055, .05), ("metal", "petal_blue", "petal_pink", "metal")[k], 10, 5); flat_(m, [(1.33, y, ZC + .15), (1.45, y + .06, ZC + .19), (1.45, y - .06, ZC + .12)], "metal"); m.ball((.83, y - .03, ZC + .18), (.013,) * 3, "black", 4, 3)
+    [m.ball((-.9 + k * .22, .88, 1.05), (.09, .08, .04), ("petal_white", "petal_yellow")[k % 2], 7, 4) for k in range(9)]; [m.cyl((x, .9, 1.02), (x, .9, 1.24), .16, .19, "metal", 12) for x in (-1.3, 1.3)]
+@kind("sell_noodles")      # fried noodles: two big pans, eggs, bowls, sauces
+def _(m):
+    for x in (-.95, -.05): m.cyl((x, -.6, ZC), (x, -.6, ZC + .1), .2, .23, "black", 12); m.cyl((x, -.6, ZC + .09), (x, -.6, ZC + .11), .19, .19, "flame", 10); m.cyl((x, -.6, ZC + .12), (x, -.6, ZC + .24), .2, .4, "metal", 18); m.cyl((x, -.6, ZC + .19), (x, -.6, ZC + .2), .34, .34, "petal_orange", 16); [m.tube([(x + U(-.25, .25), -.6 + U(-.25, .25), ZC + .2), (x + U(-.25, .25), -.6 + U(-.25, .25), ZC + .28), (x + U(-.25, .25), -.6 + U(-.25, .25), ZC + .2)], .014, "petal_yellow", 1, 4) for _ in range(15)]; heap(m, x, -.6, ZC + .2, .2, ["leaf_light", "petal_red", "petal_white"], 9, .035); m.cyl((x + .3, -.6, ZC + .24), (x + .62, -.72, ZC + .42), .018, .018, "wood_dark", 5)
+    tray(m, 1.0, -.72, ZC, .7, .4, "bamboo", .06); [m.ball((.74 + (k % 5) * .13, -.84 + (k // 5) * .12, ZC + .08), (.05, .05, .062), "petal_white", 7, 5) for k in range(15)]; [m.cyl((x, -.32, ZC + .03 * k), (x, -.32, ZC + .03 * k + .03), .08, .12, ("pot_white", "pot_blue")[k % 2], 12) for x in (.75, 1.1) for k in range(6)]
+    [bottle(m, -1.45 + k * .13, .86, 1.02, c) for k, c in enumerate(("petal_red", "fur_brown", "petal_yellow", "petal_orange", "leaf_light"))]; heap(m, .1, .88, 1.02, .24, ["petal_yellow"], 14, .07, .6); heap(m, .8, .88, 1.02, .2, ["leaf_light", "leaf"], 12, .07); heap(m, 1.3, .88, 1.02, .14, ["petal_red"], 10, .045)
+@kind("sell_sugarcane")      # sugarcane juice with the pressing machine
+def _(m):
+    m.box((-.5, -.55, ZC + .22), (.62, .42, .44), "leaf_light"); [m.cyl((-.5, -.8, ZC + z), (-.5, -.3, ZC + z), .085, .085, "metal", 12) for z in (.34, .53)]; m.box((-.5, -.55, ZC + .68), (.66, .46, .06), "metal"); m.tube([(-.94, -.55 + .3 * math.cos(a), ZC + .44 + .3 * math.sin(a)) for a in [k * pi / 8 for k in range(17)]], .022, "petal_red", 1, 6); [m.cyl((-.94, -.55, ZC + .44), (-.94, -.55 + .3 * math.cos(a), ZC + .44 + .3 * math.sin(a)), .014, .014, "metal", 4) for a in (0, 1.57, 3.14, 4.71)]; [m.cyl((-.5 + .05 * k, -.95, ZC + .44), (-.52 + .05 * k, -.12, ZC + .47), .024, .024, "leaf_light", 6) for k in (-1, 1)]
+    for k in range(16): x = -1.45 + k * .1 if k < 8 else .7 + (k - 8) * .1; m.cyl((x, .9 + .05 * (k % 2), 0), (x + U(-.06, .06), .98, 2.15 + U(-.15, .1)), .027, .024, ("leaf_light", "petal_purple", "rice_ripe")[k % 3], 6); [m.cyl((x, .9 + .05 * (k % 2), z), (x, .9 + .05 * (k % 2), z + .02), .032, .032, "petal_white", 6) for z in (.5, 1.1, 1.6)]
+    [cup(m, .15 + (k % 6) * .14, -.8 + (k // 6) * .17, ZC, "petal_yellow", .18) for k in range(12)]; m.ball((1.25, -.5, ZC + .13), (.17, .17, .13), "petal_orange", 10, 7); heap(m, .95, -.35, ZC, .17, ["petal_orange"], 11, .055); m.cyl((.3, -.32, ZC), (.3, -.32, ZC + .3), .13, .15, "glass", 12); m.cyl((.3, -.32, ZC), (.3, -.32, ZC + .22), .125, .138, "petal_yellow", 12)
+@kind("sell_shakes")      # fruit shakes
+def _(m):
+    for k, c in enumerate(("petal_orange", "petal_pink", "leaf_light", "petal_purple")): x = -1.35 + k * .36; m.box((x, -.42, ZC + .07), (.19, .19, .14), "petal_white"); m.cyl((x, -.42, ZC + .14), (x, -.42, ZC + .40), .07, .1, c, 9); m.cyl((x, -.42, ZC + .40), (x, -.42, ZC + .44), .105, .07, "black", 9)
+    [cup(m, -1.45 + k * .17, -.82, ZC, ("petal_orange", "petal_pink", "leaf_light", "petal_yellow", "petal_purple", "petal_red")[k % 6], .2, .05, ("petal_blue", "petal_red")[k % 2]) for k in range(9)]
+    for k, cs in enumerate((["petal_orange"], ["petal_red"], ["leaf_light"], ["petal_yellow"])): x = .28 + (k % 2) * .7; y = -.78 + (k // 2) * .4; m.cyl((x, y, ZC), (x, y, ZC + .08), .16, .2, "bamboo", 12); heap(m, x, y, ZC + .04, .17, cs, 12, .062)
+    [(m.cyl((-1.3 + k * .33, .88, 1.02), (-1.3 + k * .33, .88, 1.38), .11, .11, "glass", 10), heap(m, -1.3 + k * .33, .88, 1.04, .075, [PET[k % 6]], 9, .045), heap(m, -1.3 + k * .33, .88, 1.2, .075, [PET[k % 6]], 8, .045)) for k in range(9)]
+@kind("sell_sweets")      # Khmer sweets in big bowls
+def _(m):
+    for k in range(10):
+        x, y = -1.3 + (k % 5) * .65, -.78 + (k // 5) * .42; c = ("petal_pink", "leaf_light", "petal_yellow", "petal_purple", "petal_white", "petal_orange", "petal_red", "petal_white", "leaf", "rice_ripe")[k]; m.cyl((x, y, ZC), (x, y, ZC + .13), .15, .2, ("metal", "pot_white")[k % 2], 14); m.cyl((x, y, ZC + .11), (x, y, ZC + .125), .185, .185, c, 12); heap(m, x, y, ZC + .09, .13, [c, "petal_white"] if k % 3 else [c], 9, .04); m.cyl((x + .06, y, ZC + .15), (x + .19, y - .04, ZC + .34), .011, .011, "metal", 4)
+    for k in range(6): x = -1.25 + k * .5; m.cyl((x, .88, 1.02), (x, .88, 1.05), .2, .2, "gold", 14); [m.box((x - .09 + .09 * (q % 3), .82 + .1 * (q // 3), 1.09), (.075, .08, .07), [PET[k % 6], "leaf_light"][q % 2]) for q in range(6)]; [m.box((x - .045 + .09 * (q % 2), .87, 1.155), (.07, .07, .06), PET[(k + 2) % 6]) for q in range(2)]
+@kind("sell_fruit")      # fruit in hills, durian, bananas, cut watermelon
+def _(m):
+    for k, (c, s) in enumerate(((["petal_orange", "petal_yellow"], .075), (["petal_pink"], .085), (["petal_red", "petal_orange"], .05), (["leaf_light"], .08))): x = -1.25 + k * .62; m.box((x, -.56, ZC + .05), (.56, .68, .1), "bamboo"); heap(m, x, -.56, ZC + .06, .26, c, 22, s)
+    for x, y in ((1.15, -.78), (1.4, -.5), (1.12, -.4)): m.ball((x, y, ZC + .13), (.14, .16, .13), "leaf_light", 9, 7); [m.cyl((x + .13 * math.cos(a) * math.cos(b), y + .15 * math.sin(a) * math.cos(b), ZC + .13 + .12 * math.sin(b)), (x + .18 * math.cos(a) * math.cos(b), y + .2 * math.sin(a) * math.cos(b), ZC + .13 + .17 * math.sin(b)), .022, .002, "rice_ripe", 4) for a in [q * .9 for q in range(7)] for b in (0, .6, 1.1)]
+    for k in range(6): x = -1.3 + k * .36; m.ball((x, .88, 1.12), (.17, .1, .1), ("leaf", "petal_red")[k % 2], 10, 6)
+    for x in (-1.2, -.5, .5, 1.2): m.cyl((x, .2, 2.05), (x, .2, 2.3), .008, .008, "rope", 4); [m.tube([(x, .2, 2.05), (x + .12 * math.cos(a), .2 + .12 * math.sin(a), 1.95), (x + .14 * math.cos(a), .2 + .14 * math.sin(a), 1.78)], .026, "skin_banana", .6, 5) for a in [q * .9 for q in range(7)]]
+@kind("sell_insects")      # fried crickets, spiders and worms
+def _(m):
+    for k in range(6):
+        x, y = -1.1 + (k % 3) * 1.08, -.78 + (k // 3) * .42; m.cyl((x, y, ZC), (x, y, ZC + .05), .3, .36, "metal", 16); c = (["fur_brown", "wood_dark"], ["black", "fur_brown"], ["rice_ripe", "fur_brown"], ["petal_orange", "fur_brown"], ["wood_dark"], ["fur_brown", "petal_yellow"])[k]
+        for q in range(34): r = .28 * math.sqrt(q / 34); a = q * 2.4; m.ball((x + r * math.cos(a), y + r * math.sin(a), ZC + .07 + (.28 - r) * .5), (.05, .019, .019) if k != 4 else (.028, .028, .022), c[q % len(c)], 5, 3)
+        if k == 4:
+            for q in range(6): px, py = x + .17 * math.cos(q), y + .15 * math.sin(q); m.ball((px, py, ZC + .2), (.05, .06, .035), "black", 7, 5); [m.tube([(px, py, ZC + .2), (px + .08 * math.cos(b), py + .08 * math.sin(b), ZC + .25), (px + .12 * math.cos(b), py + .12 * math.sin(b), ZC + .17)], .008, "black", .6, 4) for b in [w * pi / 4 for w in range(8)]]
+        heap(m, x + .2, y - .2, ZC + .05, .05, ["petal_red", "leaf_light"], 4, .025)
+    [m.cyl((-1.3 + k * .3, .88, 1.02), (-1.3 + k * .3, .88, 1.2), .05, .1, "petal_white", 8) for k in range(9)]; [m.ball((-1.3 + k * .3, .88, 1.22), (.08, .08, .05), ("fur_brown", "rice_ripe")[k % 2], 7, 4) for k in range(9)]
+@kind("sell_icecream")      # glass box with ice cream, a big cone on top
+def _(m):
+    m.box((-.3, -.58, ZC + .14), (2.3, .66, .28), "petal_white"); m.box((-.3, -.92, ZC + .14), (2.3, .02, .16), "petal_pink")
+    for k in range(12): x, y = -1.25 + (k % 6) * .38, -.72 + (k // 6) * .3; c = ("petal_pink", "petal_yellow", "wood_dark", "leaf_light", "petal_purple", "petal_orange", "petal_white", "petal_blue", "petal_red", "fur_cream", "petal_pink", "leaf_light")[k]; m.box((x, y, ZC + .285), (.32, .26, .02), "metal"); [m.ball((x + U(-.08, .08), y + U(-.06, .06), ZC + .31), (.09, .08, .05), c, 7, 5) for _ in range(3)]
+    for k in range(5): x = 1.02 + (k % 3) * .2; y = -.8 + (k // 3) * .25; m.cyl((x, y, ZC), (x, y, ZC + .18), .008, .055, "rice_ripe", 8); m.ball((x, y, ZC + .22), (.065,) * 3, PET[k], 8, 6)
+    m.cyl((1.25, .55, 1.0), (1.25, .55, 1.72), .03, .25, "rice_ripe", 12); m.ball((1.25, .55, 1.82), (.28, .28, .22), "petal_pink", 12, 8); m.ball((1.25, .55, 2.04), (.2, .2, .17), "petal_white", 11, 7); m.ball((1.25, .55, 2.2), (.06,) * 3, "petal_red", 7, 5); [m.cyl((-1.3 + k * .24, .88, 1.02), (-1.3 + k * .24, .88, 1.34), .07, .07, [PET[k % 6], "petal_white"][k % 2], 8) for k in range(9)]
+def tee(m, x, y, z, c, mark, s=1):
+    m.box((x, y, z - .2 * s), (.34 * s, .03, .42 * s), c); [m.box((x + e * .22 * s, y, z - .08 * s), (.17 * s, .03, .15 * s), c, (0, e * .55, 0)) for e in (-1, 1)]; m.ball((x, y - .018, z - .17 * s), (.08 * s, .008, .08 * s), mark, 8, 5); m.cyl((x, y, z + .01), (x, y, z + .1), .006, .006, "metal", 4)
+@kind("sell_shirts")      # T-shirts on rails and in piles
+def _(m):
+    m.cyl((-1.55, .3, 2.12), (1.55, .3, 2.12), .016, .016, "metal", 6); [tee(m, -1.32 + k * .53, .3, 2.0, ("petal_red", "petal_white", "petal_blue", "petal_yellow", "black", "petal_pink")[k], ("petal_yellow", "petal_red", "petal_white", "petal_purple", "gold", "petal_white")[k]) for k in range(6)]; [tee(m, -1.3 + k * .52, 1.0, 1.86, ("leaf_light", "petal_orange", "petal_purple", "petal_white", "petal_red", "petal_blue")[k], "petal_white" if k != 3 else "petal_blue") for k in range(6)]
+    for k in range(7): x = -1.3 + k * .43; [m.box((x, -.56 + U(-.01, .01), ZC + .03 + q * .055), (.36, .46, .05), PET[(k + q * 2) % 6]) for q in range(3 + k % 3)]
+@kind("sell_shoes")      # shoes on steps
+def _(m):
+    for r in range(3):
+        m.box((0, -.78 + r * .3, ZC + .05 + r * .14), (3.1, .3, .1), "petal_white"); m.box((0, -.64 + r * .3, ZC + r * .07), (3.1, .02, .14 * r + .02), "petal_white")
+        for k in range(9): x = -1.38 + k * .345; c = PET[(k + r * 2) % 6]; z = ZC + .1 + r * .14; [(m.box((x + e * .065, -.79 + r * .3, z + .012), (.095, .25, .025), "petal_white"), m.ball((x + e * .065, -.85 + r * .3, z + .05), (.045, .09, .04), c, 7, 5), m.ball((x + e * .065, -.71 + r * .3, z + .07), (.042, .05, .055), c, 7, 5)) for e in (-1, 1)]
+    [m.box((-1.3 + (k % 7) * .43, .9, 1.1 + .17 * (k // 7)), (.36, .26, .15), ("petal_orange", "petal_blue", "petal_white", "petal_red")[(k + k // 7) % 4]) for k in range(20)]
+@kind("sell_toys")      # soft toys, windmills and balloons
+def _(m):
+    for k in range(8): plush(m, -1.35 + k * .385, -.5, ZC, ("petal_pink", "fur_brown", "petal_yellow", "petal_blue", "petal_white", "petal_purple", "fur_grey", "petal_orange")[k], .95, ("long", "round")[k % 2])
+    for k in range(7): plush(m, -1.25 + k * .42, .88, 1.02, ("petal_yellow", "petal_pink", "fur_brown", "petal_orange", "leaf_light", "petal_white", "petal_blue")[k], 1.25, ("round", "long")[k % 2])
+    for k in range(6): x = -1.4 + k * .56; m.cyl((x, -.88, ZC), (x, -.88, ZC + .42), .008, .008, "bamboo", 4); [flat_(m, [(x, -.9, ZC + .42), (x + .11 * math.cos(a), -.9, ZC + .42 + .11 * math.sin(a)), (x + .1 * math.cos(a + .8), -.93, ZC + .42 + .1 * math.sin(a + .8))], PET[(k + q) % 6]) for q, a in enumerate([w * pi / 3 for w in range(6)])]
+    for k in range(13): a, r = k * 2.4, .1 + .09 * math.sqrt(k); p = (1.55 + r * math.cos(a), .1 + r * math.sin(a), 3.0 + .33 * (k % 3) + .12 * math.sin(k)); m.cyl((1.55, .1, 2.0), p, .004, .004, "petal_white", 3); m.ball(p, (.16, .16, .2), PET[k % 6], 9, 7)
+@kind("sell_phones")      # phone cases, headphones, small lights
+def _(m):
+    for r in range(4): [(m.box((-1.38 + k * .25, 1.0, 1.2 + r * .25), (.13, .02, .21), PET[(k * 2 + r) % 6]), m.cyl((-1.42 + k * .25, .985, 1.27 + r * .25), (-1.42 + k * .25, .98, 1.27 + r * .25), .016, .016, "black", 6)) for k in range(12)]
+    m.box((0, -.58, ZC + .1), (3.1, .66, .2), "petal_white"); m.box((0, -.58, ZC + .215), (3.1, .66, .02), "glass")
+    for k in range(13): m.box((-1.4 + k * .233, -.72, ZC + .24), (.12, .22, .022), ("black", "petal_pink", "petal_blue", "petal_white")[k % 4]); m.box((-1.4 + k * .233, -.72, ZC + .253), (.1, .19, .005), "screen" if k % 2 else "neon_sky")
+    for k in range(5): x = -1.25 + k * .62; m.tube([(x - .09, -.42, ZC + .27), (x - .08, -.42, ZC + .42), (x, -.42, ZC + .47), (x + .08, -.42, ZC + .42), (x + .09, -.42, ZC + .27)], .014, PET[k], 1, 5); [m.ball((x + e * .09, -.42, ZC + .28), (.03, .045, .055), PET[k], 7, 5) for e in (-1, 1)]
+    line_(m, [(-1.5, .97, 2.12), (1.5, .97, 2.12)], "neon_violet", .022)
+def krama(m, x, y, z, w, h, c):      # the checked cotton scarf of Cambodia
+    m.box((x, y, z - h / 2), (w, .012, h), "petal_white"); n = 4; [m.box((x - w / 2 + (k + .5) * w / n, y - .008, z - h / 2), (w / n * .5, .004, h), c) for k in range(n)]; q = max(3, round(h / (w / n))); [m.box((x, y - .011, z - (k + .5) * h / q), (w, .004, h / q * .5), c) for k in range(q)]; [m.cyl((x - w / 2 + .02 + k * w / 7, y, z - h), (x - w / 2 + .02 + k * w / 7, y, z - h - .05), .006, .006, c, 3) for k in range(7)]
+@kind("sell_krama")      # kramas, silver bowls and small statues
+def _(m):
+    m.cyl((-1.55, .3, 2.14), (1.55, .3, 2.14), .016, .016, "bamboo", 6); [krama(m, -1.3 + k * .435, .3, 2.13, .34, .62, ("petal_red", "petal_blue", "petal_purple", "leaf", "petal_orange", "petal_red", "petal_blue")[k]) for k in range(7)]
+    for k in range(5): x = -1.35 + k * .3; [m.box((x, -.7, ZC + .03 + q * .055), (.25, .36, .05), ("petal_red", "petal_white", "petal_blue", "petal_purple")[(k + q) % 4]) for q in range(4)]
+    for k in range(4): x = .25 + k * .33; m.cyl((x, -.78, ZC), (x, -.78, ZC + .09), .06, .12, ("metal", "gold")[k % 2], 12); m.ball((x, -.78, ZC + .1), (.11, .11, .05), ("metal", "gold")[k % 2], 10, 5); m.cyl((x, -.78, ZC + .14), (x, -.78, ZC + .22), .02, .003, "gold", 6)
+    for x in (.35, .95): m.ball((x, -.42, ZC + .15), (.13, .09, .1), "wood_dark", 9, 6); m.ball((x - .13, -.42, ZC + .2), (.07, .06, .07), "wood_dark", 8, 6); m.tube([(x - .18, -.42, ZC + .2), (x - .25, -.42, ZC + .12), (x - .28, -.42, ZC + .18)], .02, "wood_dark", .6, 5); [m.cyl((x + a, -.42 + b, ZC), (x + a, -.42 + b, ZC + .12), .03, .03, "wood_dark", 6) for a in (-.07, .08) for b in (-.05, .05)]; m.box((x, -.42, ZC + .24), (.13, .15, .03), "petal_red")
+    m.box((0, .88, 1.05), (1.5, .3, .06), "stone"); [(m.cyl((x, .88, 1.08), (x, .88, 1.08 + h * .55), r, r * .9, "stone", 10), m.cyl((x, .88, 1.08 + h * .55), (x, .88, 1.08 + h), r * .95, .01, "stone", 10)) for x, h, r in ((0, .62, .12), (-.3, .42, .09), (.3, .42, .09), (-.58, .32, .07), (.58, .32, .07))]
+@kind("sell_bags")      # bags, hats and sunglasses
+def _(m):
+    m.cyl((-1.55, .3, 2.14), (1.55, .3, 2.14), .016, .016, "metal", 6); [(m.box((x, .3, 1.72), (.3, .13, .25), c), m.box((x, .225, 1.78), (.31, .02, .11), c2), m.tube([(x - .1, .3, 1.84), (x - .07, .3, 2.06), (x, .3, 2.13), (x + .07, .3, 2.06), (x + .1, .3, 1.84)], .011, c2, 1, 4), m.ball((x, .21, 1.75), (.02, .01, .02), "gold", 6, 4)) for x, c, c2 in [(-1.3 + k * .43, PET[k % 6], ("wood_dark", "petal_white")[k % 2]) for k in range(7)]]
+    for k in range(6): x = -1.3 + k * .52; c = ("rice_ripe", "petal_pink", "petal_white", "petal_blue", "straw", "petal_red")[k]; m.cyl((x, -.44, ZC), (x, -.44, ZC + .02), .2, .2, c, 16); m.ball((x, -.44, ZC + .05), (.11, .11, .11), c, 11, 7); m.cyl((x, -.44, ZC + .02), (x, -.44, ZC + .05), .115, .113, ("petal_red", "petal_white")[k % 2], 12)
+    for k in range(9): x = -1.4 + k * .35; [m.ball((x + e * .055, -.83, ZC + .05), (.045, .012, .035), ("black", "petal_purple", "petal_orange")[k % 3], 8, 5) for e in (-1, 1)]; m.box((x, -.83, ZC + .06), (.05, .012, .012), "gold")
+    [(m.box((-1.25 + k * .5, .88, 1.2), (.38, .22, .36), PET[(k + 3) % 6]), m.box((-1.25 + k * .5, .76, 1.13), (.28, .03, .18), "petal_white")) for k in range(6)]
+@kind("sell_flowers")      # flowers in buckets, jasmine chains
+def _(m):
+    for k in range(6): x = -1.3 + k * .52; m.cyl((x, -.56, ZC), (x, -.56, ZC + .2), .11, .15, ("pot_blue", "metal", "pot_white")[k % 3], 11); cloud(m, [(x + r * math.cos(a), -.56 + r * math.sin(a), ZC + .42 - r * .6) for r, n in ((0, 1), (.15, 6)) for a in [q * 2 * pi / n for q in range(n)]], PET[k], .085, .4)
+    for k in range(12): x = -1.45 + k * .26; [m.ball((x, .3, 2.1 - q * .075), (.028, .028, .034), ("petal_white", "petal_white", "petal_yellow", "petal_white", "petal_white", "petal_white", "petal_red")[q], 6, 4) for q in range(7)]
+    m.cyl((-1.55, .3, 2.14), (1.55, .3, 2.14), .012, .012, "bamboo", 5); [(m.cyl((-1.2 + k * .6, .88, 1.02), (-1.2 + k * .6, .88, 1.3), .03, .14, ("petal_pink", "petal_white")[k % 2], 9), cloud(m, [(-1.2 + k * .6 + .1 * math.cos(a), .88 + .1 * math.sin(a), 1.36) for a in range(6)], PET[(k + 2) % 6], .07, .3)) for k in range(5)]
+@kind("sell_corn")      # grilled corn, bananas and eggs
+def _(m):
+    m.box((-.3, -.6, ZC + .08), (2.1, .5, .16), "black"); m.box((-.3, -.6, ZC + .155), (2.0, .4, .02), "lantern_red"); [m.box((-.3, -.8 + k * .1, ZC + .18), (2.0, .012, .012), "metal") for k in range(5)]
+    for k in range(8): x = -1.2 + k * .17; m.cyl((x, -.84, ZC + .225), (x, -.44, ZC + .225), .034, .046, ("petal_yellow", "rice_ripe")[k % 2], 8); [m.ball((x + U(-.02, .02), -.8 + q * .08, ZC + .262), (.016, .02, .008), "wood_dark", 5, 3) for q in range(5)]; m.cyl((x, -.44, ZC + .225), (x, -.28, ZC + .24), .035, .01, "leaf_light", 6)
+    for k in range(5): x = .28 + k * .1; m.ball((x, -.62, ZC + .225), (.038, .17, .036), ("skin_banana", "fur_brown")[k % 2], 7, 6)
+    tray(m, 1.15, -.6, ZC, .6, .62, "bamboo"); heap(m, 1.15, -.6, ZC + .03, .25, ["petal_white", "fur_cream"], 18, .055, 1.15); [(m.cyl((-1.3 + k * .2, .82, 1.06), (-1.3 + k * .2, 1.0, 1.06), .038, .05, "petal_yellow", 7), flat_(m, [(-1.35 + k * .2, .95, 1.05), (-1.25 + k * .2, .95, 1.05), (-1.3 + k * .2, .98, 1.3)], "leaf_light")) for k in range(14)]
+@kind("sell_bread")      # bread with meat: num pang
+def _(m):
+    m.box((-.55, -.5, ZC + .02), (1.8, .6, .04), "petal_red"); [m.cyl((x, y, ZC), (x, y, ZC + .55), .014, .014, "metal", 5) for x in (-1.43, .33) for y in (-.79, -.21)]; m.box((-.55, -.5, ZC + .56), (1.84, .64, .03), "petal_red"); m.box((-.55, -.5, ZC + .29), (1.78, .56, .015), "glass")
+    for k in range(14): x, z = -1.3 + (k % 7) * .25, ZC + (.09 if k < 7 else .36); m.ball((x, -.5, z), (.07, .22, .055), ("petal_orange", "fur_brown", "rice_ripe")[k % 3], 8, 7); [m.box((x, -.6 + q * .1, z + .052), (.07, .014, .008), "fur_cream", (0, 0, .5)) for q in range(3)]
+    for k in range(4): x = .6 + (k % 2) * .5; y = -.75 + (k // 2) * .4; m.cyl((x, y, ZC), (x, y, ZC + .07), .15, .19, "metal", 12); heap(m, x, y, ZC + .03, .14, (["leaf_light"], ["petal_orange"], ["petal_red", "petal_pink"], ["petal_white"])[k], 11, .05)
+    for x in (-1.1, -.3, .5, 1.2): m.cyl((x, .88, 1.02), (x, .88, 1.22), .15, .2, "bamboo", 12); [m.cyl((x + .09 * math.cos(a), .88 + .07 * math.sin(a), 1.1), (x + .15 * math.cos(a), .88 + .1 * math.sin(a), 1.55), .038, .03, "petal_orange", 6) for a in range(7)]
+@kind("sell_fried")      # balls, rolls and sausages on sticks
+def _(m):
+    for x in (-1.1, -.35): m.box((x, -.6, ZC + .1), (.66, .56, .2), "metal"); m.box((x, -.6, ZC + .205), (.58, .48, .01), "petal_yellow"); heap(m, x, -.6, ZC + .19, .2, ["petal_orange", "rice_ripe"], 15, .05); m.cyl((x, -.85, ZC + .22), (x, -1.15, ZC + .36), .014, .014, "black", 5)
+    for k in range(18): x, y = .15 + (k % 9) * .155, -.85 + (k // 9) * .36; m.cyl((x, y, ZC + .02), (x, y + .03, ZC + .36), .008, .008, "bamboo", 4); c = ("petal_orange", "petal_white", "petal_red", "fur_brown")[(k // 3) % 4]; [m.ball((x, y + .008 * q, ZC + .12 + q * .075), (.042, .042, .038), c, 7, 5) for q in range(3)] if k // 3 % 2 == 0 else m.cyl((x, y, ZC + .09), (x, y + .02, ZC + .3), .03, .03, c, 7)
+    m.box((.77, -.67, ZC + .02), (1.5, .62, .05), "wood_dark"); [bottle(m, -1.4 + k * .14, .86, 1.02, ("petal_red", "petal_yellow", "petal_orange")[k % 3]) for k in range(6)]; [m.cyl((-.2 + k * .28, .88, 1.02), (-.2 + k * .28, .88, 1.16), .09, .12, ("petal_white", "petal_red")[k % 2], 9) for k in range(6)]
+@kind("sell_milktea")      # cold milk tea, one giant cup on the counter
+def _(m):
+    for k in range(14): x, y = -1.4 + (k % 7) * .2, -.82 + (k // 7) * .24; c = ("fur_cream", "petal_pink", "fur_brown", "leaf_light", "petal_purple")[k % 5]; cup(m, x, y, ZC, c, .21, .055, "petal_purple"); [m.ball((x + .03 * math.cos(q * 1.3), y - .045 + .02 * (q % 2), ZC + .02 + .012 * q), (.013,) * 3, "black", 4, 3) for q in range(5)]
+    m.cyl((.95, -.5, ZC), (.95, -.5, ZC + .78), .2, .29, "fur_cream", 16); m.cyl((.95, -.5, ZC + .78), (.95, -.5, ZC + .83), .31, .31, "petal_white", 16); m.cyl((.95, -.5, ZC + .8), (1.05, -.5, ZC + 1.2), .035, .035, "petal_pink", 8); [m.ball((.95 + .205 * math.cos(a) * (1 + z * .25), -.5 + .205 * math.sin(a) * (1 + z * .25), ZC + .05 + z), (.045, .045, .045), "black", 6, 5) for a in [q * .7 for q in range(9)] for z in (0, .1, .2)]; [m.ball((.95 + e * .1, -.765, ZC + .5), (.022, .012, .03), "black", 6, 5) for e in (-1, 1)]; m.tube([(.89, -.765, ZC + .43), (.95, -.775, ZC + .4), (1.01, -.765, ZC + .43)], .01, "petal_red", 1, 5)
+    for k in range(4): x = -1.2 + k * .42; m.cyl((x, .86, 1.02), (x, .86, 1.5), .15, .15, ("metal", "petal_white")[k % 2], 12); m.cyl((x, .72, 1.1), (x, .66, 1.1), .018, .018, "black", 5)
+    m.box((.95, .95, 1.55), (1.0, .03, .75), "board"); [m.box((.95 + U(-.1, .1), .93, 1.82 - q * .11), (.6, .01, .03), PET[q % 6]) for q in range(6)]
+@kind("sell_darts")      # game: break the balloons and win a toy
+def _(m):
+    m.box((0, 1.0, 1.55), (3.1, .04, 1.25), "petal_blue"); [m.ball((-1.35 + (k % 10) * .3, .93, 1.07 + (k // 10) * .31), (.11, .1, .13), PET[(k * 7 + k // 10) % 6], 8, 6) for k in range(40)]
+    [plush(m, -1.3 + k * .87, -.45, ZC, ("petal_pink", "petal_yellow", "fur_brown", "petal_blue")[k], 1.5, ("long", "round")[k % 2]) for k in range(4)]; [(m.cyl((-.95 + k * .2, -.85, ZC + .02), (-.95 + k * .2, -.68, ZC + .03), .009, .004, "metal", 5), m.cyl((-.95 + k * .2, -.93, ZC + .02), (-.95 + k * .2, -.85, ZC + .02), .024, .008, PET[k % 6], 4)) for k in range(10)]
+    [plush(m, -1.2 + k * .8, .2, 1.78, ("fur_grey", "petal_orange", "petal_purple", "petal_white")[k], .8, ("round", "long")[k % 2]) for k in range(4)]; m.cyl((-1.6, .2, 1.77), (1.6, .2, 1.77), .018, .018, "bamboo", 5)
+@kind("sell_rings")      # game: throw rings on bottles
+def _(m):
+    m.box((0, .35, .55), (3.0, 1.0, .1), "petal_yellow"); [(bottle(m, -1.3 + (k % 9) * .325, 0 + (k // 9) * .23, .6, PET[(k + k // 9) % 6], .28)) for k in range(36)]; [m.tube([(x + .07 * math.cos(a), y + .07 * math.sin(a), z) for a in [q * pi / 5 for q in range(11)]], .011, c, 1, 5) for x, y, z, c in ((-.65, 0, .78, "petal_red"), (.33, .46, .78, "petal_blue"), (.98, .23, .78, "petal_white"), (-.9, -.6, ZC + .02, "petal_red"), (-.7, -.65, ZC + .02, "petal_blue"), (-.5, -.58, ZC + .02, "petal_yellow"))]
+    [plush(m, .3 + k * .45, -.5, ZC, ("petal_white", "petal_pink", "petal_orange")[k], 1.1, "long" if k == 1 else "round") for k in range(3)]; [plush(m, -1.25 + k * .5, .92, 1.5, PET[k], .95, ("long", "round")[k % 2]) for k in range(6)]; m.box((0, .95, 1.48), (3.1, .26, .04), "wood_pale")
+
+# ---------- big things of the night market ----------
+@kind("night_gate")      # the great gate, 11 m wide and 8 m high: nagas, Khmer patterns in light, three roofs
+def _(m):
+    for e in (-1, 1):
+        x = e * 4.5; m.box((x, 0, .3), (1.7, 1.5, .6), "stone"); m.box((x, 0, .68), (1.5, 1.3, .16), "gold"); m.cyl((x, 0, .76), (x, 0, 5.0), .46, .42, "petal_red", 14); [m.cyl((x, 0, z), (x, 0, z + .16), .54, .54, "gold", 14) for z in (.95, 2.9, 4.7)]
+        for z in (1.8, 3.8): phka(m, x, z, .32, "neon_gold", "neon_rose", -.47, 7, .018)
+        m.cyl((x, 0, 5.0), (x, 0, 5.2), .5, .8, "gold", 12)
+        for w, z, h in ((2.6, 5.5, .8), (1.7, 6.1, .8), (.95, 6.7, .9)):
+            q = [(-w / 2, -w * .4), (w / 2, -w * .4), (w / 2, w * .4), (-w / 2, w * .4)]; t = [(a * .4, b * .4) for a, b in q]; [flat_(m, [(x + q[k][0], q[k][1], z), (x + q[(k + 1) % 4][0], q[(k + 1) % 4][1], z), (x + t[(k + 1) % 4][0], t[(k + 1) % 4][1], z + h), (x + t[k][0], t[k][1], z + h)], "roof_tile") for k in range(4)]; outline(m, [(x - w / 2, -w * .4 - .03, z), (x + w / 2, -w * .4 - .03, z)], "neon_gold", .22, .045); [m.tube([(x + a, b, z), (x + a * 1.15, b * 1.15, z + .12), (x + a * 1.2, b * 1.2, z + .4)], .05, "gold", .3, 5) for a, b in q]
+        m.cyl((x, 0, 7.5), (x, 0, 8.5), .1, .01, "gold", 8); m.ball((x, 0, 7.6), (.14, .14, .14), "neon_gold", 8, 6)
+    m.box((0, 0, 5.1), (9.0, .6, .5), "petal_red"); m.box((0, 0, 5.38), (9.2, .74, .1), "gold"); m.box((0, 0, 4.82), (9.0, .68, .08), "gold"); [m.box((0, e * .31, 5.1), (8.0, .02, .34), "leaf_gold") for e in (-1, 1)]
+    q = 3.6; [flat_(m, [(-q, e * 1.0, 5.45), (q, e * 1.0, 5.45), (q * .55, 0, 6.7), (-q * .55, 0, 6.7)], "roof_tile") for e in (-1, 1)]; [flat_(m, [(e * q, -1, 5.45), (e * q, 1, 5.45), (e * q * .55, 0, 6.7)], "gold") for e in (-1, 1)]; outline(m, [(-q, -1.03, 5.45), (q, -1.03, 5.45)], "neon_milk", .24, .05); outline(m, [(-q * .55, -.05, 6.74), (q * .55, -.05, 6.74)], "neon_gold", .22, .05)
+    crown(m, 0, 6.6, 2.8, 1.2, 11); phka(m, 0, 7.05, .36, "neon_rose", "neon_gold", -.08)
+    for e in (-1, 1): line_(m, [(e * 4.0, -.3, 4.72), (e * 3.3, -.3, 4.2), (e * 2.4, -.3, 4.45), (e * 1.6, -.3, 4.72)], "neon_jade", .03); curl(m, e * 3.5, 4.35, .32, pi / 2, e, "neon_rose"); [m.ball((e * (3.8 - k * .4), 0, 4.3), (.16, .16, .2), ("lantern_red", "lantern_gold")[k % 2], 9, 7) for k in range(3)]
+@kind("night_stage")      # show stage, 7 m wide: metal frame, screen, lamps, drums, loudspeakers
+def _(m):
+    m.box((0, 0, .4), (7.0, 3.8, .8), "black"); m.box((0, 0, .82), (7.1, 3.9, .05), "wood_dark"); line_(m, [(-3.5, -1.96, .7), (3.5, -1.96, .7)], "neon_rose", .03); line_(m, [(-3.5, -1.96, .2), (3.5, -1.96, .2)], "neon_sky", .03); [m.box((2.4, -2.1 - k * .28, .32 - k * .15), (1.2, .3, .64 - k * .3), "metal") for k in range(2)]
+    T = lambda a, b: ([m.cyl(tuple(Vector(a) + Vector(d)), tuple(Vector(b) + Vector(d)), .028, .028, "metal", 5) for d in ((.12, .12, 0), (-.12, .12, 0), (.12, -.12, 0), (-.12, -.12, 0))])
+    for x in (-3.4, 3.4): T((x, -1.7, 0), (x, -1.7, 5.2)); T((x, 1.7, 0), (x, 1.7, 5.2)); [m.cyl((x - .12, -1.82, .3 + k * .5), (x + .12, -1.82, .8 + k * .5), .016, .016, "metal", 4) for k in range(9)]
+    for y in (-1.7, 1.7): [m.cyl((-3.5, y + a, 5.2 + b), (3.5, y + a, 5.2 + b), .028, .028, "metal", 5) for a in (-.12, .12) for b in (-.12, .12)]; [m.cyl((-3.4 + k * .4, y - .12, 5.08), (-3.2 + k * .4, y - .12, 5.32), .014, .014, "metal", 4) for k in range(17)]
+    m.box((0, 0, 5.38), (7.4, 4.2, .08), "black"); n = 28; [m.box((-3.3 + 6.6 * (k + .5) / n, 1.62 + .05 * (k % 2), 2.95), (6.6 / n, .05, 4.2), ("petal_purple", "petal_red")[k % 2]) for k in range(n)]
+    m.box((0, 1.5, 3.05), (4.4, .08, 2.3), "black"); m.box((0, 1.45, 3.05), (4.2, .02, 2.1), "lit_red" if "lit_red" in MATS else "petal_red"); phka(m, 0, 3.05, .8, "neon_gold", "neon_milk", 1.40, 11, .03); [phka(m, e * 1.5, 3.05, .42, "neon_rose", "neon_gold", 1.40, 7, .02) for e in (-1, 1)]
+    for k in range(7): x = -3 + k; m.cyl((x, -1.7, 5.05), (x, -1.55, 4.75), .1, .15, "black", 9); m.cyl((x, -1.56, 4.77), (x, -1.53, 4.71), .135, .135, ("neon_rose", "neon_gold", "neon_sky")[k % 3], 9)
+    for e in (-1, 1): [(m.box((e * 3.0, -1.35, .85 + .42 + k * .84), (.75, .6, .82), "black"), m.cyl((e * 3.0, -1.66, 1.25 + k * .84), (e * 3.0, -1.68, 1.25 + k * .84), .28, .28, "metal", 14), m.cyl((e * 3.0, -1.68, 1.25 + k * .84), (e * 3.0, -1.69, 1.25 + k * .84), .2, .1, "black", 14)) for k in range(2)]
+    m.cyl((-.9, .7, 1.2), (-.9, .2, 1.2), .33, .33, "petal_red", 16); m.cyl((-.9, .19, 1.2), (-.9, .2, 1.2), .31, .31, "petal_white", 16); [m.cyl((x, .5, .85 + h), (x, .5, 1.05 + h), .17, .17, "petal_red", 12) for x, h in ((-1.35, .35), (-.45, .35), (-.1, .2))]; [m.cyl((x, .7, 1.8), (x, .7, 1.81), .22, .22, "gold", 14) for x in (-1.6, .1)]; [m.cyl((x, .7, .85), (x, .7, 1.8), .012, .012, "metal", 4) for x in (-1.6, .1)]
+    m.box((1.4, .5, 1.42), (1.1, .35, .1), "black"); m.box((1.4, .4, 1.475), (1.0, .14, .015), "petal_white"); [m.cyl((1.4 - .4 * e, .5, .85), (1.4 + .4 * e, .5, 1.4), .018, .018, "metal", 5) for e in (-1, 1)]
+@kind("night_wheelbase")      # legs and boarding floor of the big wheel
+def _(m):
+    for y in (-1.15, 1.15): [m.cyl((e * 3.2, y * 1.25, 0), (0, y, 8.5), .15, .12, "petal_white", 10) for e in (-1, 1)]; m.cyl((-1.7, y * 1.13, 3.5), (1.7, y * 1.13, 3.5), .07, .07, "petal_white", 8); [outline(m, [(e * 3.2, y * 1.25 - .17, .3), (0, y - .15, 8.4)], "neon_rose", .5, .05) for e in (-1, 1)]
+    m.cyl((0, -1.4, 8.5), (0, 1.4, 8.5), .2, .2, "gold", 14); m.box((0, 0, .15), (5.4, 3.2, .3), "petal_red"); m.box((0, 0, .31), (5.5, 3.3, .04), "wood_pale"); [m.box((0, -1.75 - k * .25, .1 - k * .03), (1.8, .28, .2 - k * .08), "wood_dark") for k in range(2)]; [(m.cyl((x, -1.6, .3), (x, -1.6, 1.1), .025, .025, "gold", 6)) for x in (-2.6, -1.8, -1.0, 1.0, 1.8, 2.6)]; [m.cyl((a, -1.6, 1.1), (b, -1.6, 1.1), .022, .022, "gold", 6) for a, b in ((-2.6, -1.0), (1.0, 2.6))]
+def bigwheel(m):
+    R_, n = 5.9, 10; C = lambda r, a, y: (r * math.cos(a), y, r * math.sin(a))
+    for y in (-.75, .75):
+        for r, t in ((R_, .07), (R_ * .62, .045)): [m.cyl(C(r, k * pi / 20, y), C(r, (k + 1) * pi / 20, y), t, t, "petal_white", 6) for k in range(40)]
+        for k in range(n): a = k * 2 * pi / n; m.cyl(C(.2, a, y * .9), C(R_, a, y), .04, .04, ("petal_red", "petal_yellow")[k % 2], 6); m.cyl(C(R_ * .62, a, y), C(R_, a + pi / n, y), .022, .022, "petal_white", 4); m.cyl(C(R_ * .62, a + 2 * pi / n, y), C(R_, a + pi / n, y), .022, .022, "petal_white", 4)
+        e = 1 if y > 0 else -1; glows(m, [C(R_, k * 2 * pi / 60, y + e * .09) for k in range(60)], ["neon_gold", "neon_rose", "neon_sky"], .075); [glows(m, [C(1.1 + q * .55, k * 2 * pi / n, y + e * .06) for q in range(8)], [("neon_milk", "neon_gold")[k % 2]], .055) for k in range(n)]
+        m.cyl((0, y, 0), (0, y + e * .1, 0), .6, .5, "gold", 18); phka(m, 0, 0, .9, "neon_rose", "neon_gold", y + e * .14, 11, .03)
+    [m.cyl(C(R_, k * 2 * pi / n, -.75), C(R_, k * 2 * pi / n, .75), .05, .05, "metal", 6) for k in range(n)]
+def cabin(c):
+    def go(m): m.cyl((0, 0, -.12), (0, 0, 0), .05, .05, "metal", 6); m.cyl((0, 0, -.55), (0, 0, -.1), .68, .08, c, 14); glows(m, [(.66 * math.cos(a), .66 * math.sin(a), -.56) for a in [k * pi / 6 for k in range(12)]], ["neon_milk"], .04); [m.cyl((.5 * math.cos(a), .5 * math.sin(a), -1.5), (.58 * math.cos(a), .58 * math.sin(a), -.5), .022, .022, "petal_white", 5) for a in (.78, 2.35, 3.93, 5.5)]; m.cyl((0, 0, -1.85), (0, 0, -1.25), .42, .6, c, 14); m.cyl((0, 0, -1.3), (0, 0, -1.24), .62, .62, "petal_white", 14); m.cyl((0, 0, -1.62), (0, 0, -1.55), .55, .57, "petal_white", 14)
+    return go
+@kind("night_carousel")      # carousel floor, middle and roof (the horses are separate, they turn)
+def _(m):
+    R_ = 3.3; m.cyl((0, 0, 0), (0, 0, .28), R_ + .15, R_ + .1, "petal_red", 30); m.cyl((0, 0, .28), (0, 0, .33), R_, R_, "wood_pale", 30); m.cyl((0, 0, .3), (0, 0, 3.3), .75, .75, "petal_white", 16); [m.box((.77 * math.cos(a), .77 * math.sin(a), 1.8), (.03, .34, 2.2), "gold" if k % 2 else "petal_pink", (0, 0, a)) for k, a in enumerate([q * pi / 6 for q in range(12)])]; glows(m, [((R_ + .16) * math.cos(a), (R_ + .16) * math.sin(a), .16) for a in [k * pi / 18 for k in range(36)]], ["neon_gold"], .045)
+    n = 20
+    for k in range(n): a, b = k * 2 * pi / n, (k + 1) * 2 * pi / n; c = ("petal_red", "petal_white")[k % 2]; P = lambda r, q, z: (r * math.cos(q), r * math.sin(q), z); flat_(m, [P(R_ + .35, a, 3.2), P(R_ + .35, b, 3.2), P(1.5, b, 4.1), P(1.5, a, 4.1)], c); flat_(m, [P(1.5, a, 4.1), P(1.5, b, 4.1), (0, 0, 5.0)], c); flat_(m, [P(R_ + .35, a, 3.25), P(R_ + .35, b, 3.25), P(R_ + .35, b, 2.95), P(R_ + .35, (a + b) / 2, 2.78), P(R_ + .35, a, 2.95)], ("petal_yellow", "petal_pink")[k % 2]); m.ball(P(R_ + .38, a, 3.25), (.065,) * 3, ("neon_gold", "neon_rose")[k % 2], 7, 5); m.ball(P(R_ + .4, (a + b) / 2, 2.84), (.045,) * 3, "neon_milk", 6, 4)
+    m.cyl((0, 0, 5.0), (0, 0, 5.5), .05, .02, "gold", 7); m.ball((0, 0, 5.1), (.16, .16, .16), "gold", 10, 7); flat_(m, [(0, 0, 5.5), (.55, 0, 5.38), (0, 0, 5.22)], "petal_yellow")
+def horse(c, mane):
+    def go(m):
+        m.cyl((0, 0, -1.0), (0, 0, 1.75), .028, .028, "gold", 8); m.ball((0, 0, 0), (.42, .17, .2), c, 12, 8); m.cyl((.3, 0, .06), (.5, 0, .5), .13, .09, c, 9); m.ball((.58, 0, .55), (.19, .085, .095), c, 10, 7); [m.cyl((.5, e * .05, .62), (.49, e * .06, .74), .03, .005, c, 5) for e in (-1, 1)]; [m.ball((.66, e * .075, .58), (.018,) * 3, "black", 5, 4) for e in (-1, 1)]
+        m.tube([(.46, 0, .68), (.34, 0, .52), (.26, 0, .32), (.14, 0, .2)], .055, mane, .8, 6); m.tube([(-.4, 0, .08), (-.58, 0, .1), (-.66, 0, -.14), (-.62, 0, -.32)], .06, mane, .4, 6); m.box((0, 0, .17), (.34, .33, .06), "petal_red"); m.ball((-.13, 0, .24), (.06, .13, .08), "gold", 8, 5); m.tube([(.68, .09, .5), (.3, .17, .3), (.08, .14, .24)], .012, "petal_red", 1, 4); m.tube([(.68, -.09, .5), (.3, -.17, .3), (.08, -.14, .24)], .012, "petal_red", 1, 4)
+        for x, e, k in ((.28, 1, .3), (.28, -1, .12), (-.3, 1, -.3), (-.3, -1, -.1)): m.cyl((x, e * .1, -.1), (x + k, e * .1, -.36), .065, .04, c, 7); m.cyl((x + k, e * .1, -.36), (x + k - .1, e * .1, -.6), .04, .032, c, 7); m.ball((x + k - .1, e * .1, -.62), (.05, .04, .035), "black", 6, 4)
+    return go
+@kind("night_castle")      # bouncy castle, 5 m
+def _(m):
+    m.box((0, 0, .28), (5.0, 4.4, .5), "petal_yellow"); [m.cyl((x, -2.15, .55), (x, 2.15, .55), .25, .25, ("petal_orange", "petal_yellow")[k % 2], 10) for k, x in enumerate([-2.2 + q * .49 for q in range(10)])]
+    for x, y in ((-2.3, -2), (2.3, -2), (-2.3, 2), (2.3, 2)): m.cyl((x, y, .2), (x, y, 2.9), .42, .38, "petal_blue", 14); [m.cyl((x, y, z), (x, y, z + .12), .47, .47, "petal_white", 14) for z in (.9, 1.7, 2.5)]; m.cyl((x, y, 2.9), (x, y, 4.0), .55, .03, "petal_red", 14); m.ball((x, y, 4.02), (.1,) * 3, "neon_gold", 7, 5)
+    [m.cyl((-2.3, 2, .8 + k * .5), (2.3, 2, .8 + k * .5), .26, .26, ("petal_pink", "petal_purple")[k % 2], 10) for k in range(4)]; [[m.cyl((e * 2.35, -2, .8 + k * .5), (e * 2.35, 2, .8 + k * .5), .24, .24, ("petal_pink", "petal_purple")[k % 2], 10) for k in range(2)] for e in (-1, 1)]; m.tube([(-2.3, -2, 2.8), (-1.5, -2, 3.5), (0, -2, 3.85), (1.5, -2, 3.5), (2.3, -2, 2.8)], .28, "leaf_light", 1, 10); m.ball((0, -2.1, 4.0), (.5, .3, .42), "petal_yellow", 12, 8); [m.ball((e * .17, -2.38, 4.08), (.06, .04, .08), "black", 7, 5) for e in (-1, 1)]; m.tube([(-.2, -2.38, 3.9), (0, -2.42, 3.82), (.2, -2.38, 3.9)], .03, "petal_red", 1, 5); m.box((0, -2.6, .12), (2.2, .9, .2), "petal_orange")
+@kind("night_ticket")      # small ticket house
+def _(m):
+    m.box((0, 0, .5), (1.5, 1.2, 1.0), "petal_red"); m.box((0, .55, 1.5), (1.5, .08, 1.1), "petal_red"); [m.box((e * .7, 0, 1.5), (.08, 1.2, 1.1), "petal_yellow") for e in (-1, 1)]; m.box((0, -.62, 1.02), (1.6, .3, .06), "wood_pale"); [m.box((-.6 + k * .24, -.61, .5), (.1, .02, .9), "petal_white") for k in range(6)]
+    n = 8; [flat_(m, [(1.15 * math.cos(a), 1.0 * math.sin(a), 2.05), (1.15 * math.cos(b), 1.0 * math.sin(b), 2.05), (0, 0, 2.9)], ("petal_red", "petal_white")[k % 2]) for k, (a, b) in enumerate([(q * 2 * pi / n, (q + 1) * 2 * pi / n) for q in range(n)])]; glows(m, [(1.15 * math.cos(a), 1.0 * math.sin(a), 2.03) for a in [q * 2 * pi / 16 for q in range(16)]], ["neon_gold", "neon_rose"], .05); m.ball((0, 0, 2.95), (.1,) * 3, "gold", 8, 6); m.ball((0, 0, 1.85), (.09, .09, .11), "lamp", 7, 5)
+@kind("night_truck")      # coffee truck, 4.4 m, sells to -y
+def _(m):
+    c = "coat_mint" if "coat_mint" in MATS else "petal_blue"; m.box((.3, 0, 1.35), (3.5, 1.9, 1.7), c); m.box((.3, 0, .55), (3.5, 1.85, .14), "petal_white"); m.box((.3, 0, 2.24), (3.6, 2.0, .1), "petal_white"); m.box((-1.85, 0, .95), (.9, 1.8, .9), c); m.box((-1.75, 0, 1.65), (.7, 1.7, .6), "glass"); m.box((-1.7, 0, 1.98), (.8, 1.82, .1), c); [(m.ball((-2.31, e * .62, .95), (.05, .15, .15), "lamp", 9, 6)) for e in (-1, 1)]; m.box((-2.33, 0, .6), (.08, 1.8, .16), "metal")
+    for x in (-1.5, 1.3): [(m.cyl((x, e * .78, .38), (x, e * 1.0, .38), .38, .38, "black", 16), m.cyl((x, e * 1.0, .38), (x, e * 1.02, .38), .2, .2, "metal", 12)) for e in (-1, 1)]
+    m.box((.4, -.97, 1.55), (2.3, .05, .85), "lit_cream" if "lit_cream" in MATS else "fur_cream"); m.box((.4, -1.13, 1.1), (2.5, .36, .05), "wood_pale"); stripes(m, [(-.8, -.97, 2.1), (1.6, -.97, 2.1)], [(-.8, -1.75, 1.95), (1.6, -1.75, 1.95)], 10, "petal_red", "petal_white"); valance(m, -.8, 1.6, -1.75, 1.95, 10, "petal_red", "petal_white", .16); [cup(m, -.6 + k * .2, -1.16, 1.12, ("wood_dark", "fur_cream", "fur_brown")[k % 3], .17) for k in range(5)]; m.box((1.05, -1.1, 1.28), (.45, .26, .32), "metal"); glows(m, line(13, (-1.4, -1.03, 2.32), (2.05, -1.03, 2.32)), ["neon_milk", "neon_gold"])
+    m.cyl((.3, 0, 2.3), (.3, 0, 2.85), .26, .36, "petal_white", 14); m.cyl((.3, 0, 2.83), (.3, 0, 2.86), .33, .33, "wood_dark", 14); m.tube([(.64, 0, 2.75), (.86, 0, 2.68), (.84, 0, 2.48), (.6, 0, 2.45)], .05, "petal_white", 1, 6)
+@kind("night_mat")      # a family mat with a low table full of food
+def _(m):
+    m.box((0, 0, .012), (2.3, 1.9, .024), "petal_red"); [m.box((0, y, .026), (2.3, .07, .006), "petal_yellow") for y in (-.82, .82)]; [m.box((x, 0, .027), (.07, 1.9, .006), "petal_yellow") for x in (-1.02, 1.02)]; [m.box((-.75 + k * .3, 0, .0265), (.14, 1.5, .004), "petal_orange") for k in range(6)]
+    m.cyl((0, 0, .24), (0, 0, .28), .46, .46, "wood_pale", 20); [m.cyl((.3 * math.cos(a), .3 * math.sin(a), .02), (.3 * math.cos(a), .3 * math.sin(a), .25), .025, .025, "wood_dark", 5) for a in (.8, 2.4, 3.9, 5.5)]
+    m.cyl((0, 0, .28), (0, 0, .36), .1, .16, "metal", 12); m.cyl((0, 0, .345), (0, 0, .35), .145, .145, "petal_orange", 12); heap(m, 0, 0, .33, .1, ["petal_red", "leaf_light", "petal_white"], 8, .03)
+    for k in range(5): a = k * 1.257 + .3; x, y = .31 * math.cos(a), .31 * math.sin(a); m.cyl((x, y, .28), (x, y, .295), .075, .1, "pot_white", 10); heap(m, x, y, .285, .06, [PET[k], "leaf_light"], 6, .024)
+    [cup(m, .2 * math.cos(a), .2 * math.sin(a), .28, c, .1, .03) for a, c in ((.9, "petal_orange"), (2.9, "petal_pink"), (4.9, "leaf_light"))]; [m.ball((x, y, .07), (.2, .2, .06), c, 9, 5) for x, y, c in ((-.78, .35, "petal_blue"), (.78, -.3, "petal_purple"), (-.2, -.72, "petal_pink"), (.3, .7, "leaf_light"))]; [(m.box((1.35, -.4 + k * .25, .03), (.24, .09, .04), PET[k]), m.box((1.35, -.3 + k * .25, .03), (.24, .09, .04), PET[k])) for k in range(3)]
+@kind("night_totem")      # tall light pillar with a star, for corners
+def _(m):
+    m.box((0, 0, .15), (.9, .9, .3), "stone"); m.box((0, 0, 2.3), (.5, .5, 4.2), "petal_red"); [m.box((0, 0, z), (.6, .6, .1), "gold") for z in (.35, 2.3, 4.4)]
+    for z, c in ((1.0, "neon_rose"), (1.75, "neon_gold"), (3.0, "neon_jade"), (3.75, "neon_rose")): phka(m, 0, z, .2, c, "neon_milk", -.27, 7, .014)
+    [line_(m, [(e * .25, -.26, .4), (e * .25, -.26, 4.3)], "neon_gold", .018) for e in (-1, 1)]; m.cyl((0, 0, 4.4), (0, 0, 4.8), .2, .05, "gold", 10); P = [((.55 if k % 2 == 0 else .23) * math.sin(k * pi / 5), 0, 5.3 + (.55 if k % 2 == 0 else .23) * math.cos(k * pi / 5)) for k in range(11)]; line_(m, P, "neon_gold", .03); m.ball((0, 0, 5.3), (.14, .08, .14), "neon_rose", 9, 6)
+
+# ---------- THE NIGHT MARKET, PART 2: riverside, fun houses, alley, carts ----------
+@kind("night_ghosthouse")      # front of the ghost house, 6 m: crooked planks, a big mouth as the door, eyes that glow
+def _(m):
+    for k in range(20): x = -2.85 + k * .3; h = 3.5 + .5 * math.sin(k * 1.7) + (1.0 - abs(x) * .28); m.box((x, .2, h / 2), (.29, .14, h), ("petal_purple", "black")[k % 2], (0, .02 * math.sin(k * 2.3), 0))
+    m.box((0, 1.4, 1.7), (5.7, 2.3, 3.4), "black"); m.ball((0, .1, 1.35), (1.0, .16, 1.35), "black", 18, 12); m.box((0, .0, .02), (1.5, .9, .05), "petal_red")
+    for e in (-1, 1): [m.cyl((e * (.18 + k * .24), -.03, 2.66 - .16 * k ** 1.3), (e * (.18 + k * .24), -.05, 2.18 - .2 * k), .11, .01, "petal_white", 7) for k in range(4)]; m.ball((e * .95, .05, 3.35), (.46, .12, .36), "petal_white", 14, 9); m.ball((e * .88, -.06, 3.32), (.2, .06, .24), "neon_jade", 12, 8); m.ball((e * .86, -.12, 3.32), (.07, .03, .15), "black", 8, 6); m.tube([(e * .45, -.02, 3.62), (e * 1.0, -.06, 3.92), (e * 1.5, -.02, 3.72)], .07, "black", .6, 6); m.box((e * 2.15, .08, 1.9), (.9, .08, 1.1), "neon_violet"); [m.box((e * 2.15 + a, .03, 1.9), (.06, .05, 1.1), "black") for a in (-.2, .2)]; m.box((e * 2.15, .03, 1.9), (.9, .05, .06), "black"); m.box((e * 2.15, .0, 1.25), (1.1, .3, .07), "wood_dark", (0, e * .09, 0))
+    for x, z, s in ((-2.3, 4.0, 1), (2.45, 4.3, .8), (.1, 4.9, .7)): m.ball((x, -.1, z), (.09 * s, .07 * s, .12 * s), "black", 7, 5); [flat_(m, [(x, -.1, z + .05 * s), (x + e * .22 * s, -.12, z + .2 * s), (x + e * .48 * s, -.1, z + .1 * s), (x + e * .34 * s, -.1, z - .02 * s), (x + e * .2 * s, -.1, z - .1 * s)], "black") for e in (-1, 1)]; [m.ball((x + e * .03 * s, -.17, z + .03 * s), (.014, .01, .014), "neon_ruby", 5, 4) for e in (-1, 1)]
+    for x, s in ((-1.55, 1), (1.62, .85)): m.ball((x, -.55, .55 * s), (.24 * s, .2 * s, .3 * s), "petal_white", 12, 8); m.cyl((x, -.55, .02), (x, -.55, .55 * s), .33 * s, .24 * s, "petal_white", 12); [m.ball((x + e * .08 * s, -.74 * s - .01 + (-.55 + .55 * s), .62 * s), (.035, .025, .055), "black", 6, 5) for e in (-1, 1)]; m.ball((x, -.74 * s + (-.55 + .55 * s), .47 * s), (.045, .02, .06), "black", 6, 5)
+    for x in (-2.6, 2.6): m.cyl((x, -.5, 0), (x, -.5, 1.0), .03, .03, "black", 5); m.ball((x, -.5, 1.15), (.15, .15, .18), "neon_amber", 9, 7); [m.ball((x + e * .05, -.64, 1.18), (.02, .02, .03), "black", 5, 4) for e in (-1, 1)]
+    for e in (-1, 1): [line_(m, [(e * 2.85, .05, 4.1), (e * (2.85 - .8 * math.sin(a)), .03, 4.1 - .8 * math.cos(a))], "petal_white", .008) for k, a in enumerate((0, .5, 1.0, 1.5))]; [line_(m, [(e * (2.85 - r * math.sin(a)), .03, 4.1 - r * math.cos(a)) for a in (0, .5, 1.0, 1.5)], "petal_white", .007) for r in (.25, .5, .75)]
+def arcade_(m, x, y, z, c, n, s=1):
+    b = lambda a, d, k, r=None: m.box((x + a[0] * s, y + a[1] * s, z + a[2] * s), tuple(v * s for v in d), k, r) if r else m.box((x + a[0] * s, y + a[1] * s, z + a[2] * s), tuple(v * s for v in d), k)
+    b((0, .1, .48), (.72, .62, .96), c); b((0, .22, 1.4), (.72, .4, .95), c); b((0, -.02, 1.38), (.6, .06, .5), "black"); b((0, -.055, 1.38), (.54, .02, .44), "screen"); b((0, -.1, 1.0), (.72, .42, .08), "black"); b((0, -.05, 1.78), (.72, .2, .22), n)
+    m.cyl((x - .18 * s, y - .18 * s, z + 1.04 * s), (x - .18 * s, y - .18 * s, z + 1.15 * s), .015 * s, .015 * s, "metal", 5); m.ball((x - .18 * s, y - .18 * s, z + 1.17 * s), (.035 * s,) * 3, "petal_red", 7, 5); [m.cyl((x + (.05 + k * .09) * s, y - .18 * s, z + 1.04 * s), (x + (.05 + k * .09) * s, y - .18 * s, z + 1.06 * s), .03 * s, .03 * s, ("petal_yellow", "petal_red", "leaf_light")[k], 8) for k in range(3)]; b((0, -.215, .5), (.3, .02, .3), "metal"); [b((e * .365, .0, .9), (.015, .2, 1.5), n) for e in (-1, 1)]
+@kind("night_arcadefront")      # front of the game hall, 6 m: neon arrows, glass, machines inside
+def _(m):
+    m.box((0, 2.5, 1.9), (6, .14, 3.8), "petal_purple"); m.box((0, 1.5, 3.8), (6, 2.1, .1), "black"); [m.box((e * 2.97, 1.5, 1.9), (.08, 2.1, 3.8), "petal_purple") for e in (-1, 1)]; line_(m, [(-2.8, 2.4, 2.4), (2.8, 2.4, 2.4)], "neon_sky", .04); m.box((0, .3, 3.3), (6.1, .5, 1.2), "petal_blue"); [m.box((e * 2.85, .2, 1.6), (.3, .6, 3.2), "petal_purple") for e in (-1, 1)]; m.box((0, .9, .06), (5.4, 1.3, .1), "petal_white"); [m.box((-2.45 + (k % 8) * .7, .6 + (k // 8) * .5, .115), (.34, .24, .01), "black") for k in range(16)]; m.box((0, .36, 2.66), (5.5, .1, .1), "neon_rose")
+    for k in range(5): arcade_(m, -2.05 + k * 1.02, 1.0, 0, ("petal_red", "petal_yellow", "petal_blue", "petal_pink", "leaf_light")[k], ("neon_sky", "neon_jade", "neon_rose", "neon_gold", "neon_violet")[k], .95)
+    line_(m, [(-3.0, .02, 2.74), (3.0, .02, 2.74), (3.0, .02, 3.86), (-3.0, .02, 3.86), (-3.0, .02, 2.74)], "neon_sky", .04)
+    for e in (-1, 1): [line_(m, [(e * (2.75 - k * .3), .02, 3.62), (e * (2.5 - k * .3), .02, 3.3), (e * (2.75 - k * .3), .02, 2.98)], ("neon_rose", "neon_gold")[k % 2], .03) for k in range(3)]; line_(m, [(e * 2.85, -.12, .3), (e * 2.85, -.12, 2.6)], "neon_jade", .03)
+    P = [(0, .02, 4.0), (-.3, .02, 4.45), (-.55, .02, 4.3), (-.4, .02, 4.9), (0, .02, 5.15), (.4, .02, 4.9), (.55, .02, 4.3), (.3, .02, 4.45), (0, .02, 4.0)]; line_(m, P, "neon_gold", .035); [m.ball((e * .16, .0, 4.75), (.06, .03, .08), "neon_milk", 7, 5) for e in (-1, 1)]
+@kind("arcade_machine")
+def _(m): arcade_(m, 0, 0, 0, "petal_red", "neon_sky")
+@kind("claw_machine")      # glass box full of soft toys
+def _(m):
+    m.box((0, 0, .45), (1.1, 1.0, .9), "petal_pink"); m.box((0, 0, 2.05), (1.14, 1.04, .26), "petal_pink"); [m.box((a * .53, b * .48, 1.42), (.05, .05, 1.05), "petal_white") for a in (-1, 1) for b in (-1, 1)]; m.box((0, .48, 1.42), (1.0, .02, 1.05), "neon_violet"); [plush(m, -.34 + (k % 4) * .22, -.25 + (k // 4) * .25, .9 + .07 * (k // 4), PET[k % 6], .62, ("round", "long")[k % 2]) for k in range(12)]
+    m.cyl((.1, 0, 1.55), (.1, 0, 1.93), .015, .015, "metal", 5); m.ball((.1, 0, 1.54), (.07, .07, .05), "metal", 8, 5); [m.tube([(.1, 0, 1.53), (.1 + .12 * math.cos(a), .12 * math.sin(a), 1.45), (.1 + .06 * math.cos(a), .06 * math.sin(a), 1.34)], .012, "metal", 1, 4) for a in (0, 2.1, 4.2)]; m.box((.0, -.56, .84), (.7, .16, .06), "petal_yellow"); m.ball((-.15, -.56, .95), (.05,) * 3, "petal_red", 7, 5); m.cyl((.15, -.56, .87), (.15, -.56, .9), .05, .05, "leaf_light", 9); m.box((.25, -.505, .4), (.34, .02, .34), "black"); glows(m, line(8, (-.5, -.54, 2.05), (.5, -.54, 2.05)), ["neon_gold", "neon_rose"], .04)
+@kind("night_tent")      # the fortune teller's round tent with moons and stars
+def _(m):
+    n = 14; R_ = 1.9; P = lambda r, a, z: (r * math.cos(a), 1.3 + r * math.sin(a), z)
+    for k in range(n):
+        a, b = k * 2 * pi / n, (k + 1) * 2 * pi / n; c = ("petal_purple", "petal_blue")[k % 2]; front = abs((a + b) / 2 - 1.5 * pi) < .5
+        if not front: flat_(m, [P(R_, a, 0), P(R_, b, 0), P(R_, b, 2.3), P(R_, a, 2.3)], c)
+        flat_(m, [P(R_ * 1.12, a, 2.25), P(R_ * 1.12, b, 2.25), P(.5, b, 3.5), P(.5, a, 3.5)], c); flat_(m, [P(.5, a, 3.5), P(.5, b, 3.5), (0, 1.3, 4.3)], c); flat_(m, [P(R_ * 1.13, a, 2.28), P(R_ * 1.13, b, 2.28), P(R_ * 1.13, (a + b) / 2, 1.96)], "petal_yellow"); m.ball(P(R_ * 1.14, (a + b) / 2, 1.96), (.045,) * 3, "neon_gold", 6, 4)
+    for e in (-1, 1): m.tube([(e * .15, -.62, 2.25), (e * .6, -.68, 1.7), (e * .85, -.55, 1.0), (e * .95, -.5, .05)], .14, "petal_pink", 1, 8); m.ball((e * .86, -.62, 1.0), (.17, .15, .07), "gold", 9, 6)
+    m.cyl((0, 1.1, 0), (0, 1.1, .72), .5, .42, "petal_red", 16); m.cyl((0, 1.1, .72), (0, 1.1, .75), .52, .52, "petal_yellow", 16); m.cyl((0, 1.1, .75), (0, 1.1, .83), .1, .14, "gold", 10); m.ball((0, 1.1, .99), (.18,) * 3, "neon_sky", 14, 10); m.box((0, 2.9, 1.2), (2.2, .03, 2.2), "petal_blue"); [m.ball((-.8 + k * .33, 2.85, 1.5 + .4 * math.sin(k * 2.1)), (.04, .02, .04), "neon_gold", 5, 4) for k in range(6)]
+    m.ball((0, 1.3, 4.35), (.1,) * 3, "gold", 8, 6); line_(m, [(.26 * math.cos(a), 1.3, 4.75 + .3 * math.sin(a)) for a in [-1.9 + q * 3.8 / 10 for q in range(11)]] + [(-.02 + .17 * math.cos(a), 1.3, 4.75 + .24 * math.sin(a)) for a in [1.7 - q * 3.4 / 8 for q in range(9)]], "neon_gold", .03)
+@kind("night_wings")      # photo wall: stand in the middle and you have wings of light
+def _(m):
+    m.box((0, .1, 1.7), (4.6, .16, 3.4), "black"); [m.box((0, .1, z), (4.8, .24, .12), "gold") for z in (.06, 3.44)]; [m.box((e * 2.34, .1, 1.7), (.14, .24, 3.4), "gold") for e in (-1, 1)]
+    for e in (-1, 1):
+        for r, (n, c) in enumerate(((7, "neon_milk"), (6, "neon_rose"), (4, "neon_gold"))):
+            for k in range(n): a = 1.15 - k * .33; L = (1.55, 1.1, .7)[r] * (1 - .05 * k); x0, z0 = e * .42, 1.45 - k * .05; x1, z1 = x0 + e * L * math.cos(a), z0 + L * math.sin(a); nx, nz = -math.sin(a) * .1 * e, math.cos(a) * .1; line_(m, [(x0, -.0 - .01 * r, z0), (x0 + (x1 - x0) * .55 + nx, -.01 * r, z0 + (z1 - z0) * .55 + nz), (x1, -.01 * r, z1), (x0 + (x1 - x0) * .55 - nx, -.01 * r, z0 + (z1 - z0) * .55 - nz)], c, .02)
+    line_(m, [(.3 * math.cos(a), -.01, 2.85 + .1 * math.sin(a)) for a in [q * pi / 8 for q in range(17)]], "neon_gold", .025); [m.ball((-2.0 + k * .57, .0, 3.15), (.05,) * 3, ("neon_gold", "neon_rose")[k % 2], 6, 4) for k in range(8)]; cloud(m, [(e * (2.0 + U(-.2, .2)), -.15 + U(-.1, .1), .12 + U(0, .4)) for e in (-1, 1) for _ in range(14)], "petal_pink", .1, .6)
+@kind("night_massage")      # a chair for foot massage
+def _(m):
+    m.box((0, .1, .3), (.8, .9, .26), "petal_red"); m.box((0, .55, .78), (.8, .22, .9), "petal_red", (-.35, 0, 0)); [m.box((e * .46, .12, .46), (.16, .9, .2), "wood_dark") for e in (-1, 1)]; m.box((0, .62, 1.12), (.46, .16, .2), "petal_white", (-.35, 0, 0)); m.box((0, -.72, .2), (.55, .45, .3), "petal_red"); m.box((0, -.72, .37), (.5, .4, .05), "petal_white"); m.cyl((.62, -.9, 0), (.62, -.9, .18), .2, .26, "metal", 12); m.cyl((.62, -.9, .14), (.62, -.9, .15), .24, .24, "petal_blue", 12); [m.ball((.62 + .1 * math.cos(a), -.9 + .1 * math.sin(a), .16), (.045, .045, .02), "petal_pink", 6, 4) for a in (0, 2, 4)]
+@kind("night_pavilion")      # open wooden pavilion, 5.4 x 3
+def _(m):
+    m.box((0, 1.3, .07), (5.6, 3.0, .14), "wood_pale"); [m.cyl((x, y, .1), (x, y, 2.7), .07, .07, "wood_dark", 8) for x, y in ((-2.6, -.05), (2.6, -.05), (-2.6, 2.7), (0, 2.7), (2.6, 2.7))]; m.box((0, 2.72, 1.4), (5.3, .06, 2.6), "bamboo"); [m.box((0, 2.68, z), (5.3, .05, .07), "wood_dark") for z in (.9, 1.9)]
+    for y0, z0, y1, z1 in ((-.6, 2.5, 1.3, 3.6), (3.2, 2.5, 1.3, 3.6)): flat_(m, [(-3.1, y0, z0), (3.1, y0, z0), (2.6, y1, z1), (-2.6, y1, z1)], "thatch")
+    [flat_(m, [(e * 3.1, -.6, 2.5), (e * 3.1, 3.2, 2.5), (e * 2.6, 1.3, 3.6)], "thatch") for e in (-1, 1)]; [(m.cyl((x, -.2, 2.25), (x, -.2, 2.55), .007, .007, "black", 3), m.ball((x, -.2, 2.08), (.17, .17, .2), c, 10, 7)) for x, c in ((-1.9, "lantern_gold"), (-.65, "lantern_pink"), (.65, "lantern_gold"), (1.9, "lantern_pink"))]
+def cart_(m, a, b):      # a small cart with two wheels and a round umbrella
+    m.box((0, 0, .62), (1.5, .8, .5), a); m.box((0, 0, .89), (1.6, .9, .05), "wood_pale"); [m.box((-.62 + k * .31, -.41, .62), (.14, .02, .44), b) for k in range(5)]; [(m.cyl((x, -.44, .3), (x, -.5, .3), .3, .3, "black", 16), m.cyl((x, -.5, .3), (x, -.52, .3), .22, .22, b, 14), m.cyl((x, -.52, .3), (x, -.54, .3), .05, .05, "gold", 8)) for x in (-.45, .45)]; [(m.cyl((x, .44, .3), (x, .5, .3), .3, .3, "black", 16)) for x in (-.45, .45)]; m.cyl((.95, 0, .8), (.7, 0, .8), .025, .025, "metal", 6)
+    m.cyl((-.0, .3, .9), (0, .3, 2.5), .03, .03, "metal", 7); n = 12; [flat_(m, [(1.25 * math.cos(q), .1 + 1.25 * math.sin(q), 2.2), (1.25 * math.cos(w), .1 + 1.25 * math.sin(w), 2.2), (0, .2, 2.75)], (a, b)[k % 2]) for k, (q, w) in enumerate([(i * 2 * pi / n, (i + 1) * 2 * pi / n) for i in range(n)])]; glows(m, [(1.25 * math.cos(q), .1 + 1.25 * math.sin(q), 2.16) for q in [i * 2 * pi / n for i in range(n)]], ["neon_milk", "neon_gold"], .04); m.ball((0, .1, 2.0), (.08, .08, .1), "lamp", 7, 5)
+@kind("cart_candy")      # cotton candy
+def _(m):
+    cart_(m, "petal_pink", "petal_white"); m.cyl((-.35, 0, .91), (-.35, 0, 1.12), .36, .4, "metal", 18); m.cyl((-.35, 0, 1.1), (-.35, 0, 1.11), .36, .36, "petal_white", 16); m.ball((-.35, 0, 1.2), (.2, .2, .12), "petal_pink", 10, 7)
+    for k in range(7): x, y, z = .15 + (k % 4) * .17, -.28 + (k // 4) * .3, 1.35 + .12 * (k % 2); m.cyl((x, y, .9), (x, y, z), .01, .01, "bamboo", 4); c = ("petal_pink", "petal_blue", "petal_yellow", "petal_purple")[k % 4]; [m.ball((x + a, y + b, z + d), (.11, .11, .12), c, 8, 6) for a, b, d in ((0, 0, .1), (.06, .02, .02), (-.06, -.02, .02), (0, .03, .2))]
+@kind("cart_eggs")      # duck eggs in a steaming basket
+def _(m): cart_(m, "petal_orange", "petal_yellow"); m.cyl((-.3, 0, .91), (-.3, 0, 1.12), .34, .4, "bamboo", 16); heap(m, -.3, 0, 1.06, .33, ["petal_white", "fur_cream", "petal_blue"], 26, .07, 1.2); [m.cyl((.25 + k * .22, -.2, .91), (.25 + k * .22, -.2, 1.0), .07, .09, ("petal_white", "petal_red")[k % 2], 8) for k in range(3)]; heap(m, .4, .15, .91, .16, ["leaf_light", "leaf"], 12, .05); [bottle(m, .62, .1 + k * .1, .91, ("petal_red", "petal_yellow")[k]) for k in range(2)]
+@kind("cart_coconut")
+def _(m): cart_(m, "leaf_light", "petal_white"); [(m.ball((-.5 + (k % 5) * .24, -.2 + (k // 5) * .25, 1.02), (.12, .12, .12), "leaf_light", 9, 7), m.cyl((-.5 + (k % 5) * .24, -.2 + (k // 5) * .25, 1.1), (-.5 + (k % 5) * .24, -.2 + (k // 5) * .25, 1.14), .05, .05, "petal_white", 8)) for k in range(10)]; [m.cyl((-.5 + k * .48, -.2, 1.12), (-.46 + k * .48, -.2, 1.34), .008, .008, "petal_red", 4) for k in range(3)]
+@kind("cart_popcorn")
+def _(m): cart_(m, "petal_red", "petal_white"); m.box((-.2, 0, 1.25), (.8, .6, .66), "glass"); [m.box((-.2 + a * .4, b * .3, 1.25), (.04, .04, .7), "gold") for a in (-1, 1) for b in (-1, 1)]; m.box((-.2, 0, 1.62), (.9, .7, .08), "petal_red"); heap(m, -.2, -.05, .93, .3, ["petal_yellow", "petal_white"], 40, .045); [(m.cyl((.38 + k * .17, -.2, .91), (.38 + k * .17, -.2, 1.1), .05, .08, ("petal_red", "petal_white")[k % 2], 8), m.ball((.38 + k * .17, -.2, 1.12), (.08, .08, .05), "petal_yellow", 7, 4)) for k in range(3)]
+@kind("alley_wall")      # old wall 2.6 m, with pipes, a fan box and posters
+def _(m):
+    m.box((0, 0, 1.45), (2.62, .18, 2.9), "petal_orange"); m.box((0, -.02, .3), (2.64, .2, .6), "stone"); m.box((0, 0, 2.93), (2.7, .28, .1), "stone"); [m.box((-1.0 + U(0, 2), -.096, 1.0 + U(0, 1.6)), (.34, .01, .13), "fur_brown") for _ in range(9)]; m.cyl((1.15, -.16, 0), (1.15, -.16, 2.9), .05, .05, "metal", 8); [m.cyl((1.15, -.16, z), (1.15, -.16, z + .06), .07, .07, "metal", 8) for z in (.7, 1.9)]
+    m.box((.35, -.28, 2.2), (.8, .36, .56), "petal_white"); m.cyl((.25, -.47, 2.2), (.25, -.49, 2.2), .21, .21, "black", 16); [m.cyl((.25 - .2 * math.cos(a), -.5, 2.2 - .2 * math.sin(a)), (.25 + .2 * math.cos(a), -.5, 2.2 + .2 * math.sin(a)), .008, .008, "metal", 4) for a in (0, .8, 1.57, 2.36)]; m.tube([(.7, -.2, 1.95), (.78, -.14, 1.5), (.78, -.14, .3)], .018, "black", 1, 5)
+    for k, (x, z, c) in enumerate(((-.85, 1.5, "petal_yellow"), (-.45, 1.42, "petal_pink"), (-.8, 2.15, "petal_blue"))): m.box((x, -.1, z), (.36, .01, .5), c, (0, .06 * (k - 1), 0)); m.ball((x, -.108, z + .06), (.1, .005, .1), "petal_white", 9, 5); m.box((x, -.108, z - .15), (.24, .005, .03), "black")
+@kind("alley_things")      # gas bottles, crates, bins, a wok tub: the back of a kitchen
+def _(m):
+    for k, x in enumerate((-.75, -.42)): m.cyl((x, .1, .03), (x, .1, .62), .16, .16, ("petal_blue", "petal_orange")[k], 12); m.ball((x, .1, .62), (.16, .16, .1), ("petal_blue", "petal_orange")[k], 12, 6); m.cyl((x, .1, .68), (x, .1, .78), .05, .05, "metal", 8)
+    [m.box((.1 + (k % 2) * .02, .1, .14 + k * .26), (.5, .38, .24), ("petal_red", "petal_yellow", "petal_blue")[k]) for k in range(3)]; [[m.box((.1, -.095, .14 + k * .26 + d), (.42, .01, .03), "black") for d in (-.05, .05)] for k in range(3)]; m.cyl((.75, .05, 0), (.75, .05, .6), .22, .27, "leaf", 14); m.cyl((.75, .05, .6), (.75, .05, .66), .29, .26, "leaf_light", 14); m.ball((.72, -.34, .14), (.2, .17, .15), "black", 9, 6); m.cyl((-.55, -.42, 0), (-.55, -.42, .2), .28, .34, "metal", 16); [m.cyl((-.55 + U(-.1, .1), -.42, .1 + k * .03), (-.55 + U(-.1, .1), -.42, .12 + k * .03), .2, .2, ("petal_white", "petal_blue")[k % 2], 12) for k in range(6)]
+@kind("float_lamp")      # a small lotus boat with a light, for the water
+def _(m): m.cyl((0, 0, 0), (0, 0, .05), .2, .22, "leaf_light", 10); [m.ball((.13 * math.cos(a), .13 * math.sin(a), .1), (.07, .04, .1), ("petal_pink", "petal_white")[k % 2], 5, 4) for k, a in enumerate([q * pi / 4 for q in range(8)])]; m.cyl((0, 0, .05), (0, 0, .2), .03, .03, "petal_yellow", 6); m.ball((0, 0, .25), (.05, .05, .09), "flame", 6, 5)
+@kind("night_lightbox")      # a menu that glows, on two legs
+def _(m): m.box((0, 0, .85), (.62, .14, 1.1), "black"); m.box((0, -.075, .85), (.54, .01, 1.0), "lit_cream" if "lit_cream" in MATS else "fur_cream"); m.cyl((0, -.085, 1.08), (0, -.095, 1.08), .17, .17, "petal_white", 14); heap(m, 0, -.1, 1.02, .08, ["petal_orange", "leaf_light", "petal_red"], 7, .035); [m.box((-.05, -.085, .74 - k * .1), (.3, .005, .03), "petal_red") for k in range(3)]; [m.box((.19, -.085, .74 - k * .1), (.08, .005, .04), "petal_blue") for k in range(3)]; [m.box((e * .25, 0, .15), (.05, .36, .3), "black") for e in (-1, 1)]; line_(m, [(-.31, -.07, .31), (-.31, -.07, 1.39), (.31, -.07, 1.39), (.31, -.07, .31)], "neon_rose", .012)
+@kind("night_arrows")      # a post with coloured arrows
+def _(m): m.cyl((0, 0, 0), (0, 0, 2.5), .045, .04, "wood_dark", 7); m.ball((0, 0, 2.55), (.08,) * 3, "neon_gold", 7, 5); [flat_(m, [(e * -.35, -.06, z + .11), (e * .35, -.06, z + .11), (e * .5, -.06, z), (e * .35, -.06, z - .11), (e * -.35, -.06, z - .11)], c) or m.box((e * -.02, -.045, z), (.68, .02, .2), c) or glows(m, [(e * .38, -.075, z)], ["neon_milk"], .025) for z, e, c in ((2.2, 1, "petal_red"), (1.92, -1, "petal_blue"), (1.64, 1, "petal_yellow"), (1.36, -1, "petal_pink"))]

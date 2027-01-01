@@ -7,25 +7,29 @@ description: Turns one message into one finished Khmer cartoon story video with 
 
 The person gives an idea, or only says "make me a video". You give back **one** finished video with voices and music. Do not stop for approval in between. `AGENTS.md` rules still apply.
 
-Everything except the story is ready in `projects/_story-kit/`. Do not draw people, build places, write animation code or make music. Only write `story.json`.
+Everything except the story is ready in `projects/_story-kit/`. Do not draw people, build places in code, write animation code or make music. Only write `story.json`.
 
 If they say "make the waiting videos", run `python3 tools/story.py make-waiting` and go to step 5.
 
-## 1. Choose the story
+## 0. Pull first
+
+Follow "Git and the team" in `AGENTS.md` (`git status`, `git fetch`, `git pull --ff-only` if clean) and read `PROGRESS.md`.
+
+## 1. Choose the story and check the map
 
 - **They gave an idea:** use it. Fill the gaps yourself.
 - **They gave no idea:** read `docs/STORIES.md` and `docs/UNIVERSE.md`. Take the next approved idea there, or write a new one from daily Cambodian life: family, school, work, food, love, phones, payday, rain, traffic. You may look for a trend from the last 7 days. Call it a trend only with a dated source.
+- **Look at the map first:** run `python3 tools/story.py places` and `python3 tools/story.py list`. If the map already has the place you need, use it. Never duplicate an existing shop or home.
 
 Never repeat a story under "Already made". Never joke about politics, religion, the royal family, borders, disasters, crime victims, real people or sad days. 7 January and 20 May are not for comedy. Do not copy another page's story, characters or jokes. If the idea breaks these rules, say so and offer a close idea that does not.
 
-## 2. Write it
+## 2. Write `story.json`
 
 ```bash
-python3 tools/story.py list
 python3 tools/story.py new YYYY-MM-DD-short-english-name
 ```
 
-Read `projects/_story-kit/README.md` once, then replace everything in the new `story.json`.
+Read `projects/_story-kit/README.md` once, then replace everything in `projects/NAME/story.json`.
 
 - 8 to 16 short spoken lines, 2 to 5 scenes, 30 to 60 seconds.
 - First line in the first 2 seconds, and it must be funny, loud or strange.
@@ -33,31 +37,33 @@ Read `projects/_story-kit/README.md` once, then replace everything in the new `s
 - Natural spoken Khmer, as friends and family talk. Numbers and English words in Khmer letters in `say`.
 - Everyone listening reacts. Use faces, actions, sounds and silent moments.
 - Keep each person's home, work and family from `docs/UNIVERSE.md`.
-- Build the scene by combining parts and sets ("Combine parts like toy blocks" in the kit README). Do not write new drawing code.
+- **The map grows with every video (`AGENTS.md`):** if the story truly needs a new permanent shop, stall, home or open place, declare it under `"new_places"` in `story.json` (with a Khmer `sign` if it is a shop, and `people` who live or work there). It is saved to `projects/_story-kit/added-places.json` for future videos and `tools/walk.py` without Blender. Keep small one-off joke items in scene `"props"`. Never hide a whole shop or house in `"props"`.
 - Use different places, times of day and parts (`props`) from the last videos.
 - A story without words is fine (a sad music video): use beats with `sec` and no `say`. Never put a song or its lyrics in without permission from the owner.
 - Most videos are only fun. About 2 a week can lead to `sroknh.com`. Do not promote `edu.sroknh.com` until the user says it is open.
 
-## 3. Check and look
+## 3. Check and look (map first, then scenes)
 
 ```bash
 python3 tools/story.py check projects/NAME
-python3 tools/story.py look projects/NAME
 ```
 
-Open `projects/NAME/look.jpg`. Look for hidden faces, people inside objects, broken Khmer letters and a boring row of the same shot. Fix `story.json` and look again.
+1. **If `story.json` defines `"new_places"`:** run `python3 tools/story.py add-places projects/NAME`. Open and inspect `projects/_story-kit/pictures/place-<place>.jpg` (day, sunset and night) to confirm the Khmer sign is readable, nothing clips or blocks a road, and the residents fit. Fix `story.json` and re-run `add-places` if needed.
+2. **Check the story frames:** run `python3 tools/story.py look projects/NAME`. Open `projects/NAME/look.jpg` and check for hidden faces, people inside objects, broken Khmer letters, or a boring row of identical shots. Fix `story.json` and look again.
 
-## 4. Make
+## 4. Make and verify the final video
 
 ```bash
 python3 tools/story.py make projects/NAME
 ```
 
-It can take many minutes, so run it in the background. It makes the voices, music and video, does the checks in `AGENTS.md`, and saves one file in `output/`. If it says NOT ready, fix the cause and run it again. If it says WAITING, this computer has no voice tools: tell the person, and ask if they want the story saved to GitHub for the strong computer.
+It can take several minutes, so run it in the background. It builds voices, music and video, runs the FFprobe/loudness/black/white-flash/silence checks from `AGENTS.md`, and saves one file in `output/`.
 
-Look at the new `look.jpg`, made from the finished video.
+- If it says **NOT ready**, fix the cause and run `make` again.
+- If it says **WAITING**, this computer has no voice tools: tell the person and ask if they want the story saved to GitHub for the strong computer (`python3 tools/story.py make-waiting`).
+- Open the final `projects/NAME/look.jpg` (captured from the finished MP4) to verify every scene.
 
-## 5. Give
+## 5. Give and hand over
 
 Give **only one file**, and in the same message:
 
@@ -66,9 +72,9 @@ Give **only one file**, and in the same message:
 3. The Khmer lines with an English meaning, so they can check the wording.
 4. "Please listen once before you post. I cannot hear."
 
-Then add the story under "Already made" in `docs/STORIES.md` and one line in `PROGRESS.md`. Do not commit, push or post.
+Then add one row under "Already made" in `docs/STORIES.md` and update `PROGRESS.md` (with one clear next step). Do not commit, push or post unless asked.
 
-If they want a change, change `story.json` and run `make` again. It saves `-v2` and keeps the old video.
+If they want a change, edit `story.json` and run `make` again. It saves `-v2` and keeps the old video.
 
 ## On a schedule
 

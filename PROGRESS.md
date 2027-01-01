@@ -2,12 +2,44 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 1 January 2027, by Antigravity
-**Stage:** Comedy debut v4 «អាលាភលក់ឡុកឡាក់!» (`output/2027-01-01-ah-leap-luk-lok-lak-v4.mp4`) rendered and checked — strict 2D living-world comedy with full TikTok Live stream HUD (`@broV_loklak`, climbing 1.6K→1.3M views, scrolling Khmer viewer chat, floating hearts), dynamic character walks/runs/chases (`from`/`move`/`runTo`), live sizzling 3D stove flame + steam, passing foreground street motorbikes/bicycles/dogs, open `streetshop_kitchen` beside `បាយឡុកឡាក់ អាលាភ`, animated flying Lok Lak food explosion & Pu Hour fried-egg splatter, and `comedy` 3-cha remix music + slapstick SFX. Waiting for the user to listen and check the Khmer wording (also waiting on `output/2027-01-01-dont-believe-the-story.mp4` and `output/2027-01-01-poor-boy-rich-girl.mp4`).
+**Last updated:** 1 January 2027, by Claude Code
+**Stage:** The big night market now has 47 filming places (140 in the whole map) and is in the real map and kit. Ah Leap's shop, `new_places` and the joined workflow guides (Antigravity) are also in. All of this was pushed to GitHub main on 1 January 2027, when the user asked.
 
 ## Next step
 
-Ah Leap Luk Lok Lak / Bro V debut v4 (Antigravity): user watches and listens to `output/2027-01-01-ah-leap-luk-lok-lak-v4.mp4` («អាលាភលក់ឡុកឡាក់!» — 63.8 s, 1080x1920, 30 fps, -14.0 LUFS; do not post v1, v2, or v3), checks the Khmer wording, Live chat comments, comedy music, and 6 voices (`leap`, `songha`, `hour`, `lina`, `sophea`, `uncle`), then posts it or asks for v5. Checked: FFprobe, loudness (-14.0 LUFS), black/silence checks, Krama read-back (all 12 lines ≤ 0.149 CER, 2 exact), and 16 final MP4 stills (`look.jpg`). Reference style guide saved at `references/2027-01-01-tiktok-7565755503347879186/style.md` (video stays out of Git). Nobody has listened. Not on GitHub yet.
+User looks at `projects/_story-kit/pictures/night-market-places.jpg`, confirms the Khmer signs (also «បាយឡុកឡាក់ អាលាភ»). The user did not want the offered story ideas; wait for their own idea for the next funny video.
+
+## Recent work
+
+**Night market, part 2 (Claude Code, 1 January 2027).** The user asked: "make it more detail. and i think should add more. so when the story there is gonna have alot shooting place".
+
+- Map: `additions/18_night_riverside.py`, 17 new parts (412 now), 35 new places in `places.js`, sign words in `map.js`. `village.glb` went from 74 MB to 56 MB, because points are now stored as whole numbers (`shrink()` and `unpackMap()`).
+- Kit: stalls, their signs and the alley wall step aside for the camera (`map.stalls`, `player.js`); the crowd keeps out of the real camera line; 26 walkers, two of the lanes at the river.
+- Checked: pictures of all 47 places at night and 14 by day; a flight roof, milk tea, ghost house, river, ring game; older places (village, palace, bridge, home, school, market, Ah Leap's shop); `story.py check` on the 2027-01-01 stories; walk page 43 to 59 frames a second.
+- A complete 21 s test story (light mode: roof, ghost house outside and inside) was made in a copy outside this folder and passed all checks (1080x1920, -14.1 LUFS). After it, one line in `player.js` was added so the crowd keeps out of angled camera lines; that was checked with pictures only.
+- Not checked: the Khmer signs are not confirmed by the user (new: «មើលជោគជតា», «ខ្មោច», «ហ្គេម», «ម៉ាស្សាជើង»); nobody listened to a test sound; no weak laptop was tried.
+- Backup: `projects/_village-map/drafts/before-night-river/` (only on this computer).
+
+**Big night market (Claude Code, 1 January 2027).** The user asked: "make the big nightmarket in it. and put every detail in it too". The small market was enlarged to the whole block; no second market was made.
+
+- Map: `projects/_village-map/additions/17_night_market.py`, new parts at the end of `parts.py` (395 parts now). Gate, 37 open stalls with 22 kinds of goods, 4 empty stalls for `new_places`, food mats, stage, big wheel, carousel, games, bouncy castle, coffee truck. `village.glb` is 74 MB (GitHub stops at 100 MB).
+- Kit: new `market.js` (wheel and carousel turn, smoke, sellers, walking crowd), 12 places in `places.js`, sign words in `map.js`, night places of lina, meng, waiter, chef and mc in `world.js`, `EMPTY_NIGHT_STALLS` in `tools/story.py` is now 4.
+- Checked: pictures of all 12 places at night and some by day, sunset and rain; a flight through the market; 9 older places; all 5 stories with `story.py check`; walk page (47 to 55 frames a second).
+- A complete 22 s test story (light mode, with a rented stall through `new_places`) was made in a copy outside this folder: all checks passed. After it, the gate and wheel cameras were changed so subtitles do not cover faces; that was checked with pictures only.
+- Not checked: Khmer sign words are not confirmed by the user; nobody listened to the test sound; no weak laptop was tried; the local picture AI (`qwen3-vl:30b`) gave an empty answer.
+- Backup: `projects/_village-map/drafts/before-night-market/` (only on this computer).
+
+**Ah Leap's shop + Blender-free growing map + unified studio flow (1 January 2027, Antigravity — completed Claude Code handover):**
+
+- **Ah Leap's shop (`loklak_shop`) installed in the real map and kit:**
+  - Ran `projects/_village-map/additions/16_loklak_shop.py` (without the oversized jars) via `add_to_village.py` on `village.blend` → `assets/village.glb` (61 MB; backup in `projects/_village-map/drafts/village-before-20270101-1229*.blend`).
+  - Wired `loklak_shop` (`spot_shop_noodle_2`, x 243 across from the night market) into `projects/_story-kit/places.js`, `map.js` (sign «បាយឡុកឡាក់ អាលាភ»), `world.js` (Ah Leap cooks day & night, Pu Hour films at night, town traffic), `player.js` (automatic stove flame/steam), `tools/story.py`, `docs/UNIVERSE.md`, and `projects/_village-map/MAP.md`.
+  - Checked: day, sunset, and night stills saved at `projects/_story-kit/pictures/loklak-shop.jpg` (clean counter, crisp Khmer sign, sizzling flame/steam, `noodle_shop` untouched) and checked in `tools/walk.py` by day, night, and side angle (Ah Leap & Pu Hour appear on schedule). Khmer sign «បាយឡុកឡាក់ អាលាភ» is not yet confirmed by the user.
+- **Blender-free growing map built, enforced, and verified:**
+  - Added `projects/_story-kit/added-places.json` (starts `{}`), loaded in `map.js` (`PLACES`, `world.js` `registerPlace`, unique `pid`/`sway` for ink outlines and wall collision, automatic night lamps, optional tiled patio pad on open land, and matte 3D Khmer signboards when no built-in shop sign exists).
+  - Updated `tools/story.py` (`places`, `check`, `add-places`, `preview-place`, `remove-place`, `look`, `make`) to enforce every `AGENTS.md` rule: validates `"new_places"` (Khmer sign required for shops, `people` required for shops/stalls/homes, blocks resident schedule clashes, blocks parts sticking into the road, blocks redefining built-in or other-story places, warns if a whole building set is put in one-off `props`), allocates empty buildings first (`7` shops, `15` stalls, `9` houses) or verified clear open flat land (`10` town roadside + `8` village + geometric grid check against `village.glb`), unfolds story-local sets, syncs `MAP.md`, prints the next flow command, and renders day/sunset/night previews. Also updated `shots.mjs`, `sound.py`, and `tools/walk.py`.
+  - Unified workflow docs (`AGENTS.md`, `README.md`, `projects/_story-kit/README.md`, `.agents/skills/daily-video/SKILL.md`, `docs/TEAM-GUIDE.md`, `docs/GUIDE.md`) and removed a stray 1-frame `.mp4` (`projects/2027-01-01-ah-leap-luk-lok-lak.mp4`).
+  - Checked end-to-end with 3 temporary test places (empty shophouse, open-land `small_shop`, night-market stall): verified day/sunset/night pictures (fixed night bloom glare on custom signboards), verified `walk.py` dropdown + wall collision + resident schedules, verified idempotency and all validation/no-dumping guards, and cleanly removed all test places and files.
 
 **Big map and film update (Claude Code, 1 January 2027, 12:14).** Installed in the real map and kit. The user asked on 1 January 2027 to push everything: the village, story kit, guides and Antigravity's three stories are on GitHub. Finished videos and songs are not.
 
@@ -19,7 +51,11 @@ Ah Leap Luk Lok Lak / Bro V debut v4 (Antigravity): user watches and listens to 
 - Videos made before this keep the old look. Making one again gives the new look and the flights.
 - The user also asked for another local AI: `qwen3-vl:30b` (19.6 GB, Ollama) for checking pictures.
 
-Story kit comedy (Antigravity): user watches and listens to `output/2027-01-01-dont-believe-the-story.mp4` («កុំជឿស្តូរីពេក!» — 56.3 s, 1080x1920, 30 fps, -13.8 LUFS), checks the Khmer wording and 5 voices, then posts it or asks for v2. Checked: FFprobe, loudness, black/silence checks, Krama read-back (all 13 lines ≤ 0.118 CER, 6 exact), and 17 final MP4 stills (`look.jpg`). Nobody has listened. Not on GitHub yet.
+## Waiting for user review
+
+Ah Leap Luk Lok Lak / Bro V debut v4 (Antigravity): user watches and listens to `output/2027-01-01-ah-leap-luk-lok-lak-v4.mp4` («អាលាភលក់ឡុកឡាក់!» — 63.8 s, 1080x1920, 30 fps, -14.0 LUFS; do not post v1, v2, or v3), checks the Khmer wording, Live chat comments, comedy music, and 6 voices (`leap`, `songha`, `hour`, `lina`, `sophea`, `uncle`), then posts it or asks for v5. Checked: FFprobe, loudness (-14.0 LUFS), black/silence checks, Krama read-back (all 12 lines ≤ 0.149 CER, 2 exact), and 16 final MP4 stills (`look.jpg`). Reference style guide saved at `references/2027-01-01-tiktok-7565755503347879186/style.md` (video stays out of Git). Nobody has listened.
+
+Story kit comedy (Antigravity): user watches and listens to `output/2027-01-01-dont-believe-the-story.mp4` («កុំជឿស្តូរីពេក!» — 56.3 s, 1080x1920, 30 fps, -13.8 LUFS), checks the Khmer wording and 5 voices, then posts it or asks for v2. Checked: FFprobe, loudness, black/silence checks, Krama read-back (all 13 lines ≤ 0.118 CER, 6 exact), and 17 final MP4 stills (`look.jpg`). Nobody has listened.
 
 Poor boy, rich girl music video (Antigravity): user watches and listens to `output/2027-01-01-poor-boy-rich-girl.mp4` (49.9 s, 1080x1920, 30 fps, -14.0 LUFS), confirms the Khmer title/end card wording and that permission from Tena (and YCN Rakhie) covers «បងក្រ Feat. YCN Rakhie» (`3:19.88`–`4:09.76` cut), then posts it or asks for v2. Song stays in `references/2027-01-01-bong-kror-tena/`, not in Git. Checked: FFprobe, loudness, black/silence checks, and 24 stills from the finished MP4. Nobody has listened.
 

@@ -8,7 +8,7 @@ One 3D Khmer village and town for many stories. **For a normal story, do not wor
 | `assets/village.glb` | The copy the video tool reads. Export again after a change in Blender |
 | `build_village.py` | Built the first map. Do not run it with `--force` once the map has been changed: it replaces everything |
 | `parts.py` | The parts library: every reusable decoration, once, with a name |
-| `additions/` | What was added, in order: `01_town`, `02_rooms`, `03_decor`, `04_life`, `05_shops_and_rooms` (each shop and room has its own architecture), `06_homes` (poor, middle and very rich family), `07` to `10` (see Limits), `11_vehicles_trees`, `12_new_year`, `13_flower_garden`, `14_animals`, `15_khmer_lights`. Already in the map, do not run them again |
+| `additions/` | What was added, in order: `01_town`, `02_rooms`, `03_decor`, `04_life`, `05_shops_and_rooms` (each shop and room has its own architecture), `06_homes` (poor, middle and very rich family), `07` to `10` (see Limits), `11_vehicles_trees`, `12_new_year`, `13_flower_garden`, `14_animals`, `15_khmer_lights`, `16_loklak_shop`, `17_night_market`. Already in the map, do not run them again |
 | `add_to_village.py` | Adds new things and keeps the rest. Saves the old map in `drafts/` first |
 | `village.js` | Loads the map: light, sky, drawn lines, Khmer signs, camera path |
 | `people.js` | The flat stick people: `dara`, `mae` |
@@ -25,7 +25,9 @@ Blender uses x = east, y = north, z = up, in metres. The video uses x = east, y 
 
 ## Add something that everyone can use again
 
-Needs Blender. Do it on the strong computer, then save the new `village.glb` to GitHub so every laptop has it.
+**Without Blender (recommended for new shops, stalls, homes or open places made from existing parts):** add `"new_places"` in `story.json` and run `python3 tools/story.py add-places projects/NAME` (or `look` / `make`). It gives each place an empty building or verified clear open land, saves it in `../_story-kit/added-places.json`, renders a day/sunset/night picture, and adds a row below. See `../_story-kit/README.md`.
+
+**With Blender (for brand-new 3D shapes or custom architecture):** do it on the strong computer, then save the new `village.glb` to GitHub so every laptop has it.
 
 1. Write the new part in `parts.py`: `@kind("name")` and a function that builds it round (0, 0, 0), front facing south.
 2. Write a file in `additions/` that starts with `exec(open(PARTS).read())`, then `put("name", x, y)` or `hang("name", x, y, z, rz)`. A part must stand on the map at least once, because stories take it from there.
@@ -69,7 +71,13 @@ The town is east of the river (x = 106 to 300). The rooms stand at y = 400.
 - `09_parts_store.py` keeps one of every new part far away at (900, 900), so stories can use it.
 - `12_new_year.py`: festival square (west, x -88) and palace (east, x 300 to 412). `13_flower_garden.py`: lake at (-106, -46), pavilion, tulips, seven-headed nagas at the pagoda steps. `15_khmer_lights.py`: lamps on the roofs and light boats.
 - `14_animals.py`: the body pieces of the animals stand far away at x 1100. An animal lives where there is a mark `zoo_<animal>_<number>`, for example `zoo_cow_07`. Add a mark to add an animal.
-- `village.glb` is 64 MB. GitHub stops at 100 MB, so remove heavy things before you add many more.
+- `16_loklak_shop.py`: Ah Leap's Lok Lak shop (`loklak_shop`) in the second noodle shophouse at `spot_shop_noodle_2` (x 243, across from the night market), sign `sign_shop_noodle_2` («បាយឡុកឡាក់ អាលាភ»), street kitchen + stove fire (`stove: [.15, -1.75]`), dining table, stools, and Khmer stars. Ah Leap cooks here by day and night; Pu Hour films here at night. Picture: `../_story-kit/pictures/loklak-shop.jpg`.
+- `17_night_market.py`: the big night market takes the place of the small one, on the whole block x 241 to 288, y -59 to -10. Great gate, 37 open stalls and 4 empty ones (`spot_night_stall_1` to `_4`, signs say "stall for rent"), food square with mats, stage, big wheel, carousel, games, bouncy castle, coffee truck. Places: `night_market_gate, night_market, night_market_food, night_market_show, night_market_wheel, night_market_carousel, night_market_games, night_market_castle, night_market_seafood, night_market_grill, night_market_clothes, night_market_insects`. Picture: `../_story-kit/pictures/night-market.jpg`.
+- `18_night_riverside.py`: part 2 of the night market. Every stall got its own place, and the market grew east to the river (x 288 to 309, y -58 to -11): fortune teller, ghost house, game hall, photo wall, foot massage, 4 carts, deck and pier on the water, lotus lamps. Also a back alley (x 278 to 281, y -41 to -27), a roof terrace above the coffee shop (259.5, 15.6, z 8.2) and five rooms at y 400 (x 480 to 640). A bench, a planter and some balloons of addition 17 were taken out of the alley. Picture with all names: `projects/_story-kit/pictures/night-market-places.jpg`.
+- **The map file is packed:** `shrink()` in `build_village.py` stores points as whole numbers, and `unpackMap()` in `map.js` and `village.js` makes them metres again. A new loader must call `unpackMap()` too.
+  - New parts: `stall_*` (9 empty stalls), `sell_*` (22 kinds of goods: put one at the same point as a stall), `night_*` (gate, stage, carousel, castle, truck, mat...). Signs `sign_nm_<goods>_<number>` get their Khmer words from `NIGHT` in `map.js`.
+  - It moves with `../_story-kit/market.js`: objects `ride_*` turn, `smoke_*` marks give smoke, `crowd_sell_*`, `crowd_eat_*` and `crowd_look_*` marks say where the crowd stands. Add a mark to add a person.
+- `village.glb` is 74 MB. GitHub stops at 100 MB, so make it lighter before you add another place this big.
 - The doors of the houses do not lead inside. Rooms are separate places.
 - Check the camera path with many stills. It can fly through walls and trees.
 - To make `map.png` again, copy this folder to a temporary place, rename `map-page.txt` to `index.html` there, and take a snapshot.

@@ -45,9 +45,11 @@ function sky(scene, L) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(420, 48, 32), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false, depthWrite: false })); m.renderOrder = -10; scene.add(m); return m;
 }
 
+// The map file keeps points as small whole numbers (see shrink() in build_village.py). This makes them metres again.
+export function unpackMap(root) { const done = new Set(); root.traverse(o => { const g = o.geometry, q = g?.userData.q; if (!q || done.has(g)) return; done.add(g); const a = g.attributes.position, d = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) for (let k = 0; k < 3; k++) d[i * 3 + k] = a.array[i * 3 + k] * q[k] + q[k + 3]; g.setAttribute("position", new THREE.BufferAttribute(d, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); }); return root; }
 export async function loadVillage(scene, { time = "day", signs = {}, url = "assets/village.glb" } = {}) {
   await Promise.all([document.fonts.load("60px KKoulen", "ផ្សារ"), document.fonts.load("700 60px KBat", "ផ្សារ")]);
-  const L = LIGHT[time], root = (await new GLTFLoader().loadAsync(url)).scene; scene.add(root);
+  const L = LIGHT[time], root = unpackMap((await new GLTFLoader().loadAsync(url)).scene); scene.add(root);
   scene.fog = new THREE.FogExp2(...L.fog); const dome = sky(scene, L);
   scene.add(new THREE.HemisphereLight(...L.hemi)); const sun = new THREE.DirectionalLight(L.sun[0], L.sun[1]); sun.position.set(...L.sun[2]); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -96, right: 96, top: 96, bottom: -96, near: 1, far: 260 }); sun.shadow.mapSize.set(8192, 8192); sun.shadow.bias = -.0005; sun.shadow.normalBias = .05; scene.add(sun, sun.target);

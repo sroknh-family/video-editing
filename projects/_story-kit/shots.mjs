@@ -2,7 +2,7 @@
 import http from "http"; import fs from "fs"; import path from "path"; import puppeteer from "../../node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js";
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, " ")), a = process.argv.slice(2), opt = (n, d) => { const i = a.indexOf(n); return i < 0 ? d : a.splice(i, 2)[1]; };
 const root = path.resolve(opt("--root", here)), page = opt("--page", "index.html"), scale = +opt("--scale", .5), out = a.shift(), times = a.map(Number); fs.mkdirSync(out, { recursive: true });
-const type = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css" };
+const type = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".json": "application/json", ".glb": "model/gltf-binary" };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": type[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(0, "127.0.0.1");
 await new Promise(r => srv.once("listening", r));
 // any Chrome on this computer: the one that came with the tools, or the normal one

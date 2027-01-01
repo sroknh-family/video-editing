@@ -7,7 +7,7 @@ These rules are for any AI agent working in this folder: Claude Code, Antigravit
 0. **Check Git and pull first.** Follow "Git and the team" below before reading or changing anything.
 1. Read `PROGRESS.md` for the current state and the next step.
 2. Read `README.md` for the workflow and `docs/SETUP.md` for commands. `docs/GUIDE.md` explains references and editing. Where it says "Claude", it means whichever agent is working.
-3. If you are continuing a video, read its `brief.md`, `script.txt` and, if there is one, `edit-plan.json` in `projects/<name>/`.
+3. If you are continuing a video, read its `story.json` (for story-kit videos) or `brief.md`, `script.txt` and `edit-plan.json` (for other videos) in `projects/<name>/`.
 4. Check that the files and tools listed in `PROGRESS.md` really exist. If they do not match, trust the disk and correct the file.
 
 ## What this project is
@@ -23,6 +23,16 @@ A studio for editing videos, generating designed videos, and making Khmer voice-
 - For a video that is not a story (editing a clip, a guide, a poster), follow the README workflow in order: brief, script, voice, draft, final. Get the user's approval at each step.
 - Update the status in `brief.md` after each step.
 - Ask before using a paid service or uploading the user's media anywhere.
+
+## The map grows with every video
+
+The user decided this on 1 January 2027. It is for every AI agent.
+
+- **Film inside the map.** Every scene happens at a place in the village map.
+- **New things stay.** If a video needs a new shop, home or place, add it to the map for good, with its own place name, so the next videos and the walk page (`tools/walk.py`) have it too. Do not build it only inside one story.
+- **No dumping.** Look first: if the map already has it, use it. One new place gets its own free land or its own empty building. Never pile things on another place, block a road, door or path, or leave copies, test things and unused files.
+- Small things for one joke (a gift, a bowl, a chair) stay in the story's `props`. They do not go into the map.
+- A new place is finished only when it has a place name, a Khmer sign if it is a shop, people who live or work there, a picture that was looked at by day and by night, and a line in `projects/_village-map/MAP.md`.
 
 ## Git and the team
 
@@ -71,7 +81,7 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 | Things to use again | Every decoration is a named part in `projects/_village-map/parts.py`, usable in any story with `props`. Add new things there, not in one project. |
 | Normal laptops | Light mode, or leave the story WAITING for the strong computer (`tools/story.py make-waiting`). Keep it working without Blender. |
 | Old puppet kit | `projects/_motion-template/`. Only for changing older videos. |
-| 3D places and flying camera | The village map in `projects/_village-map/`. Read its `MAP.md`. Add to the map with `add_to_village.py`, and never rebuild it over someone's changes. |
+| 3D places and flying camera | The village map in `projects/_village-map/` (`MAP.md`). Add new shops, stalls, homes or open places without Blender via `"new_places"` in `story.json` (`projects/_story-kit/added-places.json` + `tools/story.py add-places`). Use Blender (`add_to_village.py`) only for brand-new 3D shapes, and never rebuild over someone's changes. |
 | Speech to text, English | whisper.cpp. It fails on Khmer. |
 | Speech to text, Khmer | `tools/khmer_transcribe.py` (Krama v3). See `docs/MODELS.md`. |
 | Reference downloads | yt-dlp, only for links the user gives |

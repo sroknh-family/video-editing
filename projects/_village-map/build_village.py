@@ -475,7 +475,8 @@ def export():
     for o in bpy.context.scene.objects: o.select_set(False)
     bpy.ops.export_scene.gltf(filepath=GLB, export_format="GLB", export_yup=True, export_apply=False, export_lights=False, export_cameras=False, export_animations=False); shrink(GLB)
 def shrink(path):
-    """Makes the map file about half as big: directions are kept as small numbers, and paint positions only where there is a picture or a sign."""
+    """Makes the map file much smaller: directions and points are kept as small whole numbers, and paint positions only where there is a picture or a sign.
+    Points: each piece says in "extras" q = [size of one step x, y, z, start x, y, z]. unpackMap() in map.js and village.js reads it. Pieces over 60 m stay as they are."""
     import json, struct, numpy as np
     b = open(path, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); data = b[28 + n:]; A, V, mats = j["accessors"], j["bufferViews"], j.get("materials", []); small, unused, kept = set(), set(), set()
     for m in j["meshes"]:
@@ -484,6 +485,11 @@ def shrink(path):
             if uv is None: continue
             if "sign" in m["name"] or "baseColorTexture" in mt.get("pbrMetallicRoughness", {}) or re.match(r"water|fall|flow|pool|screen", mt.get("name", "")): kept.add(uv)
             else: unused.add(uv); del a["TEXCOORD_0"]
+    points = {}
+    for m in j["meshes"]:
+        for p in m["primitives"]:
+            i = p["attributes"]["POSITION"]; a = A[i]; size = [h - l for l, h in zip(a["min"], a["max"])]
+            if max(size) < 60: step = [max(s, 1e-6) / 65534 for s in size]; points[i] = (step, [(l + h) / 2 for l, h in zip(a["min"], a["max"])]); p.setdefault("extras", {})["q"] = [float("%.9g" % v) for v in points[i][0] + points[i][1]]
     unused -= kept; out = bytearray(); views = []
     def put(raw, target=None):
         while len(out) % 4: out.append(0)
@@ -492,6 +498,7 @@ def shrink(path):
     for i in order:
         a = A[i]; r = raw(a["bufferView"]); t = V[a["bufferView"]].get("target")
         if i in small: q = np.frombuffer(r, "<f4").reshape(-1, 3); z = np.zeros((len(q), 4), "i1"); z[:, :3] = np.clip(np.round(q * 127), -127, 127); r = z.tobytes(); a.update(componentType=5120, normalized=True); a.pop("min", None); a.pop("max", None)
+        if i in points: q = np.frombuffer(r, "<f4").reshape(-1, 3); r = np.clip(np.round((q - np.array(points[i][1])) / np.array(points[i][0])), -32767, 32767).astype("<i2").tobytes(); a["componentType"] = 5122      # min and max stay in metres, story.py reads them
         a["bufferView"] = put(r, t); a.pop("byteOffset", None)
         if i in small: views[-1]["byteStride"] = 4
     for im in j.get("images", []): im["bufferView"] = put(raw(im["bufferView"]))

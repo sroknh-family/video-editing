@@ -26,7 +26,8 @@ for i, sc in enumerate(story["scenes"]):      # "sec" on a scene: its moments wi
         fixed = (.55 if i == 0 else .40) + (.5 if any(c.get("enter") for c in sc["cast"]) else 0) + sum(b.get("wait", 0) for b in sc["beats"]) + .16 * (len(sc["beats"]) - 1) + sc.get("hold", .35); have = sum(b.get("sec", 1.3) for b in sc["beats"])
         assert sc["sec"] > fixed + .4 * len(sc["beats"]), f"scene {i + 1}: sec is too short"
         for b in sc["beats"]: b["sec"] = b.get("sec", 1.3) * (sc["sec"] - fixed) / have
-ROOMS = set(re.findall(r"(\w+): \{[^{}]*?room: true", (Path(__file__).resolve().parent / "places.js").read_text(encoding="utf-8")))
+_added_file = Path(__file__).resolve().parent / "added-places.json"
+ROOMS = set(re.findall(r"(\w+): \{[^{}]*?room: true", (Path(__file__).resolve().parent / "places.js").read_text(encoding="utf-8"))) | {k for k, v in (json.loads(_added_file.read_text(encoding="utf-8")) if _added_file.exists() else {}).items() if v.get("room")}
 def travel(i, sc):      # seconds of flying over the village before this scene. "travel": false or a number on a scene changes it
     if "travel" in sc: return float(sc["travel"] or 0)
     if story.get("song") or any(s.get("sec") for s in story["scenes"]) or sc["place"] in ROOMS: return 0

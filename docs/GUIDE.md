@@ -1,5 +1,7 @@
 # Guide: references, AI workflow and editing
 
+> **Story videos** now use the one-message story kit — see [TEAM-GUIDE.md](TEAM-GUIDE.md) and [projects/_story-kit/README.md](../projects/_story-kit/README.md). Use this guide for **giving style references** and for **non-story videos** (cutting real clips, guides, posters). Where this guide says "Claude", it means whichever AI agent is working (Claude Code, Antigravity, or another).
+
 ## How to give Claude a reference
 
 A reference shows the style you want. Put each one in its own folder inside `references/`.

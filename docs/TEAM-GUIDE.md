@@ -40,6 +40,9 @@ It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If yo
 | Places | `projects/_story-kit/pictures/places.jpg` |
 | Things to put in a scene | `projects/_story-kit/pictures/parts.jpg`, `parts-2.jpg` and `parts-3.jpg` |
 | New Year, flower, lotus and palace places | `projects/_story-kit/pictures/new-places.jpg` |
+| Ah Leap's Lok Lak shop (`loklak_shop`) | `projects/_story-kit/pictures/loklak-shop.jpg` |
+| The big night market | `projects/_story-kit/pictures/night-market.jpg` |
+| All 47 filming places in the night market, with their names | `projects/_story-kit/pictures/night-market-places.jpg` |
 | Ready sets (wedding, shop, birthday...) | `projects/_story-kit/pictures/sets.jpg` |
 
 For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart), `bridge_swing` (swing), `bridge_umbrellas`, `bridge_flowers` (flower tunnel), `bridge_gate`, `bridge` (golden pavilion), `bridge_view` (the bridge seen from the water). Just write "on the bridge, at the flower heart, at night".
@@ -69,6 +72,10 @@ Say what you want in plain words. The AI combines the saved parts, so nothing ne
 - "A birthday at the lake at night, with `lotus_water` and `birthday`, all balloons blue."
 - "Build a small flower shop in the village: `small_shop`, 4 pink flower baskets in a row, red lanterns."
 - "A sad dinner for two: round table, two bowls of noodles, light strings behind."
+
+## The map grows with your videos
+
+Every video is filmed inside the shared village and town map. If your idea needs a new shop, stall, home or hangout that is not on the map yet, the AI adds it for good (using an empty building or clear open land, with a Khmer sign and people who work there — no Blender needed). After that, every future video and the walk page below have it too.
 
 ## Walk around the map
 

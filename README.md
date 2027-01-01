@@ -4,15 +4,29 @@ Make and edit Khmer videos by telling an AI agent what you want.
 
 ## Start
 
-1. Open this folder in Claude Code or Antigravity. It pulls the team's newest files first.
-2. Say what you want, in Khmer or English. For example: *"Make a 30-second scary story for TikTok about an old well. Use the scary narrator."*
-3. Check each step below before the AI continues.
+1. Open this folder in Claude Code or Antigravity. It pulls the team's newest files from GitHub first.
+2. Tell the AI what you want, in Khmer or English:
+   - **Story video:** write a story idea (or just *"make me a video"*). The AI runs the whole flow and gives you **one finished video** in `output/`.
+   - **Other video** (cutting a real clip, a guide, a poster): the AI walks through brief → script → voice → draft → final and waits for your OK at each step.
 
-## Story video: one message, one finished file
+## Story video flow: one message, one finished file
 
 Write your story idea, or only **"make me a video"**. You get one finished video in `output/` with voices and music. New teammates: read [docs/TEAM-GUIDE.md](docs/TEAM-GUIDE.md).
 
-The 3D village and town, 78 places with a mountain area, 30 people with voices, homes and jobs, 232 parts and 27 ready sets are saved in `projects/_story-kit/` and `projects/_village-map/`. A normal laptop can be used too.
+```text
+Your idea  ──▶  Check map (story.py places)  ──▶  Write story.json
+                                                      │
+                     (if a new place is needed)       ▼
+                     Add to map (no Blender)  ◀──  check & look (inspect stills)
+                     & check day/night still          │
+                                                      ▼
+                                               make (voices + music + render + QA)
+                                                      │
+                                                      ▼
+                                           output/YYYY-MM-DD-name.mp4
+```
+
+The 3D village and town (**140 built-in places** including mountains, Love Bridge, New Year square, palace, flower garden, the big night market, and Ah Leap's `loklak_shop`; **31 people** with voices, homes and jobs; **412 reusable parts** and **35 ready sets**) live in `projects/_story-kit/` and `projects/_village-map/`. Any new shop, stall, home or place added via `"new_places"` stays permanently in `projects/_story-kit/added-places.json` for future videos and the walk page (`python3 tools/walk.py`) — no Blender needed. Normal laptops work too (`--light` or `WAITING` queue).
 
 Paste popular posts into [docs/STORIES.md](docs/STORIES.md). The AI cannot reliably see what is viral on Facebook by itself.
 

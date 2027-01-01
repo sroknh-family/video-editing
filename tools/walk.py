@@ -4,7 +4,7 @@ import http.server, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; KIT = ROOT / "projects/_story-kit"; MAP = ROOT / "projects/_village-map/assets/village.glb"
 class Page(http.server.SimpleHTTPRequestHandler):
-    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".glb": "model/gltf-binary"}
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".glb": "model/gltf-binary", ".json": "application/json"}
     def __init__(s, *a, **k): super().__init__(*a, directory=str(KIT), **k)
     def translate_path(s, p):
         q = p.split("?")[0]
