@@ -43,6 +43,7 @@ It is in `output/`, with a clear name such as `2027-01-05-lost-phone.mp4`. If yo
 | Ah Leap's Lok Lak shop (`loklak_shop`) | `projects/_story-kit/pictures/loklak-shop.jpg` |
 | The big night market | `projects/_story-kit/pictures/night-market.jpg` |
 | All 47 filming places in the night market, with their names | `projects/_story-kit/pictures/night-market-places.jpg` |
+| The country road: red earth, palms, rice, lotus pond, roadside shops | `projects/_story-kit/pictures/country-road.jpg` |
 | Ready sets (wedding, shop, birthday...) | `projects/_story-kit/pictures/sets.jpg` |
 
 For a love story or a photo, use the photo bridge: `bridge_heart` (flower heart), `bridge_swing` (swing), `bridge_umbrellas`, `bridge_flowers` (flower tunnel), `bridge_gate`, `bridge` (golden pavilion), `bridge_view` (the bridge seen from the water). Just write "on the bridge, at the flower heart, at night".
@@ -51,11 +52,17 @@ Homes show money at once: `poor_house` (palm leaves), `middle_house` (old wooden
 
 People are 2D drawings in a 3D world. Say "3D people" if you want the other style.
 
+The camera moves all the time, like in a game. For nature and a road trip, write it like this:
+
+> Make a video: Songha, Lina and the kid ride in a remork on the country road at golden hour and talk. Then they stop at the lotus pond.
+
+They can also ride an ox cart, a tuktuk, a motorbike or a bicycle.
+
 The camera flies over the village when the story moves to another place. To see more of the village, name 3 or 4 places:
 
 > Make a video: Dara and Lina ride a motorbike from the market to the flower garden, then to the bridge at sunset, and to the New Year festival at night.
 
-Say "no flying camera" if you want quick cuts.
+Say "no flying camera" to stop the flights, or "use cuts" if you do not want the gliding camera.
 
 ## My laptop is not strong
 

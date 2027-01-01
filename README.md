@@ -26,7 +26,7 @@ Your idea  ──▶  Check map (story.py places)  ──▶  Write story.json
                                            output/YYYY-MM-DD-name.mp4
 ```
 
-The 3D village and town (**140 built-in places** including mountains, Love Bridge, New Year square, palace, flower garden, the big night market, and Ah Leap's `loklak_shop`; **31 people** with voices, homes and jobs; **412 reusable parts** and **35 ready sets**) live in `projects/_story-kit/` and `projects/_village-map/`. Any new shop, stall, home or place added via `"new_places"` stays permanently in `projects/_story-kit/added-places.json` for future videos and the walk page (`python3 tools/walk.py`) — no Blender needed. Normal laptops work too (`--light` or `WAITING` queue).
+The 3D village and town (**148 built-in places** including the country road, mountains, Love Bridge, New Year square, palace, flower garden, the big night market, and Ah Leap's `loklak_shop`; **31 people** with voices, homes and jobs; **430 reusable parts** and **35 ready sets**) live in `projects/_story-kit/` and `projects/_village-map/`. Any new shop, stall, home or place added via `"new_places"` stays permanently in `projects/_story-kit/added-places.json` for future videos and the walk page (`python3 tools/walk.py`) — no Blender needed. Normal laptops work too (`--light` or `WAITING` queue).
 
 Paste popular posts into [docs/STORIES.md](docs/STORIES.md). The AI cannot reliably see what is viral on Facebook by itself.
 

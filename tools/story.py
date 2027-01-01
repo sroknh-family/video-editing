@@ -24,9 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; KIT = ROOT / "projects/_story-kit"; MAP = ROOT / "projects/_village-map/assets/village.glb"
 ADDED = KIT / "added-places.json"; MAP_MD = ROOT / "projects/_village-map/MAP.md"
 VOX, ASR = ROOT / "tools/voxcpm/bin/python", ROOT / "tools/khmer-asr/bin/python"
-TIMES, MUSIC, STYLES = ["day", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d", "3d"]
-SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air"]
-RIDES = ["bike_old", "bike_city", "bike_pink", "moto_dream", "moto_scooter"]
+TIMES, MUSIC, STYLES = ["day", "golden", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d", "3d"]
+SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air", "chase", "orbit", "side", "away"]
+RIDES = ["bike_old", "bike_city", "bike_pink", "moto_dream", "moto_scooter", "remork", "tuktuk_khmer", "oxcart"]
 PLACE_KINDS, ZONES, HOURS = ["shop", "stall", "home", "open"], ["town", "village"], ["day", "sunset", "night"]
 BUILDING_SETS = {"small_shop", "small_house", "loklak_stall", "streetshop_kitchen"}
 EMPTY_SHOPS = ["spot_shop_phone_2", "spot_shop_clothes_2", "spot_shop_mart_2", "spot_shop_mart_3", "spot_shop_barber_2", "spot_shop_repair_2", "spot_shop_pharmacy_2"]
@@ -298,7 +298,7 @@ def read(project):
     for i, sc in enumerate(S.get("scenes", []), 1):
         w = f"scene {i}"; want(sc.get("place"), allowed_places, w, "place"); want(sc.get("time"), TIMES, w, "time"); want(sc.get("music"), MUSIC, w, "music"); want(sc.get("sky"), ["fireworks"], w, "sky"); want(sc.get("ride") if sc.get("ride") is not True else None, RIDES, w, "ride")
         if not sc.get("place"): bad.append(f"{w}: \"place\" is missing")
-        pl = sc.get("place"); def_time = (newp.get(pl) or existing.get(pl) or {}).get("time") or ("night" if str(pl).startswith(("night_market", "karaoke", "loklak")) else "day")
+        pl = sc.get("place"); def_time = (newp.get(pl) or existing.get(pl) or {}).get("time") or ("night" if str(pl).startswith(("night_market", "karaoke", "loklak")) else "golden" if str(pl).startswith("country_") else "day")
         sc.setdefault("time", def_time); sc["room"] = pl in inside
         sc["cast"] = [{"who": c} if isinstance(c, str) else c for c in sc.get("cast", [])]; who = [c.get("who") for c in sc["cast"]]
         if not who: bad.append(f"{w}: \"cast\" is empty")
@@ -310,6 +310,9 @@ def read(project):
             want(pn, C["parts"] + C["sets"] + list(S.get("sets", {})), w, "part or set")
             if not (isinstance(q.get("at"), list) and len(q["at"]) == 2): bad.append(f"{w}: part \"{pn}\" needs \"at\": [right, back], in metres, for example [1.8, -1]")
             if pn in BUILDING_SETS: warns.append(f"{w}: \"{pn}\" is a whole building/shop in props. Per AGENTS.md, add permanent shops/homes via \"new_places\" so the map grows for every video")
+        if sc.get("ride"):
+            seats = 4 if sc["ride"] in ("remork", "tuktuk_khmer", "oxcart") else 2
+            if len(who) > seats: bad.append(f"{w}: only {seats} people fit on \"{sc['ride'] if sc['ride'] is not True else 'bike_old'}\"")
         if not sc.get("beats"): bad.append(f"{w}: \"beats\" is empty")
         for j, b in enumerate(sc.get("beats", []), 1):
             v = f"{w}, beat {j}"; want(b.get("who"), who + ["nar"], v, "person in this scene"); want(b.get("face"), C["faces"], v, "face"); want(b.get("pose"), C["poses"], v, "pose"); want(b.get("hold"), C["hold"], v, "thing to hold"); want(b.get("holdL"), C["hold"], v, "thing to hold"); want(b.get("shot"), SHOTS, v, "shot"); want(b.get("sfx"), SFX, v, "sound"); want(b.get("to"), who + ["camera"], v, "person")

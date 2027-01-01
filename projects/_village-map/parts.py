@@ -1704,3 +1704,92 @@ def _(m): m.cyl((0, 0, 0), (0, 0, .05), .2, .22, "leaf_light", 10); [m.ball((.13
 def _(m): m.box((0, 0, .85), (.62, .14, 1.1), "black"); m.box((0, -.075, .85), (.54, .01, 1.0), "lit_cream" if "lit_cream" in MATS else "fur_cream"); m.cyl((0, -.085, 1.08), (0, -.095, 1.08), .17, .17, "petal_white", 14); heap(m, 0, -.1, 1.02, .08, ["petal_orange", "leaf_light", "petal_red"], 7, .035); [m.box((-.05, -.085, .74 - k * .1), (.3, .005, .03), "petal_red") for k in range(3)]; [m.box((.19, -.085, .74 - k * .1), (.08, .005, .04), "petal_blue") for k in range(3)]; [m.box((e * .25, 0, .15), (.05, .36, .3), "black") for e in (-1, 1)]; line_(m, [(-.31, -.07, .31), (-.31, -.07, 1.39), (.31, -.07, 1.39), (.31, -.07, .31)], "neon_rose", .012)
 @kind("night_arrows")      # a post with coloured arrows
 def _(m): m.cyl((0, 0, 0), (0, 0, 2.5), .045, .04, "wood_dark", 7); m.ball((0, 0, 2.55), (.08,) * 3, "neon_gold", 7, 5); [flat_(m, [(e * -.35, -.06, z + .11), (e * .35, -.06, z + .11), (e * .5, -.06, z), (e * .35, -.06, z - .11), (e * -.35, -.06, z - .11)], c) or m.box((e * -.02, -.045, z), (.68, .02, .2), c) or glows(m, [(e * .38, -.075, z)], ["neon_milk"], .025) for z, e, c in ((2.2, 1, "petal_red"), (1.92, -1, "petal_blue"), (1.64, 1, "petal_yellow"), (1.36, -1, "petal_pink"))]
+
+# ---------- THE COUNTRY ROAD: vehicles to talk in, houses on legs, field things, roadside stalls ----------
+for n, c in (("dirt_red", "#b85a2e"), ("dirt_red1", "#a64e27"), ("dirt_red2", "#964420")):
+    if n not in MATS: mat(n, c, dirt(c), 6)
+if "grass_gold" not in MATS: mat("grass_gold", "#8c9438", grass("#8c9438"), 9)
+if "pond_water" not in MATS: mat("pond_water", "#1c4a42")
+def grid_(m, x0, x1, y, z0, z1, n, c, r=.014): [m.cyl((x0 + (x1 - x0) * k / n, y, z0), (x0 + (x1 - x0) * k / n, y, z1), r, r, c, 5) for k in range(n + 1)]
+@kind("remork")      # a motorbike pulls an open trailer with two long benches. Front = +x
+def _(m):
+    m.at(1.72); motorbike(m, "coat_teal", "coat_white"); m.at(); W, X0, X1 = .72, -2.15, .35
+    for e in (-1, 1): wire_wheel(m, -1.05, .31, .31, .045, 20, .05, .06, e * .84); guard(m, (-1.05, e * .84, .31), .37, .18, .2, 2.94, "coat_teal", 10, .03)
+    m.cyl((-1.05, -.84, .31), (-1.05, .84, .31), .025, .025, "engine", 8); m.box((-.9, 0, .5), (2.5, 1.44, .07), "wood"); m.box((-.9, 0, .44), (2.54, 1.48, .06), "tyre"); rods(m, [(.35, 0, .48), (.8, 0, .6), (1.0, 0, .74)], .03, "engine", 7); rods(m, [(.3, -.5, .47), (.8, 0, .6), (.3, .5, .47)], .02, "engine", 6)
+    for e in (-1, 1):
+        m.box((-.9, e * W, .72), (2.5, .05, .4), "coat_teal"); [m.box((-.9, e * (W + .028), z), (2.5, .012, .025), "coat_yellow") for z in (.56, .88)]; [m.ball((-1.9 + k * .5, e * (W + .03), .72), (.1, .012, .07), "coat_yellow", 9, 5) for k in range(5)]; rods(m, [(X0, e * W, 1.06), (X1, e * W, 1.06)], .018, "chrome", 6); grid_(m, X0, X1, e * W, .92, 1.06, 8, "chrome", .011)
+        m.box((-.9, e * .5, .80), (2.3, .36, .08), "seat_brown"); m.box((-.9, e * .5, .66), (2.3, .3, .2), "coat_teal"); [m.cyl((x, e * W, .9), (x, e * W, 2.02), .02, .02, "chrome", 7) for x in (X0, -.9, X1)]; m.box((X0 - .03, e * .6, .74), (.03, .12, .1), "lantern_red")
+    m.box((X1, 0, .74), (.05, 1.44, .44), "coat_teal"); m.box((X0, 0, .58), (.05, 1.44, .12), "coat_teal"); m.box((X0 - .03, 0, .6), (.02, .34, .1), "plate")
+    R_ = [[(x, .86 * t, 2.04 + .2 * (1 - t * t) - q) for q, ts in ((0, [-1, -.7, -.35, 0, .35, .7, 1]), (.03, [1, .7, .35, 0, -.35, -.7, -1])) for t in ts] for x in (-2.4, -1.6, -.9, -.2, .62)]; loft(m, R_, "cloth_blue", False); [rods(m, [(x, -.84, 2.02), (x, -.42, 2.17), (x, 0, 2.21), (x, .42, 2.17), (x, .84, 2.02)], .016, "chrome", 5) for x in (X0, -.9, X1)]
+    for e in (-1, 1): [m.add([(-2.4 + k * .252, e * .86, 2.04), (-2.148 + k * .252, e * .86, 2.04), (-2.274 + k * .252, e * .88, 1.9)], [(0, 1, 2), (2, 1, 0)], ("cloth_white", "coat_yellow")[k % 2]) for k in range(12)]
+    [m.ball((.6, -.7 + .2 * k, 2.06), (.03, .03, .035), ("lantern_gold", "lantern_red")[k % 2], 6, 4) for k in range(8)]
+@kind("oxcart")      # wooden cart, the two cows walk in front of it
+def _(m):
+    for e in (-1, 1):
+        y = e * .78; torus(m, (-.1, y, .66), .62, .045, "wood_dark", 26, 6); torus(m, (-.1, y, .66), .665, .016, "tyre", 26, 4); [m.cyl((-.1, y, .66), (-.1 + .6 * math.cos(a), y, .66 + .6 * math.sin(a)), .03, .022, "wood", 5) for a in (k * pi / 6 for k in range(12))]; m.cyl((-.1, y - .1, .66), (-.1, y + .1, .66), .11, .11, "wood_dark", 10); m.ball((-.1, y + e * .11, .66), (.05,) * 3, "gold", 7, 5)
+        m.tube([(-1.5, e * .6, .95), (-.6, e * .6, .9), (.9, e * .58, .92), (1.25, e * .5, 1.02)], .035, "wood", 1, 6); m.tube([(-1.6, e * .78, 1.42), (-.4, e * .76, 1.34), (.9, e * .7, 1.38), (1.25, e * .6, 1.5)], .026, "bamboo", 1, 6)
+        [m.cyl((-1.4 + k * .29, e * .6, .92), (-1.45 + k * .3, e * .775, 1.4), .014, .014, "bamboo", 5) for k in range(10)]; m.tube([(-1.5, e * .68, 1.15), (1.15, e * .64, 1.16)], .018, "bamboo", 1, 5)
+    m.cyl((-.1, -.8, .66), (-.1, .8, .66), .035, .035, "wood_dark", 8); [m.box((-1.4 + k * .215, 0, .94), (.19, 1.2, .035), ("wood", "wood_pale")[k % 2]) for k in range(13)]; m.box((.95, 0, 1.06), (.3, 1.1, .05), "wood_dark")
+    m.tube([(-1.5, 0, .88), (.9, 0, .86), (2.2, 0, .98), (3.3, 0, 1.18), (3.9, 0, 1.62), (4.15, 0, 2.25)], .045, "wood_dark", .5, 8); m.tube([(4.15, 0, 2.25), (4.13, .02, 2.42)], .03, "petal_red", .6, 6); m.tube([(3.05, -.85, 1.22), (3.05, -.42, 1.32), (3.05, 0, 1.2), (3.05, .42, 1.32), (3.05, .85, 1.22)], .04, "wood_dark", 1, 7); [m.tube([(3.05, y + .2 * q, 1.28), (3.1, y + .17 * q, .82)], .016, "rope", 1, 5) for y in (-.45, .45) for q in (-1, 1)]
+    m.ball((-1.0, .25, 1.05), (.35, .28, .14), "straw", 9, 6)
+def stilt_(m, w, r, sh):      # village house on legs, 5.2 x 4.4
+    F = 1.9; [m.cyl((x, y, 0), (x, y, F), .09, .09, "wood_dark", 8) for x in (-2.4, -.8, .8, 2.4) for y in (-1.3, .6, 2.5)]; m.box((0, .6, F), (5.3, 4.3, .12), "wood_dark"); m.box((0, 1.3, F + 1.25), (5.0, 2.7, 2.4), w); [m.box((-2.45 + k * .35, -.06, F + 1.25), (.025, .012, 2.4), "wood_dark") for k in range(15)]; [m.box((e * 2.51, -.0 + k * .4, F + 1.25), (.012, .025, 2.4), "wood_dark") for k in range(7) for e in (-1, 1)]
+    for x in (-1.55, 1.55): m.box((x, -.08, F + 1.3), (.95, .05, 1.05), "wood_deep"); m.box((x, -.1, F + 1.3), (.8, .04, .9), "window"); [m.box((x + e * .68, -.12, F + 1.3), (.42, .04, 1.0), sh, (0, 0, e * .25)) for e in (-1, 1)]
+    m.box((0, -.08, F + 1.0), (.9, .05, 1.9), "wood_deep"); m.box((0, -.1, F + 1.0), (.76, .04, 1.78), sh); [m.cyl((x, -1.45, F), (x, -1.45, F + .8), .03, .03, "wood", 6) for x in (-2.55, -1.9, -1.25, -.6, .6, 1.25, 1.9, 2.55)]; [m.box((e * 1.58, -1.45, F + .8), (2.0, .06, .06), "wood") for e in (-1, 1)]; [m.cyl((x, -1.45, F), (x, -1.45, F + 2.35), .05, .05, "wood_dark", 7) for x in (-2.55, 2.55)]
+    for k in range(8): m.box((0, -1.6 - k * .24, F - .12 - k * .23), (1.0, .26, .05), "wood"); 
+    [m.cyl((e * .5, -1.5, F), (e * .5, -3.45, .1), .04, .04, "wood_dark", 6) for e in (-1, 1)]
+    for a, b in (((-1.9, 2.25), (.6, 4.0)), ((3.1, 2.25), (.6, 4.0))): flat_(m, [(-3.1, a[0], F + a[1] - .05), (3.1, a[0], F + a[1] - .05), (3.0, b[0], F + b[1] - .05), (-3.0, b[0], F + b[1] - .05)], r); [m.cyl((-3.05 + k * .61, a[0], F + a[1]), (-2.97 + k * .594, b[0], F + b[1]), .03, .03, r, 5) for k in range(11)]
+    [flat_(m, [(e * 2.52, -.05, F + 2.4), (e * 2.52, 2.65, F + 2.4), (e * 2.52, .9, F + 3.72)], w) for e in (-1, 1)]; m.cyl((-3.1, .6, F + 3.98), (3.1, .6, F + 3.98), .07, .07, "wood_dark", 7)
+    m.tube([(-2.3, 1.2, 1.25), (-1.6, 1.2, .72), (-.9, 1.2, 1.25)], .2, "cloth_green", 1, 8); m.box((1.5, .8, .48), (1.7, 1.3, .07), "bamboo"); [m.cyl((1.5 + a * .75, .8 + b * .55, 0), (1.5 + a * .75, .8 + b * .55, .46), .04, .04, "wood_dark", 6) for a in (-1, 1) for b in (-1, 1)]; [m.ball((2.9, -.9 + k * .75, .42), (.33, .33, .42), "clay", 12, 8) for k in range(2)]; [m.cyl((2.9, -.9 + k * .75, .78), (2.9, -.9 + k * .75, .88), .2, .24, "clay", 12) for k in range(2)]
+@kind("stilt_red")
+def _(m): stilt_(m, "wood", "tile_red", "wood_blue")
+@kind("stilt_green")
+def _(m): stilt_(m, "wood_green", "tin_grey", "wood_yellow")
+@kind("stilt_thatch")
+def _(m): stilt_(m, "wood_pale", "thatch", "wood_teal")
+@kind("bamboo_clump")
+def _(m):
+    for k in range(20):
+        a = k * 2.4; r = .12 + .05 * k ** .9; x, y = r * math.cos(a), r * math.sin(a); H = 4.6 + 1.9 * R2.random(); b = .5 + 1.5 * R2.random(); P = [(x + b * u * u * math.cos(a), y + b * u * u * math.sin(a), H * u - .5 * b * u ** 3) for u in (0, .25, .5, .75, 1)]; m.tube(P, .045, ("bamboo", "leaf_gold")[k % 3 == 2], .35, 6)
+        for q in range(11): u = .35 + .065 * q; i = min(3, int(u * 4)); f = u * 4 - i; p = [P[i][j] + (P[i + 1][j] - P[i][j]) * min(1, f) for j in range(3)]; [flat_(m, [tuple(p), (p[0] + .2 * math.cos(w) - .05 * math.sin(w), p[1] + .2 * math.sin(w) + .05 * math.cos(w), p[2] + .03), (p[0] + .48 * math.cos(w), p[1] + .48 * math.sin(w), p[2] - .2), (p[0] + .2 * math.cos(w) + .05 * math.sin(w), p[1] + .2 * math.sin(w) - .05 * math.cos(w), p[2] + .03)], ("leaf_light", "leaf_m2", "leaf_gold")[(q + k) % 3]) for w in (a + q * 2.2, a + q * 2.2 + 2.5)]
+@kind("haystack")
+def _(m):
+    m.cyl((0, 0, 0), (0, 0, 3.1), .05, .04, "wood_dark", 6); n = 20; Z_ = [(0, 1.15), (.35, 1.38), (.9, 1.3), (1.5, 1.0), (2.1, .62), (2.6, .28), (2.85, .06)]; rg = [[((r + .05 * math.sin(k * 5 + z * 9)) * math.cos(k * 2 * pi / n), (r + .05 * math.sin(k * 5 + z * 9)) * math.sin(k * 2 * pi / n), z) for k in range(n)] for z, r in Z_]; loft(m, rg, "straw"); [m.cyl((1.25 * math.cos(a), 1.25 * math.sin(a), .25 + .1 * (k % 3)), (1.55 * math.cos(a + .08), 1.55 * math.sin(a + .08), .02), .012, .006, "straw", 3) for k, a in enumerate(j * 2 * pi / 46 for j in range(46))]
+@kind("anthill")      # red earth hill made by termites
+def _(m): [m.cyl((x, y, 0), (x + d, y, h), r, r * .18, "dirt_red", 11) for x, y, h, r, d in ((0, 0, 1.5, .75, .05), (.5, .1, .95, .5, .1), (-.48, .12, 1.05, .52, -.08), (.1, -.4, .7, .5, 0))]
+@kind("rail_fence")
+def _(m): [m.cyl((x, 0, 0), (x, 0, 1.0 + .06 * math.sin(x * 7)), .05, .045, "wood_dark", 6) for x in (-1.5, 0, 1.5)]; [m.cyl((-1.55, .05, z), (1.55, .05, z + .05), .03, .028, "wood_pale", 6) for z in (.4, .78)]
+@kind("far_palm")      # simple shape, only for the tree line far away
+def _(m): m.cyl((0, 0, 0), (.3, 0, 9), .2, .15, "trunk", 5); [flat_(m, [(.3, 0, 9), (.3 + 1.1 * math.cos(a - .3), 1.1 * math.sin(a - .3), 9 + 1.1 * e), (.3 + 2.1 * math.cos(a), 2.1 * math.sin(a), 9 + 1.3 * e), (.3 + 1.1 * math.cos(a + .3), 1.1 * math.sin(a + .3), 9 + 1.1 * e)], ("leaf_m2", "leaf_dark")[k % 2]) for k in range(16) for a, e in ((k * .8, 1.1 - .17 * k),)]
+@kind("palm_lite")      # sugar palm with few points, for places the camera does not come close to
+def _(m):
+    m.cyl((0, 0, 0), (.05, 0, 4.6), .26, .19, "trunk_coco", 7); m.cyl((.05, 0, 4.6), (.12, 0, 9.3), .19, .17, "trunk_coco", 7)
+    for k in range(34):
+        a = k * 2.4; e = 1.25 - 2.3 * (k / 33) ** 1.1; L = 1.0 + .35 * (k % 3) / 2; c_, s_ = math.cos(a), math.sin(a); o = Vector((.12, 0, 9.35)); d = Vector((c_ * math.cos(e), s_ * math.cos(e), math.sin(e))); q = Vector((-s_, c_, 0)); n = d.cross(q); h = o + d * L; col = "palm_dry" if k > 25 else ("leaf_p1", "leaf_p2", "leaf_p3")[k % 3]; m.cyl(tuple(o), tuple(h), .025, .018, "leaf_p2", 3)
+        P_ = [h + (d * math.cos(t) + q * math.sin(t)) * (1.02 - .12 * abs(t)) - Vector((0, 0, .16 * abs(t))) for t in (-1.5, -1.1, -.7, -.35, 0, .35, .7, 1.1, 1.5)]; I_ = [h + (d * math.cos(t) + q * math.sin(t)) * .62 for t in (-1.3, -.9, -.52, -.17, .17, .52, .9, 1.3)]; m.add([tuple(h)] + [tuple(v) for z in zip(P_, I_ + [h]) for v in z], [(0, 2 * j + 1, 2 * j + 2) for j in range(8)] + [(0, 2 * j + 2, 2 * j + 3) for j in range(8)], col)
+@kind("power_pole")
+def _(m): m.cyl((0, 0, 0), (0, 0, 7.6), .13, .09, "concrete", 9); [m.box((0, 0, z), (.09, 1.9 - .5 * k, .1), "wood_dark") for k, z in enumerate((7.3, 6.6))]; [m.cyl((0, y, 7.35), (0, y, 7.52), .05, .035, "cloth_red", 7) for y in (-.85, -.3, .3, .85)]; [m.cyl((0, y, 6.65), (0, y, 6.8), .05, .035, "cloth_red", 7) for y in (-.6, .6)]; torus(m, (.14, 0, 4.6), .22, .02, "black", 14, 5); m.box((.12, 0, 2.4), (.1, .3, .4), "metal")
+def shade_(m, c, c2):      # simple roadside stall: bamboo posts, a cloth roof and a table. The goods are at .90
+    [m.cyl((x, y, 0), (x, y, 2.45 if y < 0 else 2.1), .04, .035, "bamboo", 6) for x in (-1.5, 1.5) for y in (-.9, .9)]; n = 10; [flat_(m, [(-1.8 + k * .36, -1.25, 2.5 - .05 * math.sin((k + .0) * .314)), (-1.44 + k * .36, -1.25, 2.5 - .05 * math.sin((k + 1) * .314)), (-1.44 + k * .36, 1.15, 2.08 - .1 * math.sin((k + 1) * .314)), (-1.8 + k * .36, 1.15, 2.08 - .1 * math.sin(k * .314))], (c, c2)[k % 2]) for k in range(n)]
+    m.box((0, -.1, .87), (2.8, 1.1, .06), "wood_pale"); [m.cyl((a, b, 0), (a, b, .86), .04, .04, "wood_dark", 6) for a in (-1.3, 1.3) for b in (-.55, .35)]; m.box((0, -.64, .6), (2.8, .02, .5), c); m.box((-1.15, .75, .3), (.55, .45, .55), "cloth_red"); m.box((-1.15, .75, .6), (.6, .5, .06), "cloth_white")
+@kind("shade_green")
+def _(m): shade_(m, "cloth_green", "cloth_green")
+@kind("shade_blue")
+def _(m): shade_(m, "cloth_blue", "cloth_white")
+@kind("shade_orange")
+def _(m): shade_(m, "cloth_orange", "gold_cloth")
+@kind("gas_stand")      # petrol in glass bottles, as in every village
+def _(m): [m.cyl((x, y, 0), (x, y, 1.5 if y > 0 else 1.0), .03, .03, "wood_dark", 5) for x in (-.6, .6) for y in (-.15, .2)]; [m.box((0, .02 + k * .1, .45 + k * .5), (1.35, .3, .04), "wood_pale") for k in range(2)]; [(m.cyl((-.5 + j * .2, .02 + k * .1, .47 + k * .5), (-.5 + j * .2, .02 + k * .1, .68 + k * .5), .055, .055, ("petal_yellow", "petal_red", "leaf_light")[(j + k) % 3], 9), m.cyl((-.5 + j * .2, .02 + k * .1, .68 + k * .5), (-.5 + j * .2, .02 + k * .1, .8 + k * .5), .05, .02, ("petal_yellow", "petal_red", "leaf_light")[(j + k) % 3], 8)) for j in range(6) for k in range(2)]; m.cyl((.95, 0, 0), (.95, 0, .85), .27, .27, "coat_red", 14); m.tube([(.95, 0, .88), (1.0, -.1, 1.25), (.8, -.2, 1.0), (.7, -.25, .5)], .02, "tyre", 1, 5)
+@kind("road_shop")      # two floors: shop with folding doors, balcony, tin roof. 5 m wide
+def _(m):
+    m.box((0, 2.2, 1.6), (5, 4.2, 3.2), "shop_lemon"); m.box((0, 2.2, 4.7), (5, 4.2, 3.0), "wall_mint"); m.box((0, .06, 1.35), (4.3, .1, 2.7), "dark2"); [m.box((-2.0 + k * .28, .02, 1.35), (.25, .05, 2.65), "wood_teal", (0, 0, .5 * (-1) ** k)) for k in (0, 1, 2, 12, 13, 14)]; [m.box((-1.0 + k * .7, .3, .5 + j * .55), (.5, .3, .4), ("petal_red", "petal_yellow", "leaf_light", "petal_blue")[(j + k) % 4]) for k in range(4) for j in range(3)]
+    m.box((0, -.55, 3.2), (5.2, 1.3, .14), "wood_dark"); [m.cyl((-2.5 + k * .385, -1.12, 3.25), (-2.5 + k * .385, -1.12, 4.1), .03, .03, "cream", 6) for k in range(14)]; m.box((0, -1.12, 4.12), (5.2, .09, .08), "wood_teal"); [m.box((x, .06, 4.6), (1.0, .06, 2.0), "wood_teal") for x in (-1.5, 0, 1.5)]; [m.box((x, .02, 4.6 + z), (.8, .03, .05), "wood_dark") for x in (-1.5, 0, 1.5) for z in (-.7, -.5, -.3, -.1, .1, .3, .5, .7)]
+    flat_(m, [(-2.8, -1.5, 6.1), (2.8, -1.5, 6.1), (2.8, 2.2, 7.6), (-2.8, 2.2, 7.6)], "tin_red"); flat_(m, [(-2.8, 4.7, 6.3), (2.8, 4.7, 6.3), (2.8, 2.2, 7.6), (-2.8, 2.2, 7.6)], "tin_red"); [m.cyl((-2.75 + k * .5, -1.5, 6.13), (-2.75 + k * .5, 2.2, 7.63), .035, .035, "tin_red", 5) for k in range(12)]; flat_(m, [(-2.7, -1.25, 2.95), (2.7, -1.25, 2.95), (2.7, .0, 3.15), (-2.7, 0, 3.15)], "cloth_green"); [flat_(m, [(e * 2.5, .1, 6.2), (e * 2.5, 4.3, 6.2), (e * 2.5, 2.2, 7.5)], "wall_mint") for e in (-1, 1)]
+@kind("road_hall")      # big open noodle hall, 11 x 7, with a lotus on the front of the roof
+def _(m):
+    m.box((0, 3.4, .07), (11.6, 7.6, .14), "tile_sand"); [m.cyl((x, y, .1), (x, y, 3.3), .12, .12, "wood_teal", 8) for x in (-5.3, -1.9, 1.9, 5.3) for y in (0, 3.4, 6.8)]; [m.cyl((x, y, .1), (x, y, .5), .18, .15, "stone", 8) for x in (-5.3, -1.9, 1.9, 5.3) for y in (0, 3.4, 6.8)]; [m.box((0, y, 3.3), (11.2, .16, .2), "wood_teal") for y in (0, 3.4, 6.8)]; [m.box((x, 3.4, 3.35), (.14, 7, .18), "wood_teal") for x in (-5.3, -1.9, 1.9, 5.3)]
+    for e in (-1, 1): flat_(m, [(e * 6.5, -1.1, 3.0), (e * 6.5, 7.9, 3.0), (0, 7.9, 5.6), (0, -1.1, 5.6)], "tile_red"); [m.cyl((e * 6.5, -1.1 + k * .75, 3.03), (0, -1.1 + k * .75, 5.63), .045, .045, "tile_red", 5) for k in range(13)]; [m.box((e * (.35 + k * .62), 3.4, 5.36 - k * .248), (.05, 8.6, .08), "wood_pale") for k in range(10)]
+    flat_(m, [(-5.9, -.7, 3.22), (5.9, -.7, 3.22), (0, -.7, 5.52)], "wood_pale"); [flat_(m, [(0, -.74, 3.35), (1.9 * math.cos(a - .13), -.74, 3.35 + 1.75 * math.sin(a - .13)), (2.15 * math.cos(a), -.74, 3.35 + 1.95 * math.sin(a)), (1.9 * math.cos(a + .13), -.74, 3.35 + 1.75 * math.sin(a + .13))], ("petal_pink", "petal_white")[k % 2]) for k, a in enumerate(.32 + j * .25 for j in range(11))]; m.cyl((0, -.72, 3.4), (0, -.8, 3.4), .42, .42, "petal_yellow", 16)
+    m.box((0, 7.1, 1.6), (11.2, .12, 3.0), "wall_mint"); [m.box((-5.3 + k * .53, 7.02, .8), (.5, .05, 1.5), ("petal_yellow", "wall_mint", "petal_red", "petal_white")[k % 4]) for k in range(21)]; m.box((2.6, 5.9, .62), (4.4, .8, .95), "wood_teal"); m.box((2.6, 5.85, 1.12), (4.6, .95, .07), "wood_pale"); [(m.cyl((1.0 + k * 1.1, 5.85, 1.15), (1.0 + k * 1.1, 5.85, 1.6), .28, .34, ("metal", "clay")[k % 2], 14), m.cyl((1.0 + k * 1.1, 5.85, 1.6), (1.0 + k * 1.1, 5.85, 1.64), .36, .3, "metal", 14)) for k in range(4)]
+    for x, y in ((-3.6, 1.7), (3.6, 1.7), (-3.6, 4.6)): m.box((x, y, .82), (1.9, .85, .06), "wood_honey"); [m.cyl((x + a * .85, y + b * .33, .14), (x + a * .85, y + b * .33, .8), .03, .03, "wood_teal", 6) for a in (-1, 1) for b in (-1, 1)]; [(m.cyl((x + a * .55, y + b * .72, .14), (x + a * .55, y + b * .72, .56), .17, .14, "cloth_red", 10)) for a in (-1, 1) for b in (-1, 1)]; [m.cyl((x - .5 + k * .5, y, .85), (x - .5 + k * .5, y, .93), .09, .13, "petal_white", 10) for k in range(3)]; m.cyl((x + .15, y + .2, .85), (x + .15, y + .2, 1.05), .04, .04, "petal_red", 7)
+    [(m.cyl((x, .2, 2.9), (x, .2, 3.2), .007, .007, "black", 3), m.ball((x, .2, 2.72), (.17, .17, .2), c, 10, 7)) for x, c in ((-3.6, "lantern_gold"), (0, "lantern_red"), (3.6, "lantern_gold"))]

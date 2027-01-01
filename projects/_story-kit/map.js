@@ -1,5 +1,6 @@
 // Loads the big shared map (_village-map) and dresses it with the engine's materials.
 import * as THREE from "three";
+import { makeGrass } from "./grass.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { V, surface, waterSurface, runningWater, kindOf } from "./engine.js";
@@ -12,7 +13,7 @@ export const YEAR = "២០២៧";
 // Khmer words on the signs: [words, board, letters]
 const S = { mart: ["ម៉ាត", "#d8342f", "#fff3c4"], phone: ["លក់ទូរស័ព្ទ", "#2a62c8", "#ffffff"], barber: ["កាត់សក់", "#e6f0f4", "#c22c3a"], noodle: ["គុយទាវ", "#b3202c", "#ffe08a"], clothes: ["សម្លៀកបំពាក់", "#e0558c", "#fff4fa"], pharmacy: ["ឱសថស្ថាន", "#f4fbf6", "#168a5a"], tea: ["តែទឹកដោះគោ", "#f2c9a0", "#5b3424"], books: ["បណ្ណាគារ", "#2f6b52", "#fff3c4"], repair: ["ជួសជុលម៉ូតូ", "#f2b63a", "#2a1c26"], coffee: ["កាហ្វេ", "#5b3424", "#fff1d0"] };
 const NIGHT = { fruit: ["ផ្លែឈើស្រស់", "#2f7a3c", "#fff3c4"], sugarcane: ["ទឹកអំពៅ", "#1d4f22", "#ffe9a0"], milktea: ["តែទឹកដោះគោ", "#5b2f6e", "#ffe9f6"], icecream: ["ការ៉េម", "#a82c62", "#ffe9f6"], krama: ["ក្រមាខ្មែរ", "#a32433", "#ffe08a"], toys: ["តុក្កតា", "#8f3a10", "#ffe9a0"], grill: ["សាច់អាំង", "#8f1d30", "#ffe08a"], flowers: ["ហាងផ្កា", "#c2407e", "#ffffff"], shakes: ["ទឹកក្រឡុក", "#0f4360", "#ffe9a0"], sweets: ["បង្អែមខ្មែរ", "#8f1d30", "#ffe08a"], bread: ["នំប៉័ង", "#b8661f", "#fff3c4"], fried: ["ប្រហិតបំពង", "#c23a22", "#fff3c4"], phones: ["ទូរស័ព្ទ", "#1f2b5c", "#8fe3ff"], noodles: ["មីឆា", "#b3202c", "#ffe08a"], shirts: ["សម្លៀកបំពាក់", "#5b3f9e", "#ffffff"], shoes: ["ស្បែកជើង", "#24539c", "#ffffff"], bags: ["កាបូប មួក", "#2f6b52", "#fff3c4"], insects: ["ចង្រិតបំពង", "#5b3424", "#ffe08a"], corn: ["ពោតអាំង", "#7a4c0a", "#fff3c4"], seafood: ["គ្រឿងសមុទ្រ", "#14608a", "#ffffff"], darts: ["បាញ់ប៉ោងប៉ោង", "#24539c", "#ffe08a"], rings: ["បោះកង", "#c2407e", "#fff3c4"] };
-const RIVER_SIGNS = { sign_nr_fortune: ["មើលជោគជតា", "#4a2a7e", "#ffe08a"], sign_nr_ghost: ["ខ្មោច", "#1b1426", "#8fffc9"], sign_nr_arcade: ["ហ្គេម", "#14206b", "#8fe3ff"], sign_nr_massage: ["ម៉ាស្សាជើង", "#8f1d30", "#ffe08a"] };
+const RIVER_SIGNS = { sign_cr_noodle: ["គុយទាវ តាមផ្លូវ", "#1c6a66", "#ffe9a0"], sign_nr_fortune: ["មើលជោគជតា", "#4a2a7e", "#ffe08a"], sign_nr_ghost: ["ខ្មោច", "#1b1426", "#8fffc9"], sign_nr_arcade: ["ហ្គេម", "#14206b", "#8fe3ff"], sign_nr_massage: ["ម៉ាស្សាជើង", "#8f1d30", "#ffe08a"] };
 export const SIGNS = {
   sign_market: ["ផ្សារភូមិ", "#a32433", "#ffe08a"], sign_market_back: ["ផ្សារភូមិ", "#a32433", "#ffe08a"], sign_coffee: ["កាហ្វេ", "#5b3424", "#fff1d0"], sign_school: ["សាលាបឋមសិក្សា", "#24539c", "#ffffff"], sign_pagoda: ["វត្តភូមិ", "#8f1d30", "#ffd76a"],
   sign_bridge: ["ស្ពានស្នេហ៍", "#a32433", "#ffe08a"], sign_bridge_back: ["ស្ពានស្នេហ៍", "#a32433", "#ffe08a"], sign_cafe_town: ["កាហ្វេ", "#2b2430", "#fff1d0"], sign_university: ["សាកលវិទ្យាល័យ", "#24539c", "#ffe9a0"], sign_university_gate: ["សាកលវិទ្យាល័យ", "#24539c", "#ffe9a0"], sign_hospital: ["មន្ទីរពេទ្យ", "#1f7fa8", "#ffffff"], sign_rooms: ["បន្ទប់ជួល", "#f2702a", "#ffffff"],
@@ -21,7 +22,7 @@ export const SIGNS = {
   sign_shop_noodle_2: ["បាយឡុកឡាក់ អាលាភ", "#b3202c", "#ffe08a"], sign_night_market_back: ["ផ្សាររាត្រី", "#a32433", "#ffe08a"], sign_night_stall_1: ["តូបជួល", "#3a4a5c", "#ffffff"], sign_night_stall_2: ["តូបជួល", "#3a4a5c", "#ffffff"], sign_night_stall_3: ["តូបជួល", "#3a4a5c", "#ffffff"], sign_night_stall_4: ["តូបជួល", "#3a4a5c", "#ffffff"], sign_night_market: ["ផ្សាររាត្រី", "#a32433", "#ffe08a"], sign_wedding: ["សិរីមង្គលអាពាហ៍ពិពាហ៍", "#b3202c", "#ffe08a"], sign_bus: ["ស្ថានីយឡានក្រុង", "#2a62c8", "#ffffff"], sign_petrol: ["ស្ថានីយប្រេង", "#d8342f", "#ffffff"],
 };
 const MOVES = /^(ride_|tuktuk_|car_\d|bus_0|motorbike|bicycle|boat|ox_cart|cow|chicken|buffalo|football$|house_.*door|kitchen_table|cafe_chair|ice_cart|flag$|ceiling_)/;
-const TREE = /^(palm|tree|banana|big_tree|bush|town_(palm|coco|tree|bush))/;
+const TREE = /^(decor_(palm|tree|bush|bamboo_clump)|palm|tree|banana|big_tree|bush|town_(palm|coco|tree|bush))/;
 
 // The map file keeps points as small whole numbers (see shrink() in build_village.py). This makes them metres again.
 export function unpackMap(root) { const done = new Set(); root.traverse(o => { const g = o.geometry, q = g?.userData.q; if (!q || done.has(g)) return; done.add(g); const a = g.attributes.position, d = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) for (let k = 0; k < 3; k++) d[i * 3 + k] = a.array[i * 3 + k] * q[k] + q[k + 3]; g.setAttribute("position", new THREE.BufferAttribute(d, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); }); return root; }
@@ -34,7 +35,7 @@ export async function loadMap(world, url = "assets/village.glb") {
   const top = o => { while (o.parent && o.parent !== root) o = o.parent; return o; }, all = []; root.traverse(o => { if (o.isMesh) all.push(o); });
   const matOf = (old, sway) => {
     const n = old.name, key = n + sway; if (mats.has(key)) return mats.get(key); let m, map = old.map; if (map) map.anisotropy = 16; const c = map ? "#fff" : n === "yellow_wall" ? "#ffd07a" : old.color;
-    if (/^water_/.test(n)) m = runningWater(n.slice(6)); else if (/water/.test(n)) m = waterSurface(n === "water" ? "#1f7c96" : "#4b9088");
+    if (/^water_/.test(n)) m = runningWater(n.slice(6)); else if (/water/.test(n)) m = waterSurface(n === "water" ? "#1f7c96" : n === "pond_water" ? "#1c4a42" : "#4b9088", n === "pond_water");
     else if (n === "lamp") { m = surface("plain", { color: "#ffe2a8", emissive: "#ffc873", rough: .5 }); glow.push([m, L => .25 + 1.9 * L.lamps]); }
     else if (/^lantern/.test(n)) { m = surface("plain", { color: c, emissive: "#" + old.color.getHexString(), rim: .3 }); { const k = /white|gold/.test(n) ? .75 : 2.1; glow.push([m, L => .22 + k * L.lamps]); } }
     else if (/^lit_/.test(n)) { m = surface("plaster", { color: c, two: old.side === 2, emissive: "#" + old.color.getHexString() }); glow.push([m, L => .03 + .42 * L.lamps]); }      // walls with lamps on them
@@ -51,7 +52,7 @@ export async function loadMap(world, url = "assets/village.glb") {
   { const d = "០១២៣៤៥៦៧៨៩", one = new Map(), nums = []; root.updateMatrixWorld(true); for (const o of all) { const q = /^decor_number_(\d)_(\d+)$/.exec(top(o).name); if (!q) continue; if (+q[2] < 500) { if (!one.has(q[1])) one.set(q[1], new Map()); one.get(q[1]).set(o.material.name, o.geometry); } else nums.push([+q[2], o]); }
     const order = [...new Set(nums.map(q => q[0]))].sort((a, b) => a - b); for (const [n, o] of nums) { const want = d.indexOf(YEAR[order.indexOf(n) % 4]), g = one.get(String(want))?.get(o.material.name); if (g) o.geometry = g; } }      // the big numbers on the map follow YEAR
   for (const o of all) {
-    const t = top(o), name = t.name; if (/^sign_/.test(o.name) && !/frame/.test(o.name)) continue; if (!ids.has(t)) { ids.set(t, [++id, 0]); if (/^decor_(flags|lanterns|lights)/.test(name)) hang.push([id, new THREE.Box3().setFromObject(t).expandByScalar(1.6)]); { const q = new THREE.Box3().setFromObject(t), y = q.max.y - q.min.y; let leafy = false; t.traverse(k => { if (/^(leaf|palm|petal)/.test(k.material?.name || "")) leafy = true; }); if (leafy && y > 3.5 && q.max.x - q.min.x < 30) crowns.push(q.expandByVector(V(1, 1.8, 1))); } const z = new THREE.Box3().setFromObject(t).getSize(V()); if ((max(z.x, z.z) < 4.7 && z.y < 6.5 && !/^(house|stall|shop|arch|gate|stupa|stage|slide|swing|decor_alley_wall|decor_(stall|sell)_)/.test(name)) || max(z.x, z.z) < 2.7 || /bridge_rail|railing/.test(name)) small.add(id); if (small.has(id) && z.y > .75) { const b = new THREE.Box3().setFromObject(t); tall.push([id, b.getCenter(V()), max(z.x, z.z) / 2]); } } const pid = ids.get(t)[0] + .04 * (ids.get(t)[1]++ % 20);
+    const t = top(o), name = t.name; if (/^sign_/.test(o.name) && !/frame/.test(o.name)) continue; if (!ids.has(t)) { ids.set(t, [++id, 0]); if (/^decor_(flags|lanterns|lights)/.test(name)) hang.push([id, new THREE.Box3().setFromObject(t).expandByScalar(1.6)]); { const q = new THREE.Box3().setFromObject(t), y = q.max.y - q.min.y; let leafy = false; t.traverse(k => { if (/^(leaf|palm|petal)/.test(k.material?.name || "")) leafy = true; }); if (leafy && y > 3.5 && q.max.x - q.min.x < 30) crowns.push(q.expandByVector(V(1, 1.8, 1))); } const z = new THREE.Box3().setFromObject(t).getSize(V()); if ((max(z.x, z.z) < 4.7 && z.y < 6.5 && !/^(house|stall|shop|arch|gate|stupa|stage|slide|swing|decor_alley_wall|decor_(stall|sell)_)/.test(name)) || max(z.x, z.z) < 2.7 || /bridge_rail|railing/.test(name)) small.add(id); if (small.has(id) && z.y > .75) { const b = new THREE.Box3().setFromObject(t); tall.push([id, b.getCenter(V()), max(z.x, z.z) / 2]); } } const pid = /^country_(dirt|asphalt|link|ponds)/.test(name) ? 999 : ids.get(t)[0] + .04 * (ids.get(t)[1]++ % 20);
     if (/^(decor_(stall|sell|alley)_|sign_(nm|night_stall)_.*frame)/.test(name) && !stalls.has(ids.get(t)[0])) stalls.set(ids.get(t)[0], { box: new THREE.Box3().setFromObject(t), signs: [] });
     const flap = /^decor_(flags|laundry|flagpole)/.test(name), sway = flap || TREE.test(name) && !/trunk/.test(o.material.name), ground = /^(grass.*|dirt|yard|bank|hill.*|asphalt|paint_white)$/.test(o.material.name);
     // keep one of every thing, so a story can put it anywhere ("props")
@@ -132,6 +133,7 @@ export async function loadMap(world, url = "assets/village.glb") {
     }
   }
   world.scene.add(fixed); world.setLamps(lamps); world.onTime(L => { glow.forEach(([m, f]) => { m.emissiveIntensity = f(L); }); glowPainted(); });
+  makeGrass(world, marks, world.light);
   const get = n => { const o = marks.get(n); if (!o) throw new Error("The map has nothing called " + n); return o; }, doors = new Map();
   return {
     light(props) { const l = props.filter(o => o.light).slice(0, 8).map(o => o.light); world.setLamps(l.length ? [...l, ...lamps] : lamps); },

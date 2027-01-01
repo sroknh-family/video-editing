@@ -3,13 +3,22 @@
 Every agent reads this first and updates it after each finished step.
 
 **Last updated:** 1 January 2027, by Claude Code
-**Stage:** The big night market now has 47 filming places (140 in the whole map) and is in the real map and kit. Ah Leap's shop, `new_places` and the joined workflow guides (Antigravity) are also in. All of this was pushed to GitHub main on 1 January 2027, when the user asked.
+**Stage:** New: the country road (nature, 8 places, 148 in the whole map), a camera that glides and drives like in a game, golden-hour light and living grass. All of it is in the real map and kit, Pushed to GitHub main on 1 January 2027, when the user asked.
 
 ## Next step
 
-User looks at `projects/_story-kit/pictures/night-market-places.jpg`, confirms the Khmer signs (also «បាយឡុកឡាក់ អាលាភ»). The user did not want the offered story ideas; wait for their own idea for the next funny video.
+User looks at the demo clip (`projects/_village-map/drafts/country-road-demo.mp4`, only on this computer) and `projects/_story-kit/pictures/country-road.jpg` and confirms the Khmer sign «គុយទាវ តាមផ្លូវ». Older signs are still waiting for a yes too (see below). The user did not want the offered story ideas: wait for their own idea.
 
 ## Recent work
+
+**Country road, game camera, golden light (Claude Code, 1 January 2027).** The user sent two Wobble Animation videos (camera, map, "like a game and high shader") and said "they can show their village nature. and we don't have that". Made our own way: no story, words, people or exact place was copied.
+
+- Map: `additions/19_country_road.py`, 18 new parts (430 now). `village.glb` is 61 MB. It also put short grass on the free grass of the old village.
+- Kit: `grass.js` (new), time `golden` and sun rays (`engine.js`), gliding camera, `RIDE` and `DRIVE` tables and shots `chase`, `orbit`, `side`, `away` (`player.js`), people on the road (`market.js`), 8 places, `tools/story.py` knows all of it. `"camera": "cut"` in a story gives the old cuts back.
+- Checked: pictures of the 8 places, and some by day and night; older places; the camera path of 4 test stories measured at 30 points a second (one real jump was found and repaired); all five 2027-01-01 stories with `story.py check`; a 36 s test story with `story.py make` in a copy outside this folder (1080x1920, -14.0 LUFS, no black or silent part). After that clip the palms far from the road got a lighter shape; that was checked with pictures only.
+- Walk page: about 40 pictures a second in the village, 33 on the country road (was 43 to 59).
+- Not checked: nobody listened to the clip; no weak laptop was tried; no story with spoken lines was made with the new camera yet; `"camera": "cut"` was not tried in a full video.
+- Backup: `projects/_village-map/drafts/before-country-road/` (only on this computer).
 
 **Night market, part 2 (Claude Code, 1 January 2027).** The user asked: "make it more detail. and i think should add more. so when the story there is gonna have alot shooting place".
 

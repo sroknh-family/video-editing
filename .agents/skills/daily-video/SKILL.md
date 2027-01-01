@@ -37,6 +37,7 @@ Read `projects/_story-kit/README.md` once, then replace everything in `projects/
 - Natural spoken Khmer, as friends and family talk. Numbers and English words in Khmer letters in `say`.
 - Everyone listening reacts. Use faces, actions, sounds and silent moments.
 - Keep each person's home, work and family from `docs/UNIVERSE.md`.
+- **Camera and nature:** for village life or a trip, use the `country_*` places with `"time": "golden"`, and let people talk while they `ride` (`remork`, `oxcart`, `tuktuk_khmer` take up to 4). Leave `shot` out most of the time: the camera glides by itself. Give a scene with talking 4 or more beats, so the camera has time to move.
 - **The map grows with every video (`AGENTS.md`):** if the story truly needs a new permanent shop, stall, home or open place, declare it under `"new_places"` in `story.json` (with a Khmer `sign` if it is a shop, and `people` who live or work there). It is saved to `projects/_story-kit/added-places.json` for future videos and `tools/walk.py` without Blender. Keep small one-off joke items in scene `"props"`. Never hide a whole shop or house in `"props"`.
 - Use different places, times of day and parts (`props`) from the last videos.
 - A story without words is fine (a sad music video): use beats with `sec` and no `say`. Never put a song or its lyrics in without permission from the owner.

@@ -29,7 +29,7 @@ function go(name) {
   const P = PLACES[name], { p, yaw } = map.spot(P.spot), a = P.yaw === undefined ? yaw : P.yaw * PI / 180; me.p.copy(p); base.copy(p); nearAt.set(1e9, 0, 0); gather(me.p); if (!P.room) { const y = floorAt(p.x, p.y, p.z); if (y !== null) me.p.y = y; }
   me.vy = 0; me.yaw = a + PI; view.yaw = a; view.tilt = .16; view.now = 2.5; room = !!P.room; setTime(time); $("place").value = name;
 }
-function setTime(t) { time = t; hour = t === "night" ? "night" : t === "sunset" ? "sunset" : "day"; world.setTime(room ? (t === "night" ? "insideNight" : "inside") : t); settle(); }
+function setTime(t) { time = t; hour = t === "night" ? "night" : /sunset|golden/.test(t) ? "sunset" : "day"; world.setTime(room ? (t === "night" ? "insideNight" : "inside") : t); settle(); }
 
 // ---------- the people who live here: each one is where the plan of the day says ----------
 function settle() {

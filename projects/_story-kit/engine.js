@@ -20,6 +20,8 @@ export const rng = (seed = 7) => (a = 0, b = 1) => { seed = (seed * 16807) % 214
 export const LIGHT = {
   day:    { sky: ["#1f78d8", "#5fb4f0", "#c4e6f8"], cloud: "#ffffff", fog: ["#bcdff2", .0026], hemi: ["#d2e6ff", "#b39f74", 1.05], sun: ["#fff0d0", 3.5, [46, 74, 50]], env: .55, lamps: 0, window: .12, shaft: [1, .93, .76], shaftK: .045, mist: .03, rim: [.85, .95, 1.1], exposure: 1.06, card: 1.12 },
   sunset: { sky: ["#4b58b4", "#f08f78", "#ffd48c"], cloud: "#ffcfae", fog: ["#f0ad8c", .0044], hemi: ["#d9a6cc", "#8d6c6c", .95], sun: ["#ffa85c", 3.5, [-62, 30, 40]], env: .55, lamps: .6, window: .7, shaft: [1, .66, .36], shaftK: .10, mist: .06, rim: [1.2, .72, .44], exposure: 1.06, card: 1.04 },
+  // the last hour before evening: low sun, long shadows, warm dust in the air, blue sky
+  golden: { sky: ["#2a6fc4", "#7db4dc", "#ffd58e"], cloud: "#ffdcc0", fog: ["#f8c98c", .0027], hemi: ["#a9c4f2", "#a8683c", .80], sun: ["#ffb057", 5.4, [72, 21, 15]], env: .50, lamps: .25, window: .5, shaft: [1, .66, .30], shaftK: .13, mist: .05, rim: [1.5, .92, .45], exposure: 1.02, card: 1.10, glow: 1, cover: .545 },
   night:  { sky: ["#070a2c", "#1b2166", "#54468f"], cloud: "#33367e", fog: ["#252458", .0062], hemi: ["#8a94ff", "#54406a", 1.15], sun: ["#9db0ff", 1.15, [-34, 62, 34]], env: .50, lamps: 1, window: 1.5, shaft: [.50, .58, 1], shaftK: .07, mist: .16, rim: [.55, .62, 1.2], exposure: 1.20, card: .92, stars: true },
   rain:   { sky: ["#66788c", "#8fa1b0", "#bcc8cf"], cloud: "#a9b6c0", fog: ["#a9b7c0", .0105], hemi: ["#ccdaea", "#857f78", 1.7], sun: ["#dbe6f2", .9, [30, 74, 40]], env: .7, lamps: .55, window: .6, shaft: [.8, .87, .95], shaftK: .02, mist: .22, rim: [.75, .88, 1], exposure: 1.06, card: .98 },
   inside: { sky: ["#2b86dc", "#79c3f2", "#dff3fa"], cloud: "#ffffff", fog: ["#ffe9cf", .0008], hemi: ["#fff3df", "#b99a80", 1.35], sun: ["#fff0d6", 1.9, [-12, 26, 46]], env: .50, lamps: .55, window: .55, shaft: [1, .93, .8], shaftK: .05, mist: 0, rim: [1, .92, .85], exposure: 1.02, card: 1.08 },
@@ -100,6 +102,7 @@ vec3 bump(vec3 p,vec3 n,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross
  float up=smoothstep(1.6,-.5,vW.y)*smoothstep(13.,8.,abs(vW.x-58.-5.*sin(-vW.z/26.)));
  ${kind === "grass" || kind === "leaf" ? "" : "if(up>.01&&vW.y<1.6)col+=col*caustic(q*1.1,T*.5+23.)*up*(.3+.9*day);"}
  diffuseColor.rgb=col; }`)
+      .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>${/ground|grass|asphalt/.test(kind) ? "\nmaterial.specularColor*=.35;material.specularF90=.18;" : ""}`)      // earth and road do not turn white when we look at the sun
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*gR,.05,1.);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n{vec3 Nl=normalize(vNl),A,B;vec2 q=flatq(Nl,A,B);float fw=max(length(dFdx(q)),length(dFdy(q))),e=.0016+.75*fw,k=gH*smoothstep(.060,.012,fw);if(k>.01){float h0=hh(q,Nl,vP);vec3 g=(A*(hh(q+vec2(e,0.),Nl,vP)-h0)+B*(hh(q+vec2(0.,e),Nl,vP)-h0))/e*k;g-=Nl*dot(g,Nl);normal=normalize(normal-clamp(normalMatrix*g,-.9,.9));}}`)
       .replace("#include <opaque_fragment>", `{ vec3 E=normalize(vViewPosition);float fr=pow(1.-clamp(dot(E,normal),0.,1.),3.2);
@@ -113,7 +116,7 @@ vec3 bump(vec3 p,vec3 n,float h){vec3 a=dFdx(p),b=dFdy(p),r1=cross(b,n),r2=cross
 }
 
 // River and pond: mirror, fresnel, moving ripples and caustics on the river bed
-export function waterSurface(color = "#1f7c96") {
+export function waterSurface(color = "#1f7c96", pond = false) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: .12, metalness: 0 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
@@ -123,11 +126,12 @@ export function waterSurface(color = "#1f7c96") {
  vec3 E=normalize(cameraPosition-vW);float f=.05+.95*pow(1.-clamp(E.y+w.x*.10,0.,1.),3.4);
  float side=abs(q.x-58.-5.*sin(-q.y/26.)),shallow=smoothstep(4.5,9.,side);
  vec3 bed=mix(vec3(.030,.17,.21),vec3(.36,.36,.24)*(.7+.6*fb(q*2.3)),shallow*.8);float ca=caustic(q*.8+w*.5,T*.55+11.)*smoothstep(60.,14.,ds);
+ ${pond ? "bed=mix(vec3(.018,.085,.075),vec3(.05,.10,.06),fb(q*.7));ca*=.15;" : ""}
  vec3 deep=bed*(.25+.9*day)+ca*(.10+.55*day)*mix(.35,1.,shallow)*max(sunC,vec3(.14,.17,.3))*.42;
  vec3 r=deep;if(mOn!=0.&&abs(vW.y-mY)<.3){vec4 uv=mMat*vec4(vW.x+w.x*.16,vW.y,vW.z+w.y*.16,1.);vec2 u=uv.xy/uv.w+w*vec2(.013,.042)*min(1.,10./ds);r=textureLod(mMap,u,.4).rgb*.65+textureLod(mMap,u+vec2(0.,.012),1.8).rgb*.35;}else{r=mix(vec3(.36,.58,.80),vec3(.80,.92,1.),w.x+.5)*(.18+.82*day)*.8;f*=.8;}
  outgoingLight=mix(deep,r,clamp(f,0.,.96))+outgoingLight*.10;outgoingLight+=smoothstep(.80,.95,vn(q*vec2(2.2,6.)+T*.6))*.16*(r+sunC*.1); }\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => "kit-water1"; return m;
+  m.customProgramCacheKey = () => "kit-water1" + pond; return m;
 }
 
 // Mountain water. "fall" = thrown over the edge, uv.y is the seconds it has fallen, so it speeds up like real water.
@@ -192,9 +196,9 @@ void main(){vec3 p=pos(vUv);float a0=fract(52.9829189*fract(dot(floor(gl_FragCoo
  vec3 c=CW[3].xyz,w=(CW*vec4(p,1.)).xyz-c;float L=min(length(w),52.);w=normalize(w);float F=0.,G=0.;
  for(int i=0;i<18;i++){float d=L*(float(i)+a0)/18.;vec3 q=c+w*d;float den=exp(-max(0.,q.y-base)*.34)*(.55+.9*vn(q.xz*.22+vec2(T*.16,T*.05)+q.y*.3));F+=den;vec4 s=SM*vec4(q,1.);s.xyz/=s.w;float lit=(any(lessThan(s.xyz,vec3(0.)))||any(greaterThan(s.xyz,vec3(1.))))?1.:texture(S,vec3(s.xy,s.z-.0015));G+=lit*(.35+.65*den);}
  F*=L/18./26.;G*=L/18./26.;float ph=pow(max(0.,dot(w,sunD)),3.)*1.6+.35;gl_FragColor=vec4(ao,1.-exp(-F*mist*3.),G*ph,1.);}` }));
-    this.u = { line: { value: 1 }, blur: { value: 0 }, focus: { value: 8 }, haze: { value: new THREE.Color() }, shaft: { value: V() }, aoC: { value: V(.30, .22, .40) } };
+    this.u = { line: { value: 1 }, blur: { value: 0 }, focus: { value: 8 }, haze: { value: new THREE.Color() }, shaft: { value: V() }, sunS: { value: V(0, 0, 0) }, aoC: { value: V(.30, .22, .40) } };
     this.mix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { C: { value: this.main.texture }, A: { value: this.ao.texture }, G: { value: this.geo.texture }, GD: { value: this.geo.depthTexture }, D, PI, ...this.u, px: { value: new THREE.Vector2(1 / w, 1 / h) } }, vertexShader: VS,
-      fragmentShader: com + `uniform sampler2D C,A,G,GD;uniform vec2 px;uniform float line,blur,focus;uniform vec3 haze,shaft,aoC;
+      fragmentShader: com + `uniform sampler2D C,A,G,GD;uniform vec2 px;uniform float line,blur,focus;uniform vec3 haze,shaft,aoC,sunS;
 vec3 soft(vec2 u){vec3 s=vec3(0.);vec2 e=px*2.;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++)s+=texture2D(A,u+(vec2(x,y)+.5)*e).rgb;return s/16.;}
 float edge(vec2 u,float r){float z=min(90.,lz(GD,u));vec4 g=textureLod(G,u,0.);float o=0.;vec2 d[4];d[0]=vec2(r,0.);d[1]=vec2(0.,r);d[2]=vec2(r,r)*.7;d[3]=vec2(-r,r)*.7;
  for(int i=0;i<4;i++){vec2 q=d[i]*px;float a=min(90.,lz(GD,u+q)),b=min(90.,lz(GD,u-q));vec4 ga=textureLod(G,u+q,0.),gb=textureLod(G,u-q,0.);o=max(o,smoothstep(.012,.04,abs(a+b-2.*z)/z));float nn=max(distance(ga.xyz,g.xyz),distance(gb.xyz,g.xyz));o=max(o,.78*smoothstep(.26,.58,nn));o=max(o,.55*step(.003,abs(ga.w-gb.w)));}return o*smoothstep(62.,10.,z);}
@@ -202,7 +206,10 @@ void main(){float zm=lz(D,vUv),zg=lz(GD,vUv);vec3 c=textureLod(C,vUv,0.).rgb;
  if(blur>0.){float coc=clamp((zm-focus)/max(3.5,focus*.85)-.18,0.,1.4)*blur*.0075;if(coc>.0004){vec3 s=c;float w=1.;for(int i=0;i<24;i++){float k=sqrt((float(i)+.5)/24.),a=float(i)*2.39996;vec2 u=vUv+vec2(cos(a),sin(a)*px.y/px.x)*k*coc;if(lz(D,u)>focus*.92){vec3 t=min(textureLod(C,u,0.).rgb,vec3(4.8));float l=max(t.r,max(t.g,t.b)),b=1.+smoothstep(1.,2.5,l)*2.4;s+=t*b;w+=b;}}c=s/w;}}
  vec3 A3=soft(vUv);c*=mix(aoC,vec3(1.),A3.r);
  if(zm>zg-.06-zg*.01){float r=mix(1.30,.62,smoothstep(5.,30.,zg));float e=.25*(edge(vUv+px*vec2(.25,.12),r)+edge(vUv+px*vec2(-.25,-.12),r)+edge(vUv+px*vec2(.12,-.25),r)+edge(vUv+px*vec2(-.12,.25),r));c=mix(c,c*vec3(.13,.08,.12)+vec3(.006,.003,.010),e*line*mix(1.,.30,clamp((zm-focus)/14.*blur,0.,1.)));}
- c=mix(c,haze,clamp(A3.g,0.,.75));c+=shaft*A3.b;if(!(c.r+c.g+c.b<1e4))c=haze;gl_FragColor=vec4(max(c,0.),1.);}      /* isnan: one broken point must not fill the picture */` }));
+ c=mix(c,haze,clamp(A3.g,0.,.75));c+=shaft*A3.b;
+ // low sun: light comes between the trees in long rays
+ if(sunS.z>0.){vec2 q=(vUv-sunS.xy)*vec2(px.y/px.x,1.);float r=length(q),j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),g=0.;for(int i=0;i<28;i++){vec2 u=mix(vUv,sunS.xy,(float(i)+j)/28.);u=clamp(u,.002,.998);g+=step(140.,lz(D,u));}g/=28.;c+=vec3(1.,.64,.28)*sunS.z*g*(.36*exp(-r*1.6)+.75*exp(-r*5.));c=mix(c,haze*1.1,.20*sunS.z*exp(-r*1.4)*smoothstep(8.,90.,zm));}
+ if(!(c.r+c.g+c.b<1e4))c=haze;gl_FragColor=vec4(max(c,0.),1.);}      /* isnan: one broken point must not fill the picture */` }));
   }
   render(r, write) {
     r.setRenderTarget(this.main); r.clear(); r.render(this.scene, this.camera); const e = this.eye, c = this.camera;
@@ -256,6 +263,7 @@ function makeAir(scene) {
 export const GRADE = {
   day:    { lo: [.006, .012, .034], hi: [.022, .014, -.006], gam: [1, 1, 1], sat: 1.26, con: .34, bloom: [.18, .55, 1.45] },
   sunset: { lo: [.014, .006, .046], hi: [.022, .012, -.004], gam: [1, 1, .97], sat: 1.04, con: .30, bloom: [.20, .60, 1.45] },
+  golden: { lo: [.004, .010, .040], hi: [.034, .016, -.012], gam: [1, 1, 1], sat: 1.22, con: .46, bloom: [.22, .70, 1.55] },
   night:  { lo: [.004, .008, .046], hi: [.040, .018, -.010], gam: [1, .99, .96], sat: 1.28, con: .30, bloom: [.30, .72, 1.12] },
   rain:   { lo: [.002, .014, .026], hi: [.004, .010, .012], gam: [1, .99, .98], sat: 1.12, con: .30, bloom: [.30, .62, 1.15] },
   inside: { lo: [.014, .008, .022], hi: [.024, .014, -.006], gam: [1, 1, 1.01], sat: 1.24, con: .32, bloom: [.18, .55, 1.45] },
@@ -283,10 +291,10 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec3 hal=vec3(0.);for(int i=0;i<1
  c+=lo*(1.-l)*(1.-l)+hi*smoothstep(.45,1.,l)*(1.-.5*l);if(sad>0.)c=mix(c,c*vec3(.84,.92,1.12)+vec3(-.006,.002,.022)*(1.-l),sad);if(warm>0.)c=mix(c,c*vec3(1.08,1.01,.88)+vec3(.02,.01,-.006),warm);
  vec2 q=vUv-.5;c*=1.-.26*smoothstep(.40,.90,length(q*vec2(.95,.84)));c*=1.-dark;c+=(fract(sin(dot(gl_FragCoord.xy+floor(t*12.),vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(c,1.);}` });
   const motion = new MotionPass(scene, camera, ink, width, height), was = new THREE.PerspectiveCamera(); composer.addPass(ink); composer.addPass(motion); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(grade);
-  let L = LIGHT.day, lamps = [], onTime = [];
+  let L = LIGHT.day, lamps = [], onTime = []; const before = [];
   const look = n => { if (!cache.has(n)) { const map = skies[n] || makeSky(renderer, LIGHT[n], n, light ? 2048 : 4096), es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map, side: 1, toneMapped: false }))); cache.set(n, { map, env: pm.fromScene(es, .02).texture }); } return cache.get(n); };
   return {
-    renderer, scene, camera, sun, hemi, bloom, grade, motion, get light() { return L; }, setLamps: l => { lamps = l; }, onTime: f => onTime.push(f),
+    before, light: light || !!size, renderer, scene, camera, sun, hemi, bloom, grade, motion, get light() { return L; }, setLamps: l => { lamps = l; }, onTime: f => onTime.push(f),
     setTime(name) {
       const q = look(name); L = LIGHT[name]; dome.material.map = q.map; dome.material.needsUpdate = true; scene.environment = q.env; scene.environmentIntensity = L.env; scene.fog.color.set(L.fog[0]); scene.fog.density = L.fog[1];
       hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2]; sun.color.set(L.sun[0]); sun.intensity = L.sun[1]; renderer.toneMappingExposure = L.exposure;
@@ -299,7 +307,7 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;vec3 hal=vec3(0.);for(int i=0;i<1
       U.T.value = t; dome.position.copy(camera.position).setY(0); camera.updateMatrixWorld();
       const d = V(...L.sun[2]).normalize(), sn = 60 / SH, tx = Math.round(at.x / sn) * sn, tz = Math.round(at.z / sn) * sn; sun.target.position.set(tx, at.y, tz); sun.position.copy(sun.target.position).addScaledVector(d, 90); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
       fill.position.copy(camera.position).add(V(0, 3, 0)); fill.target.position.copy(at); fill.target.updateMatrixWorld(); fill.intensity = L.stars ? .55 : .35;
-      U.sunV.value.copy(d).transformDirection(camera.matrixWorldInverse); ink.fog.sunD.value.copy(d); ink.fog.base.value = at.y;
+      U.sunV.value.copy(d).transformDirection(camera.matrixWorldInverse); ink.fog.sunD.value.copy(d); { const s = camera.position.clone().addScaledVector(d, 400), q = s.clone().applyMatrix4(camera.matrixWorldInverse), k = L.glow && q.z < 0 ? L.glow * Math.min(1, -q.z / 400 * 1.6) : 0; s.project(camera); ink.u.sunS.value.set(s.x * .5 + .5, s.y * .5 + .5, k * Math.max(0, 1 - Math.max(0, Math.hypot(s.x, s.y) - 1) * .45)); } before.forEach(f => f(camera, t)); ink.fog.base.value = at.y;
       if (L.lamps) { const near = lamps.map(p => [p.distanceTo(at), p]).sort((a, b) => a[0] - b[0]); pool.forEach((l, i) => { const q = near[i]; l.intensity = q && q[0] < 34 ? 12 * L.lamps : 0; if (q) l.position.copy(q[1]); }); } else pool.forEach(l => { l.intensity = 0; });
       rain(raining, at); air(inAir, at, skyAt); renderer.shadowMap.needsUpdate = true; if (mi) mirror.draw(renderer, scene, camera, mi[0], mi[1]); else { U.mOn.value = 0; U.mMap.value = black; }
       ink.u.blur.value = blur; ink.u.focus.value = focus; ink.u.line.value = line; grade.uniforms.dark.value = dark; grade.uniforms.sad.value = sad; grade.uniforms.warm.value = warm; if (eye) { was.position.copy(eye.p); was.up.copy(camera.up); was.lookAt(eye.look); was.updateMatrixWorld(); } motion.set(movers, eye ? was : camera); composer.render();

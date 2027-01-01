@@ -28,14 +28,14 @@ Each item in `scenes`:
 |---|---|
 | `place` | One name from the list. Must be there |
 | `cast` | 1 to 6 people: `"songha"` or `{"who": "songha", "enter": "walk", "hold": "flower", "face": "happy", "pose": "hips", "sit": true}` |
-| `time` | `day`, `sunset`, `night` |
+| `time` | `day`, `golden` (last hour before evening: low sun, long shadows, sun rays), `sunset`, `night` |
 | `rain` | `true` |
 | `sky` | `fireworks` |
 | `mood` | `sad` or `warm`: changes the colours |
 | `music` | Another music for this scene |
 | `extras` | How many people stand behind |
 | `props` | Any reusable part: `{"part": "ducks", "at": [-1.5, 1], "to": [1.5, 1], "turn": 90, "size": 1, "sec": 5}`. `at` is metres right and forward of the middle. `to` makes it move |
-| `ride` | The first two people ride and the camera goes with them: `true` (old bicycle) or `bike_city`, `bike_pink`, `moto_dream`, `moto_scooter`. Best at `field_road` |
+| `ride` | The cast rides and the camera drives with them. 2 people: `true` (old bicycle), `bike_city`, `bike_pink`, `moto_dream`, `moto_scooter`. Up to 4 people, the first one drives: `remork` (motorbike with trailer), `tuktuk_khmer`, `oxcart` (two cows pull it). Best at `country_road`, `country_street` and `field_road` |
 | `travel` | The camera flies over the village to this place. It works by itself. `false` turns it off, a number such as `4` makes it that many seconds |
 | `beats` | What happens, in order |
 
@@ -47,7 +47,7 @@ Each item in `beats` (everything is optional):
 | `text` | The caption, if it must look different from `say` (for example `$5`) |
 | `face`, `pose`, `hold`, `do` | How the speaker looks and moves |
 | `react` | What others do: `{"mae": "shock"}` or `{"mae": {"face": "angry", "do": "jump"}}` |
-| `shot` | The camera. `air` shows a big view first (mountain places and the big houses). Leave it out and the kit chooses |
+| `shot` | The camera. New: `chase` (from behind, down the road), `orbit` (round the people), `side` (only for a ride), `away` (back and up, good for the end). `air` shows a big view first (mountain places and the big houses). Leave it out and the kit chooses |
 | `sfx` | A sound |
 | `card` | Big words on the screen |
 | `sec` | Length of a moment without words |
@@ -107,6 +107,18 @@ A story starts high over the village and comes down to the people. When the next
 | HDRI sky, made here for each time of day. Your own `.hdr` also works | `sky.js` |
 | Reflections, light through leaves, petals and skin, glow, film colours (`GRADE`) | `engine.js` |
 | Motion blur on fast things | `motion.js` |
+
+## The moving camera
+
+In one scene the camera does not cut. It glides in a bow from person to person and always turns a little. If a wall or a person is in the way, the kit cuts there. A very angry or shocked face gets a fast move. The last outdoor moment of a story goes back and up by itself. `"cut": true` on a beat makes one cut, `"camera": "cut"` at the top of `story.json` gives the old cuts back.
+
+## The country road
+
+Red earth, sugar palms, houses on legs, lotus ponds, golden fields, cows, roadside stalls. All names are in `pictures/country-road.jpg`. The time is `golden` if you do not write `time`.
+
+- `country_road` (red road, for a ride), `country_palms` (looks down the road), `country_village` (house on legs), `country_pond` (lotus), `country_street` (paved road, for a ride), `country_stall`, `country_noodles` (big open hall), `country_shops`.
+- On a ride, other traffic comes the other way and people walk beside the road. `"extras": 0` makes the road empty.
+- `grass.js` grows grass where the map has a mark `grasszone_gold_N`, `grasszone_reed_N` or `grasszone_lawn_N`. The size of the mark is the size of the field. No grass grows in `grassfree_N`.
 
 ## The big night market
 
