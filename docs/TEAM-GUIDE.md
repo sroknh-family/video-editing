@@ -43,6 +43,12 @@ The AI checks the story and writes a short note for the next person. Then one of
 - **Automatic saving is on:** it is saved to GitHub for the team. You do nothing more.
 - **It is off, or GitHub does not work:** the AI gives you **one file**, such as `2027-01-02-lost-phone.story.json`. Send it on Telegram, and the video if there is one.
 
+**No GitHub account?** You can still get the newest version and work. Your AI never needs to push. For a story, say "done". If you changed something else, such as the setup for Windows, write:
+
+> Put all my work in one file for Songha.
+
+Send that `.work.json` file to Songha, not to the others.
+
 **You got a `.story.json` file?** Download it and drop it into Claude Code. Press send. The AI puts it in the right place, checks it and saves it to GitHub for the team (if automatic saving is on).
 
 To continue a story from another person, write:

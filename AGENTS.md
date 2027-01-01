@@ -70,6 +70,15 @@ The user shares this folder with a marketing team on GitHub, so files may have c
 3. Run `python3 tools/save_story.py projects/NAME "Save story: short name"`.
 4. If it was saved, say so in one line. If automatic saving is off or it was not saved, run `python3 tools/save_story.py --pack projects/NAME` and give the person that **one file** (show its full path and open its folder if you can). Say: "Send this file to the team on Telegram."
 
+**No GitHub account or login on this computer? Use the backup plan, and do not ask:**
+
+- Getting the newest version and committing both work without an account. Only the push needs one. Do not try to push again and again, and do not use another person's login.
+- If Git asks for an author name, use "Sroknh Team" with a made-up address such as `team@example.invalid`, for this folder only. The GitHub page is public, so never put a real email there.
+- A story: "done", as above. It gives one `*.story.json` file for the team.
+- Changes to tools, the kit, guides or anything else: run `python3 tools/save_story.py --pack-all`. It gives one `*.work.json` file with all work from this computer that is not on GitHub. Say: "Send this file to Songha on Telegram", and tell the person if the tool left something out.
+
+**When someone drops in a `*.work.json` file:** open it only on Songha's computer, with `--open "FULL PATH"`. On another computer, say that it must go to Songha. It joins the work but saves nothing to GitHub. It can change tools that run on every computer, so read every line of `git diff` and every new file first, test it, tell Songha in simple words what it changes, and push only when Songha asks.
+
 **When someone drops in a `*.story.json` file, even with no words:** it is a teammate's story. Do everything yourself:
 
 1. Run `python3 tools/save_story.py --open "FULL PATH"`. It gets the newest version from GitHub and puts the story and its note in the right place. Do not copy the file by hand. If you only have the text and no path, write it to a temporary file first.

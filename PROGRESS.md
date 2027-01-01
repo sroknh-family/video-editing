@@ -13,6 +13,8 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**Backup plan for a computer without a GitHub login (Claude Code, 1 January 2027).** Songha: "why don't u make the backup plan?" New: `tools/save_story.py --pack-all` puts all work that is not on GitHub, also tools and local commits, in one `.work.json` file for Songha. `--open` joins it on Songha's computer and saves nothing by itself. Waiting for the first real file: the Windows setup from a teammate's computer. Not tested on Windows. Saved to GitHub main on 1 January 2027, when Songha asked.
+
 **One prompt gives one video and one caption (Claude Code, 1 January 2027).** Songha: "they can just give one prompt then got the video and caption to post". Changed in the daily-video skill, `AGENTS.md` and `docs/TEAM-GUIDE.md`. Only the rules changed; no new video was made with them yet.
 
 - **Windows cannot make the video with the version on GitHub:** `tools/story.py` looks for the voice tools in `bin/python`, and Windows has `Scripts/python.exe`, so every story becomes WAITING. A teammate's Claude has Windows changes that are only on that computer (+466 -15 lines). Next: get them as a patch file, check them on this Mac, then save them for everyone.

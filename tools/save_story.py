@@ -5,13 +5,14 @@
   python3 tools/save_story.py --on | --off | --status      (this computer only)
   python3 tools/save_story.py --get                        the team's newest work, unsaved work here stays
   python3 tools/save_story.py --pack projects/NAME         one file to send to a teammate (story and note)
+  python3 tools/save_story.py --pack-all                   no GitHub login? one file with ALL work from this computer, also tools
   python3 tools/save_story.py --open "/path/NAME.story.json"   put a teammate's file in its place
 
 It saves the story folder and the shared story notes, never tools, the kit or videos.
 It gets the team's new work first and never forces. If two people changed the same thing it fixes that alone:
 notes keep both people's lines, a story changed in the same lines becomes two stories (NAME and NAME-b), and new
 places move to free land. Files it had to set aside are in .git/sroknh-backup/. If it cannot save, the work stays here."""
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import base64, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -173,8 +174,43 @@ def pack(folder):
     write(out, json.dumps({"kind": "sroknh-story", "name": folder.name, "mark": mark(story), "grew_from": sorted(known - {mark(story)}), "note": note.read_text(encoding="utf-8"), "waiting": (folder / "WAITING").exists(), "story": story}, ensure_ascii=False, indent=1))
     print(f"SEND THIS ONE FILE to the team: {out}")
 
+SECRET = re.compile(rb"gh[pousr]_[A-Za-z0-9]{20}|github_pat_|sk-[A-Za-z0-9_-]{20}|AIza[A-Za-z0-9_-]{30}|PRIVATE KEY-----")
+def pack_all():
+    """Everything here that is not on GitHub, for a computer that cannot push."""
+    git("fetch", "origin", "main"); base = git("merge-base", "HEAD", "origin/main")[1]
+    changed = sorted(set(names("diff", "--name-only", "-z", base)) | set(names("ls-files", "-z", "--others", "--exclude-standard"))); files, left = {}, []
+    for f in changed:
+        q = ROOT / f
+        if not q.is_file(): left.append(f"{f} (deleted here)"); continue
+        b = lf(q.read_bytes())
+        if len(b) > BIG or SECRET.search(b) or not allowed(f): left.append(f"{f} (too big, private, or not for sharing)"); continue
+        if b != lf(raw("show", f"{base}:{f}")): files[f] = base64.b64encode(b).decode()
+    if not files: print("Nothing to send: all work is already on GitHub."); return
+    out = ROOT / "projects/_handover/drafts" / time.strftime("%Y-%m-%d-%H%M%S.work.json")
+    write(out, json.dumps({"kind": "sroknh-work", "base": base, "files": files}, indent=1))
+    print("\n".join([f"SEND THIS ONE FILE to Songha: {out}", "Inside: " + ", ".join(files)] + (["NOT inside: " + ", ".join(left)] if left else [])))
+
+def allowed(f):
+    parts = Path(f).parts
+    return bool(parts) and "\\" not in f and ":" not in f and not Path(f).is_absolute() and ".." not in parts and parts[0].lower() not in (".git", ".claude", "input", "references", "output") and not parts[-1].lower().startswith(".env") and (ROOT / f).resolve().is_relative_to(ROOT)
+
+def unpack_all(d):
+    code, out = git("fetch", "origin", "main")
+    if code: stop("GitHub did not answer. " + out[-300:])
+    try: files = {f: base64.b64decode(b, validate=True) for f, b in d["files"].items()}; base = re.fullmatch(r"[0-9a-f]{40}", d["base"])[0]
+    except (KeyError, TypeError, ValueError, AttributeError): stop("this work file is broken")
+    wrong = [f for f in files if not allowed(f)]
+    if wrong: stop("this file wants to write where it must not: " + ", ".join(wrong[:5]))
+    said = sync(); keep = ROOT / ".git/sroknh-backup" / time.strftime("%Y-%m-%d-%H%M%S-work")
+    for f, theirs in sorted(files.items()):
+        q = ROOT / f; now = q.read_bytes() if q.is_file() else None
+        if f == PLACES: join_places(theirs, now, said)
+        elif f != MAP_MD: settle(f, lf(raw("show", f"{base}:{f}")), theirs, lf(now), keep, said)
+    print("\n".join(["OPENED, NOT SAVED to GitHub: " + ", ".join(files), *said, "Read every change with git diff and test it before Songha says push."]))
+
 def unpack(file):
     d = read(file)
+    if isinstance(d, dict) and d.get("kind") == "sroknh-work": return unpack_all(d)
     if not isinstance(d, dict) or d.get("kind") != "sroknh-story" or not isinstance(d.get("story"), dict) or not isinstance(d.get("note"), str): stop("this is not a story file made with --pack")
     if not re.fullmatch(r"\d{4}-\d\d-\d\d-[a-z0-9-]+", str(d.get("name"))): stop("the story name in the file is wrong")
     code, out = git("fetch", "origin", "main")
@@ -198,6 +234,7 @@ def ready():
     if (ROOT / ".git/MERGE_HEAD").exists() or (ROOT / ".git/rebase-merge").exists(): stop("an earlier join with the team's work is not finished")
 
 def main(a):
+    if a == ["--pack-all"]: return pack_all()
     if a == ["--get"]: ready(); return get()
     if len(a) == 2 and a[0] == "--open": ready(); return unpack(a[1])
     if len(a) == 2 and a[0] == "--pack":
