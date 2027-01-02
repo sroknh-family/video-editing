@@ -125,7 +125,7 @@ Pictures: `pictures/new-places.jpg`.
 
 ## The camera flies between places
 
-A story starts high over the village and comes down to the people. When the next scene is at another outdoor place, the camera rises, flies there and lands (`travel.js`, 2 to 3.2 seconds each). Use 3 or 4 different outdoor places to show the village well. Rooms have no flight. Stories with a real song or exact scene times have no flight, so the beat stays right. Pictures: `pictures/camera-flight.jpg`.
+A story starts high over the village and comes down to the people. When the next scene is at another outdoor place, the camera rises, flies there and lands (`travel.js`, 2 to 3.2 seconds each). Use 3 or 4 different outdoor places to show the village well. Rooms have no flight. Stories with a real song or exact scene times have no flight, so the beat stays right. Pictures: `pictures/camera-flight.jpg`. If the land behind a place is empty, give the place `low: true` in `places.js`: the camera comes in low and the houses hide it (`cafe_pp`). The indoor rooms are drawn only in indoor scenes, so a high camera never shows them.
 
 ## How the picture is made
 

@@ -13,12 +13,21 @@
           "who": "longheng",
           "hold": "book",
           "holdL": "icedCup",
-          "face": "worry"
+          "face": "worry",
+          "at": [
+            -0.62,
+            0.1
+          ],
+          "sit": true
         },
         {
           "who": "barista",
           "hold": "tray",
-          "face": "blank"
+          "face": "blank",
+          "at": [
+            0.72,
+            -0.05
+          ]
         }
       ],
       "beats": [
@@ -77,12 +86,21 @@
           "say": "តែឥឡូវអក្សរជប៉ុនហោះពេញក្បាលហើយ ចេញក្រៅវាយសីបំបាត់ស្ត្រេសសិន!",
           "face": "worry",
           "pose": "slump",
-          "do": "shake",
+          "do": "stand",
           "react": {
             "barista": {
               "face": "happy"
             }
           }
+        }
+      ],
+      "props": [
+        {
+          "part": "table_round",
+          "at": [
+            0.05,
+            0.3
+          ]
         }
       ]
     },
@@ -126,7 +144,13 @@
               "face": "pout"
             }
           },
-          "shot": "two"
+          "shot": "two",
+          "move": {
+            "hour": [
+              0.3,
+              0.3
+            ]
+          }
         },
         {
           "who": "longheng",
@@ -137,11 +161,18 @@
             "hour": {
               "face": "dead"
             }
+          },
+          "hold": "racket",
+          "move": {
+            "longheng": [
+              -0.75,
+              0.5
+            ]
           }
         },
         {
           "sfx": "whoosh",
-          "sec": 0.9,
+          "sec": 1.2,
           "react": {
             "longheng": {
               "face": "happy"
@@ -149,6 +180,16 @@
             "hour": {
               "face": "grin"
             }
+          },
+          "runTo": {
+            "longheng": [
+              2.3,
+              0.7
+            ],
+            "hour": [
+              3.0,
+              0.3
+            ]
           }
         }
       ]
@@ -278,7 +319,7 @@
           "react": {
             "longheng": {
               "face": "grin",
-              "pose": "hero"
+              "pose": "hips"
             },
             "hour": {
               "face": "laugh",
@@ -292,7 +333,7 @@
           "react": {
             "longheng": {
               "face": "laugh",
-              "pose": "hero"
+              "pose": "hips"
             },
             "leap": {
               "face": "laugh",

@@ -153,12 +153,14 @@ export async function loadMap(world, url = "assets/village.glb") {
       if (!/cabin/.test(name) && !moving.some(t => /^ceiling_/.test(t.name) && Math.hypot(t.position.x - p.x, t.position.z - p.z) < 8) && !hit(p.clone().add(V(0, 1.9, 0)), V(0, 1, 0), 7)) { let H = 2.2; while (H < 6 && hit(p.clone().add(V(0, H, 0)), f.clone().negate(), 9)) H += .1; if (H > 2.4) flat(p.y + H - .06, surface("plaster", { color: P.time === "night" ? "#2b2630" : "#c9c1b2", two: true }), -1, 18, 16, 1); } } }
   world.scene.add(fixed); world.setLamps(lamps); world.onTime(L => { glow.forEach(([m, f]) => { m.emissiveIntensity = f(L); }); glowPainted(); });
   makeGrass(world, marks, world.light); const lite = world.small; window.LEAVES = makeLeaves(world, leafy, lite); makeTurf(world, fixed, lite);
+  // the rooms stand in a row far north of the town (z = -400). Outside nobody may see them, so they are drawn only when a scene is indoors
+  const indoors = new THREE.Group(); fixed.updateMatrixWorld(true); for (const o of [...fixed.children]) { const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty() && b.max.z < -370 && b.min.z > -440) indoors.add(o); } fixed.add(indoors);
   const get = n => { const o = marks.get(n); if (!o) throw new Error("The map has nothing called " + n); return o; }, doors = new Map();
   return {
     light(props) { const l = props.filter(o => o.light).slice(0, 8).map(o => o.light); world.setLamps(l.length ? [...l, ...lamps] : lamps); },
     fixed, solid, soft, hang, crowns, small, stalls, tall, badminton, movers: moving,
     part: makePart,
-     ground: grounds, marks, get, show: on => { fixed.visible = on; },
+     ground: grounds, marks, get, show: on => { fixed.visible = on; }, rooms: on => { indoors.visible = on; }, indoors,
     spot(n) { const o = get(n), p = o.getWorldPosition(V()), f = V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())); return { p, yaw: Math.atan2(f.x, f.z) }; },
     sign(n, words) { const o = signs.find(s => s[0].name === n); if (!o) throw new Error("No sign called " + n); paintSign(o[0], [words, o[1][1], o[1][2]]); },
   };

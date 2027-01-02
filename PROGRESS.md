@@ -13,6 +13,13 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**No floating rooms in the flying shots (Claude Code on Longheng's Windows computer, 2 January 2027).** The person there saw the flight to the cafe in badminton v4: indoor rooms floating far away, a wall that stops and empty land.
+
+- Fixed for every story: the indoor rooms (z = -400) are drawn only in indoor scenes (`map.js`, `player.js`). New `low: true` for a place in `places.js`: the camera comes in low (`travel.js`). Used for `cafe_pp`.
+- Checked with pictures: flights to the cafe, palace and festival, five other places, and the walk page.
+- Joined on Songha's Mac from `2027-01-02-112013.work.json` (Claude Code, 2 January 2027). Every changed line was read. Checked there with pictures: all 20 indoor rooms, flights to six outdoor places, the badminton story and the walk page; all stories pass `story.py check`. No video was made on the Mac. Saved to GitHub main on 2 January 2027, when Songha asked.
+- Newest badminton video: `output/2027-01-01-longheng-japanese-and-badminton-v5.mp4` (82 s, 1080x1920, 30 fps, -13.9 LUFS, made in 13 minutes). FFprobe, black and silence checks passed, pictures were looked at. The person said v4 was good except this shot. Do not post v2, v3 or v4. One next step: Longheng watches v5 and posts it.
+
 **Badminton players stand on opposite sides of the net (Claude Code, 2 January 2027).** Songha saw both players side by side facing the camera: "why not side on another side? like realistic and logic", and then: "save that rule for every video shoot". Saved to GitHub main on 2 January 2027, when Songha asked.
 
 - Fixed in `badminton.js` and `player.js`: between the points players talk across the net, each on the own side, with new cameras at the end of the net. Automatic on both courts. Watchers stand beside the umpire. `preview-place` uses it too.
@@ -32,7 +39,8 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 - Places: `badminton_hall`, `badminton_desk`, `badminton_rent`, `badminton_court`. The old outdoor court at (134, -116) is removed, and `added-places.json` is empty again.
 - Longheng's badminton story uses it in scene 3. Same spoken lines.
 - Checked on Windows: pictures of all places (hall by day, sunset and night), every camera, a 14-second moving test (`projects/2027-01-01-longheng-japanese-badminton/drafts/badminton-hall-test.mp4`, no sound, only on that computer), the story's 21 pictures, five other places, the walk page, and the check of Longheng's three stories. The new sounds (hits, crowd) are measured, but nobody has listened.
-- Not done: the badminton video v2, Khmer on the signs confirmed by a person, a test on a Mac.
+- Video made: `output/2027-01-01-longheng-japanese-and-badminton-v4.mp4` (82 s, 1080x1920, 30 fps, -13.9 LUFS, made in 16 minutes), with Songha's `sroknh.com` board and the rule "Stand where real people stand": players talk across the net, and Longheng sits at a cafe table. Do not post `-v2` (`edu.sroknh.com` board) or `-v3` (players side by side). FFprobe, black and silence checks passed, and pictures every 2 seconds were looked at. Scene 2 also got more action. The first video is kept.
+- Not done: listening to the voices and new sounds, Khmer on the signs confirmed by a person.
 
 **Longheng's two videos (made on Longheng's Windows computer, Claude Code, 1 to 2 January 2027).** The person at that computer asked to continue them. Nothing is pushed: there is no GitHub login there, so the changes go to Songha with `tools/save_story.py --pack-all`.
 
