@@ -43,7 +43,8 @@ for i, sc in enumerate(story["scenes"]):
         if b.get("say"):
             x = load(P / b["take"], .145 if b["who"] == "nar" else .135); b["start"] = round(now, 3); lead = max([LEAD.get(a, 0) for a in acts] + [0]) if not j or b["who"] in (b.get("acts") or {}) else 0
             b["start"] = round(now + lead, 3); now = b["start"] + len(x) / SR; spoken.append((b, x))
-        else: b["start"] = round(now, 3); now += b.get("sec") or max([SEC.get(a, 1.3) for a in acts] + [1.3 if b.get("card") or acts else 1.0])
+        else: b["start"] = round(now, 3); now += b.get("sec") or (7.0 if b.get("rally") else 2.6 if b.get("replay") else 0) or max([SEC.get(a, 1.3) for a in acts] + [1.3 if b.get("card") or acts else 1.0])
+        if b.get("rally"): now = max(now, b["start"] + 4.6)      # a rally needs time for at least three hits
         b["end"] = round(now, 3)
     now += sc.get("hold", .35); sc["end"] = round(now, 3)
 story["endAt"] = round(now, 3); LEN = story["length"] = round(now + 4.0, 2); N = int(LEN * SR)
@@ -341,6 +342,17 @@ def wah():
         i = int(t0 * SR); out[i:i + len(y)] += y; t0 += d
     return out
 
+# badminton: the hit, the smash, shoes on the floor, the hall full of people. The times are the same as in badminton.js (FIRST, HIT, LAND, AFTER)
+def shot_(hard=False): x = T(.16 if hard else .11); return (np.sin(2 * np.pi * (340 if hard else 520) * x) * np.exp(-x * 60) + .9 * band(noise(.2)[:len(x)], 1400, 7500) * np.exp(-x * (70 if hard else 105))) * (1.25 if hard else .8)
+def squeak(): x = T(.10); return np.sin(2 * np.pi * (1900 * x + 3800 * x * x)) * np.sin(np.pi * x / .10) ** 2 * .5
+def crowd(a, z, vol): n = int((z - a) * SR); x = band(rng.standard_normal(n), 220, 1500); x *= 1 + .3 * np.sin(2 * np.pi * .23 * np.arange(n) / SR); q = min(n // 2, int(.4 * SR)); x[:q] *= np.linspace(0, 1, q); x[-q:] *= np.linspace(1, 0, q); put(fx, a, x, vol)
+def rally(b):
+    L = b["end"] - b["start"]; n = max(2, int((L - .9 - .62 - 1.0) / 1.0) + 1)
+    for k in range(n):
+        t, hard = b["start"] + .9 + k, k == n - 1 or (k > 1 and k % 4 == 3); put(fx, t, shot_(hard), .85 if hard else .55, .12 if k % 2 else -.12)
+        if k: put(fx, t - .28, squeak(), .10, rng.uniform(-.4, .4))
+    land = b["start"] + .9 + (n - 1) + .62; put(fx, land, shot_(), .18); cheer(land + .08, 1.7, .22)
+
 EFFECT = {"whoosh": lambda t: put(fx, t, whoosh(.5), .4), "pop": lambda t: put(fx, t, pop(600), .3), "boom": lambda t: put(fx, t, boom(), .45), "ding": lambda t: put(fx, t, ping(84), .24), "clang": lambda t: put(fx, t, clang(), .4), "scratch": lambda t: put(fx, t, scratch(), .5), "crickets": lambda t: crickets(t, min(LEN, t + 1.8), .04), "gong": lambda t: put(fx, t, gong(), .6), "cheer": cheer, "phone": lambda t: [put(fx, t + q, ping(n), .16) for q, n in ((0, 84), (.14, 88), (.28, 91), (.7, 84), (.84, 88), (.98, 91))], "knock": lambda t: [put(fx, t + q, tock(), .6) for q in (0, .2, .4)], "drum": lambda t: [put(fx, t + q, thom(), .6) for q in (0, .18, .36)], "boing": lambda t: put(fx, t, boing(), .55), "sizzle": lambda t: put(fx, t, sizzle(), .45), "splat": lambda t: put(fx, t, splat(), .65), "record": lambda t: put(fx, t, record(), .65), "wah": lambda t: put(fx, t, wah(), .55)}
 ACT = {"jump": "pop", "faint": "clang", "fall": "clang", "spin": "whoosh", "idea": "ding", "confused": "pop", "love": "ding", "bow": "pop", "cook": "sizzle"}
 last = None; runs = []
@@ -358,6 +370,7 @@ for i, sc in enumerate(story["scenes"]):
         for _ in range(int((z - a) / 2.4)): q = T(.16); put(fx, rng.uniform(a, z), np.sin(2 * np.pi * (rng.uniform(2600, 3900) * q + 900 * q * q)) * np.sin(np.pi * q / .16), .012, rng.uniform(-.8, .8))
     if sc.get("sky") == "fireworks":
         for q in np.arange(a + .3, z, 1.35): put(fx, q, boom(), .26, rng.uniform(-.5, .5)); put(fx, q + .12, crackle(), .2)
+    if sc["place"] in ("badminton_court", "badminton_rent"): crowd(a, z, .030 if sc.get("match") else .016)
     for c in sc["cast"]:
         if c.get("enter"): steps(a, a + 1.1, 12, .30)
     for b in sc["beats"]:
@@ -366,6 +379,8 @@ for i, sc in enumerate(story["scenes"]):
             if act == "spill": EFFECT["boing"](b["start"] + 1.15); EFFECT["splat"](b["start"] + 1.82); EFFECT["clang"](b["start"] + 1.88)
             if act.endswith(("_in", "_out")): steps(b["start"], b["start"] + 1.1, 20 if act.startswith("run") else 11, .36)
         if b.get("card"): EFFECT["pop"](b["start"])
+        if b.get("rally"): rally(b)
+        if b.get("replay"): put(fx, b["start"] - .3, whoosh(.55), .4); put(fx, b["start"] + (b["end"] - b["start"]) * .44, boom(), .22); put(fx, b["end"] - .2, whoosh(.5), .32)
         if b.get("sfx"): EFFECT[b["sfx"]](b["start"])
 SONG = story.get("song")      # a real song instead of new music: only with permission from its owner
 for k, (mood, a, z) in enumerate([] if SONG else runs):

@@ -26,6 +26,8 @@ export const LIGHT = {
   rain:   { sky: ["#66727e", "#8b979f", "#b4bdc1"], cloud: "#a3adb3", fog: ["#9da8ae", .0080], hemi: ["#c0ccd6", "#6f6a62", 1.25], sun: ["#dbe6f2", .7, [30, 74, 40]], env: .8, lamps: .55, window: .5, shaft: [.8, .87, .95], shaftK: .02, mist: .12, rim: [.22, .25, .28], exposure: 1.0, card: 1.02 },
   inside: { sky: ["#2b6cb0", "#86b4d6", "#dfe9ee"], cloud: "#ffffff", fog: ["#efe2cf", .0008], hemi: ["#f6ead8", "#8d7560", .82], sun: ["#fff0d6", 2.3, [-12, 26, 46]], env: .52, lamps: .6, window: 1.15, pane: "#d9e6f0", shaft: [1, .93, .8], shaftK: .03, mist: 0, rim: [.28, .25, .22], exposure: 1.0, card: 1.10 },
   insideNight: { sky: ["#04060f", "#0c1428", "#232a3c"], cloud: "#232a3e", fog: ["#241f26", .001], hemi: ["#f0cfa4", "#40342f", .50], sun: ["#9db0ff", .4, [-12, 26, 46]], env: .34, lamps: 1.25, window: .2, shaft: [1, .8, .6], shaftK: .02, mist: 0, rim: [.26, .20, .14], exposure: 1.15, card: .90, stars: true },
+  // a sports hall: no daylight, strong white lamps from above, the same by day and by night
+  arena: { sky: ["#10151d", "#1a222d", "#2a3340"], cloud: "#1a222d", fog: ["#1b222c", .0006], hemi: ["#e6edf6", "#5d6470", 1.0], sun: ["#f6f9ff", 2.5, [-9, 60, 12]], env: .50, lamps: 0, window: 1, shaft: [1, 1, 1], shaftK: .01, mist: 0, rim: [.24, .26, .30], exposure: 1.05, card: 1.08 },
 };
 
 const NOISE = `float h1(float n){return fract(sin(n*91.3458)*47453.5453);}float h2(vec2 p){p=fract(p*vec2(.1031,.1030)+.07);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*17.17);}
@@ -68,6 +70,7 @@ const KIND = {
   hide:    { h: "vec2 w=q+.05*vec2(vn(q*7.),vn(q*7.+4.));return -.0045*smoothstep(.16,.0,vo(w*vec2(11.,17.)).y)+.0040*fb(q*8.);", c: "float g=fb(q*3.),k=smoothstep(.14,.0,vo(q*vec2(11.,17.)).y);col*=.84+.28*g;col*=1.-.14*k;col=mix(col,col*vec3(1.16,.98,.84),.4*smoothstep(.5,.75,fb(q*1.7+8.)));" },
   feather: { h: "return .0040*scl(q*vec2(26.,30.));", c: "float k=scl(q*vec2(26.,30.)),g=fb(q*5.);col*=.80+.20*g+.22*k;" },
   plain  : { h: "return .0008*fb(q*22.);", c: WARP + "float g=fb(q*3.+vP),f=vn(q*34.),d=fb(w*1.1+vP*4.);col*=.80+.24*g+.06*f;col*=mix(vec3(1.),vec3(.74,.70,.63),.45*smoothstep(.5,.8,d));ro*=.85+.35*g;" },
+  clean  : { h: "return .0002*fb(q*22.);", c: "float g=fb(q*3.+vP);col*=.95+.07*g;" },      // new and clean: sports floors, glass, metal plates
 };
 for (const k of Object.values(KIND)) k.c = k.c.replace("FUR", "float g=fb(q*4.+vP),f=vn(vec2(q.x*70.,q.y*210.));col*=.82+.24*g+.12*f;col=mix(col,col*1.25+.05,.45*smoothstep(-.25,-.9,Nl.y));");
 const RO = { bark: .9, stone: .9, petal: .62, coat: .26, gold: .32, fur: .88, furp: .88, furt: .88, hide: .78, feather: .8, wood: .68, plaster: .88, ground: .95, grass: .95, hill: .97, asphalt: .86, tile: .42, roof: .62, leaf: .70, cloth: .92, metal: .34, plain: .6 };
@@ -272,6 +275,7 @@ export const GRADE = {
   rain:   { lo: [.002, .006, .010], hi: [.002, .004, .006], gam: [1, 1, 1], sat: .92, con: .24, bloom: [.20, .62, 1.3] },
   inside: { lo: [.004, .003, .006], hi: [.014, .008, -.004], gam: [1, 1, 1], sat: .98, con: .28, bloom: [.12, .55, 1.5] },
   insideNight: { lo: [.003, .002, .010], hi: [.018, .008, -.006], gam: [1, 1, 1], sat: .98, con: .28, bloom: [.20, .60, 1.35] },
+  arena: { lo: [.002, .004, .010], hi: [.006, .006, .004], gam: [1, 1, 1], sat: 1.02, con: .30, bloom: [.12, .5, 1.5] },
 };
 
 // light = for a normal laptop: a smaller picture (made bigger again on the page) and smaller shadows

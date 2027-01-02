@@ -26,6 +26,10 @@ export function makeOverlay(story) {
     const tot = out.reduce((s, p) => s + p.length + 3, 0); let u = 0; for (const p of out) { const v = u + (p.length + 3) / tot; caps.push([mix(b.start, b.end, u), v > .999 ? min(b.end + .36, lines[n + 1]?.start ?? 1e9) : mix(b.start, b.end, v), b.who, p]); u = v; }
   }
   const big = story.scenes.flatMap(s => s.beats).filter(b => b.card), E = story.endAt, T = story.titleAt ?? .25;
+  // badminton on TV: the score in the top corner, and a coloured band that sweeps over the picture before and after a replay
+  const wipe = t => { for (const b of story.scenes.flatMap(s => s.beats).filter(b => b.replay)) for (const at of [b.start - .12, b.end + .04]) { const u = (t - at + .28) / .56; if (u <= 0 || u >= 1) continue; const x = mix(-1900, 1900, ease(u)); g.save(); g.transform(1, 0, -.28, 1, 270, 0); for (const [d, w, c] of [[-60, 1560, GOLD], [0, 1440, "#10335f"], [60, 1320, "#7a1a24"]]) { g.fillStyle = c; g.fillRect(x + d - 180, 0, w, 1920); } g.restore(); logoAt(x + 300, 850, 190); } };
+  const scoreBug = t => { const s = story.scenes.find(s => s.match?.names && t >= s.start && t < (s.end ?? story.length)); if (!s) return; const M = s.match, P = [...(M.score || [0, 0])], who = s.cast.map(c => c.who || c); let serve = 0; for (const b of s.beats) if (b.rally && t >= b.end - .55) { serve = max(0, who.indexOf(b.winner || who[0])) % 2; P[serve]++; } const km = n => String(n).replace(/\d/g, d => "០១២៣៤៥៦៧៨៩"[d]), k = ease((t - s.start - .3) / .35); if (k <= 0) return;
+    g.save(); g.globalAlpha = k; g.translate(-40 * (1 - k), 0); M.names.forEach((n, i) => { const y = 92 + i * 76; box(40, y, 400, 70, 8, "rgba(10,22,44,.90)", null); g.fillStyle = i ? "#3f86d8" : "#d23b41"; g.fillRect(40, y, 12, 70); text(n, 74, y + 47, fit(n, 36, 240), "#ffffff", { al: "left" }); if (serve === i) { g.fillStyle = GOLD; g.beginPath(); g.arc(336, y + 35, 7, 0, 7); g.fill(); } g.fillStyle = GOLD; g.fillRect(356, y, 84, 70); text(km(P[i]), 398, y + 49, 42, "#10203c"); }); const r = s.beats.find(b => b.replay && t >= b.start && t < b.end); if (r) { box(780, 92, 260, 66, 8, "#7a1a24", null); text("មើលឡើងវិញ", 910, 137, 34, "#ffffff"); } g.restore(); };
   const liveBeats = story.scenes.flatMap(s => s.beats).filter(b => b.live);
   const drawLive = (t, lb) => {
     const u = clamp((t - lb.start) / .28), fadeOut = lb.end - t < .18 ? clamp((lb.end - t) / .18) : 1;
@@ -86,6 +90,7 @@ export function makeOverlay(story) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1080, 1920); g.textBaseline = "alphabetic";
     const activeLive = liveBeats.find(b => t >= b.start && t <= b.end);
     if (activeLive && t < E) drawLive(t, activeLive);
+    if (t < E) { scoreBug(t); wipe(t); }
     pop(540, 400, inout(t, T, T + 2.7, .35), () => { const L = wrap(story.title, 150, 930, "KKoulen, Latin"), s = min(...L.map(q => fit(q, 150, 940, "KKoulen, Latin"))); kbach(0, -130, 360, ease((t - T - .1) / .9)); L.forEach((q, i) => text(q, 0, 40 + i * s * 1.5, s, GOLD, { f: "KKoulen, Latin", out: 28, oc: RED })); });
     for (const b of big) pop(540, 430, inout(t, b.start, max(b.end, b.start + 1.3), .25), () => { const s = fit(b.card, 130, 920, "KKoulen, Latin"); text(b.card, 0, 40, s, GOLD, { f: "KKoulen, Latin", out: 26, oc: RED }); kbach(0, 130, 260, ease((t - b.start) / .5)); });
     const e = clamp((t - E) / .7);

@@ -1,5 +1,6 @@
 // Loads the big shared map (_village-map) and dresses it with the engine's materials.
 import { addBeyond } from "./beyond.js";
+import { addBadminton, OUT } from "./badminton.js";
 import * as THREE from "three";
 import { makeGrass } from "./grass.js";
 import { real, PLAIN_GROUND, smooth, leafSize, makeLeaves, partLeaves, makeTurf } from "./real.js";
@@ -29,9 +30,10 @@ const TREE = /^(decor_(palm|tree|bush|bamboo_clump)|palm|tree|banana|big_tree|bu
 // The map file keeps points as small whole numbers (see shrink() in build_village.py). This makes them metres again.
 export function unpackMap(root) { const done = new Set(); root.traverse(o => { const g = o.geometry, q = g?.userData.q; if (!q || done.has(g)) return; done.add(g); const a = g.attributes.position, d = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) for (let k = 0; k < 3; k++) d[i * 3 + k] = a.array[i * 3 + k] * q[k] + q[k + 3]; g.setAttribute("position", new THREE.BufferAttribute(d, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); }); return root; }
 export async function loadMap(world, url = "assets/village.glb") {
-  const [, , gltf, added] = await Promise.all([
+  const [, , gltf, added, court] = await Promise.all([
     document.fonts.load("60px KKoulen", "ផ្សារ"), document.fonts.load("700 60px KBat", "ផ្សារ"),
     new GLTFLoader().loadAsync(url), fetch("added-places.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    new GLTFLoader().loadAsync("assets/badminton_court.glb"),
   ]);
   const root = unpackMap(gltf.scene), mats = new Map(), glow = [], chunks = new Map(), solid = [], grounds = [], soft = [], hang = [], crowns = []; addBeyond(root); root.updateMatrixWorld(true);
   const top = o => { while (o.parent && o.parent !== root) o = o.parent; return o; }, all = []; root.traverse(o => { if (o.isMesh) all.push(o); });
@@ -135,11 +137,17 @@ export async function loadMap(world, url = "assets/village.glb") {
       registerPlace(name, d);
     }
   }
+  // the badminton hall by the town road, the tournament court and the rental desk (badminton.js)
+  const badminton = (() => {
+    const ray = new THREE.Raycaster(), ground = (x, z) => { ray.set(V(x, 30, z), V(0, -1, 0)); ray.near = 0; ray.far = 60; return ray.intersectObjects(grounds, true)[0]?.point.y ?? null; };
+    const B = addBadminton(court, { fixed, solid, grounds, marks, glow, lamps, ground, nextId: () => ++id, year: "២០២៧" }), y = marks.get("spot_badminton_hall").position.y, spot = (x, z) => V(OUT[0] + x, y, OUT[1] + 4.2 + z);
+    for (const o of build(B.park, { map: { part: makePart }, scene: fixed, sets: {}, spot, yaw: 0, ground: () => y, water: null, ceiling: () => null, baseY: y })) { const my = ++id; o.g.removeFromParent(); o.g.visible = true; fixed.add(o.g); o.g.traverse(m => { if (!m.isMesh) return; m.geometry = m.geometry.clone(); const n = m.geometry.attributes.position.count; m.geometry.setAttribute("pid", new THREE.BufferAttribute(new Float32Array(n).fill(my), 1)); if (!m.geometry.attributes.sway) m.geometry.setAttribute("sway", new THREE.BufferAttribute(new Float32Array(n * 2), 2)); m.userData.pid = my; m.castShadow = m.receiveShadow = true; }); o.g.updateMatrixWorld(true); solid.push(o.g); small.add(my); }
+    return B; })();
   for (const t of moving) if (/^ceiling_/.test(t.name)) t.traverse(o => { o.castShadow = false; });      // the light of the window still comes in
   { // rooms: the floor goes on behind the camera, and a room without a ceiling gets one, so no sky or field is seen from inside
     const ray = new THREE.Raycaster(), hit = (p, d, far) => { ray.set(p, d); ray.near = 0; ray.far = far; return ray.intersectObjects([...grounds, ...solid], true)[0]; };
     fixed.updateMatrixWorld(true);
-    for (const [name, P] of Object.entries(PLACES)) { const o = P.room && marks.get(P.spot); if (!o) continue; const p = o.getWorldPosition(V()), h = hit(p.clone().add(V(0, .5, 0)), V(0, -1, 0), 2), f = V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
+    for (const [name, P] of Object.entries(PLACES)) { const o = P.room && !P.hall && marks.get(P.spot); if (!o) continue; const p = o.getWorldPosition(V()), h = hit(p.clone().add(V(0, .5, 0)), V(0, -1, 0), 2), f = V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion()));
       const flat = (y, m, up, w, d, off) => { const g = clean(new THREE.PlaneGeometry(w, d).rotateX(up * -Math.PI / 2), 999), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * d / 2); g.setAttribute("sway", new THREE.BufferAttribute(new Float32Array(uv.count * 2), 2)); const q = new THREE.Mesh(g, m); q.position.copy(p).setY(y).addScaledVector(f, off); q.receiveShadow = true; fixed.add(q); };
       if (h?.object.userData.mat) { let m = h.object.userData.mat; if (/^(cloth|petal|red|blue|f_)/.test(m.name)) { const e = hit(p.clone().addScaledVector(f, 1.9).add(V(0, .5, 0)), V(0, -1, 0), 2); m = e?.object.userData.mat || m; } flat(h.point.y - .03, m, 1, 18, 9, 5); }
       if (!/cabin/.test(name) && !moving.some(t => /^ceiling_/.test(t.name) && Math.hypot(t.position.x - p.x, t.position.z - p.z) < 8) && !hit(p.clone().add(V(0, 1.9, 0)), V(0, 1, 0), 7)) { let H = 2.2; while (H < 6 && hit(p.clone().add(V(0, H, 0)), f.clone().negate(), 9)) H += .1; if (H > 2.4) flat(p.y + H - .06, surface("plaster", { color: P.time === "night" ? "#2b2630" : "#c9c1b2", two: true }), -1, 18, 16, 1); } } }
@@ -148,7 +156,7 @@ export async function loadMap(world, url = "assets/village.glb") {
   const get = n => { const o = marks.get(n); if (!o) throw new Error("The map has nothing called " + n); return o; }, doors = new Map();
   return {
     light(props) { const l = props.filter(o => o.light).slice(0, 8).map(o => o.light); world.setLamps(l.length ? [...l, ...lamps] : lamps); },
-    fixed, solid, soft, hang, crowns, small, stalls, tall, movers: moving,
+    fixed, solid, soft, hang, crowns, small, stalls, tall, badminton, movers: moving,
     part: makePart,
      ground: grounds, marks, get, show: on => { fixed.visible = on; },
     spot(n) { const o = get(n), p = o.getWorldPosition(V()), f = V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())); return { p, yaw: Math.atan2(f.x, f.z) }; },

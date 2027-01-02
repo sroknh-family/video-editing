@@ -279,6 +279,13 @@ export const PROPS = {
     ln(c, 1.8, "#ffe47a", -10, -18, 8, -18);
     ln(c, 1.8, "#7ef5a8", -10, -13, 5, -13);
   },
+  // Badminton racket: the hand holds the grip, the head is above it
+  racket(c) {
+    c.rotate(.18); ln(c, 7, INK, 0, 9, 0, -6); ln(c, 4, "#1d7a4f", 0, 8, 0, -5); ln(c, 4.6, INK, 0, -6, 0, -27); ln(c, 2, "#dfe3ef", 0, -6, 0, -27);
+    el(c, 0, -42, 12.5, 16, "rgba(255,255,255,.35)", 5.4); c.save(); c.beginPath(); c.ellipse(0, -42, 11, 14.5, 0, 0, 7); c.clip();
+    for (let i = -2; i < 3; i++) ln(c, .9, "#fff", i * 4.4, -58, i * 4.4, -26); for (let i = -3; i < 4; i++) ln(c, .9, "#fff", -12, -42 + i * 4.4, 12, -42 + i * 4.4);
+    c.restore(); c.strokeStyle = "#e8483f"; c.lineWidth = 2.6; c.beginPath(); c.ellipse(0, -42, 12.5, 16, 0, 0, 7); c.stroke();
+  },
   phone(c) { rr(c, -7, -16, 14, 24, 3, "#2f8de0", 2.2); el(c, -3, -12, 1.6, 1.6, "#cfe6ff", 1); },
   phoneCam(c, t = 0) {
     rr(c, -12, -10, 24, 15, 3, "#1a1728", 2.2);

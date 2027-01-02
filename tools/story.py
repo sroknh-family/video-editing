@@ -28,7 +28,7 @@ VOX, ASR = ROOT / f"tools/voxcpm/{_PY}", ROOT / f"tools/khmer-asr/{_PY}"
 # On Windows the 3D map needs over 3 minutes to open in the video maker, which gives up after 45 seconds by default
 SLOW_START = {f"PRODUCER_{k}_TIMEOUT_MS": "600000" for k in ("PLAYER_READY", "RENDER_READY", "PAGE_NAVIGATION", "PAGE_UNRESPONSIVE")} if os.name == "nt" else {}
 TIMES, MUSIC, STYLES = ["day", "golden", "sunset", "night"], ["fun", "festive", "comedy", "calm", "sad", "tense", "none"], ["2d"]      # people are always 2D: Songha's rule, 1 January 2027
-SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air", "chase", "orbit", "side", "away"]
+SHOTS = ["wide", "two", "medium", "close", "over", "low", "top", "fly", "front", "air", "chase", "orbit", "side", "away", "bwf_main", "bwf_follow", "bwf_back", "bwf_side", "bwf_hand", "bwf_net", "bwf_reverse", "bwf_beauty"]      # bwf_: television cameras of the badminton hall, only with "match"
 RIDES = ["bike_old", "bike_city", "bike_pink", "moto_dream", "moto_scooter", "remork", "tuktuk_khmer", "oxcart"]
 PLACE_KINDS, ZONES, HOURS = ["shop", "stall", "home", "open"], ["town", "village"], ["day", "sunset", "night"]
 BUILDING_SETS = {"small_shop", "small_house", "loklak_stall", "streetshop_kitchen"}
@@ -36,7 +36,7 @@ EMPTY_SHOPS = ["spot_shop_phone_2", "spot_shop_clothes_2", "spot_shop_mart_2", "
 EMPTY_NIGHT_STALLS = [f"spot_night_stall_{i}" for i in range(1, 5)]      # the other 33 stalls of the big night market are taken
 EMPTY_VILLAGE_STALLS = ["spot_stall_clothes", "spot_stall_fruit_2", "spot_stall_drinks_2"]
 EMPTY_HOMES = [f"spot_house_{i:02d}" for i in range(2, 11)]
-TOWN_PLOTS = [(134, -116, 0), (150, -116, 0), (206, -116, 0), (220, -116, 0), (272, -116, 0), (288, -116, 0), (100, 116, 180), (150, 116, 180), (172, 116, 180), (188, 116, 180)]
+TOWN_PLOTS = [(206, -116, 0), (220, -116, 0), (272, -116, 0), (288, -116, 0), (100, 116, 180), (150, 116, 180), (172, 116, 180), (188, 116, 180)]
 VILLAGE_PLOTS = [(-42, -52, 0), (-58, -68, 0), (-34, -84, 0), (-50, -84, 0), (-66, -84, 0), (-74, 104, 0), (14, 118, 180), (30, 118, 180)]
 ACTS = ["walk_in", "run_in", "walk_out", "run_out", "come_close", "step_back", "sit", "stand", "jump", "nod", "shake", "laugh", "tremble", "dance", "steav", "cook", "spill", "splatted", "bow", "spin", "hide", "faint", "fall", "love", "dizzy", "sing", "confused", "idea"]
 SFX = ["whoosh", "pop", "boom", "ding", "clang", "scratch", "crickets", "gong", "cheer", "phone", "knock", "drum", "boing", "sizzle", "splat", "record", "wah"]
@@ -106,6 +106,7 @@ def glb_layout():
                         xs.append(t[0] + rx); zs.append(t[2] + rz)
         if xs and min(xs) < 435 and max(xs) > -170 and min(zs) < 170 and max(zs) > -190:
             boxes.append((min(xs), max(xs), min(zs), max(zs)))
+    boxes.append((124, 168, -154, -108))      # the badminton hall (badminton.js, not in village.glb)
     _GLB_CACHE = (spots, boxes); return _GLB_CACHE
 
 def is_clear_plot(cx, cz, boxes, taken_pts, pad=6.5):
@@ -333,12 +334,16 @@ def read(project):
             for k, r in b["react"].items():
                 want(k, who, v, "person in this scene"); want(r.get("face"), C["faces"], v, "face"); want(r.get("pose"), C["poses"], v, "pose"); want(r.get("hold"), C["hold"], v, "thing to hold"); want(r.get("holdL"), C["hold"], v, "thing to hold")
                 if r.get("do"): b["acts"][k] = r["do"]
+            if (b.get("rally") or b.get("replay") or str(b.get("shot")).startswith("bwf_")) and not sc.get("match"): bad.append(f"{v}: \"rally\", \"replay\" and the bwf_ cameras need \"match\": true on the scene")
+            if b.get("winner"): want(b["winner"], who[:4] if len(who) > 3 else who[:2], v, "player")
+            if b.get("replay") and not any(q.get("rally") for q in sc["beats"][:j - 1]): bad.append(f"{v}: a replay needs a \"rally\" before it")
             for k, a in b["acts"].items(): want(k, who, v, "person in this scene"); want(a, ACTS, v, "action")
             for k in (b.get("move") or {}): want(k, who, v, "person in this scene")
             for k in (b.get("runTo") or {}): want(k, who, v, "person in this scene")
     for i, sc in enumerate(S.get("scenes", []), 1):      # Songha, 2 January 2027: "don't make character standing and talk like that"
-        talk = [b for b in sc.get("beats", []) if b.get("say") and b.get("who") != "nar"]; busy = sum(bool(b.get("move") or b.get("runTo") or b.get("acts") or b.get("hold")) for b in sc.get("beats", []))
+        talk = [b for b in sc.get("beats", []) if b.get("say") and b.get("who") != "nar"]; busy = sum(bool(b.get("rally") or b.get("move") or b.get("runTo") or b.get("acts") or b.get("hold")) for b in sc.get("beats", []))
         if len(talk) >= 3 and not (sc.get("ride") or sc.get("walk") or sc.get("still")) and busy * 2 < len(sc["beats"]): warns.append(f"scene {i}: people mostly stand and talk. Give them something to do: \"walk\": true on the scene, or \"move\", \"runTo\", \"do\" or \"hold\" on more beats")
+        if sc.get("match") and (sc.get("place") != "badminton_court" or len(sc["cast"]) < 2): bad.append(f"scene {i}: \"match\" works at \"badminton_court\" with two or more people")
         if sc.get("walk") and sc.get("ride"): bad.append(f"scene {i}: use \"walk\" or \"ride\", not both")
     if bad: stop("story.json needs fixing:\n - " + "\n - ".join(bad))
     if warns: S["_warns"] = warns

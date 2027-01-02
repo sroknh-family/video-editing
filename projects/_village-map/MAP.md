@@ -82,13 +82,6 @@ The town is east of the river (x = 106 to 300). The rooms stand at y = 400.
   - It moves with `../_story-kit/market.js`: objects `ride_*` turn, `smoke_*` marks give smoke, `crowd_sell_*`, `crowd_eat_*` and `crowd_look_*` marks say where the crowd stands. Add a mark to add a person.
 - `village.glb` is 61 MB. GitHub stops at 100 MB, so make it lighter before you add another place this big.
 - The doors of the houses do not lead inside. Rooms are separate places.
+- **Badminton hall** (made in code, `../_story-kit/badminton.js`, not in Blender): building at (146, -115), x 124 to 168, z -154 to -108, sign «ជួលតារាងវាយសី». Places: `badminton_hall` (outside; Meng is there at sunset), `badminton_desk` (rental desk at (770, -400), a clerk works there), `badminton_court` and `badminton_rent` (the hall inside at (720, -400), with judges and a crowd). It replaces the small outdoor court that stood at (134, -116).
 - Check the camera path with many stills. It can fly through walls and trees.
 - To make `map.png` again, copy this folder to a temporary place, rename `map-page.txt` to `index.html` there, and take a snapshot.
-
-## Grown places (added without Blender)
-
-Added from stories via `projects/_story-kit/added-places.json` (no Blender needed). Every story and `tools/walk.py` has them.
-
-| Place | Sign | Location | People | About |
-|---|---|---|---|---|
-| `badminton_court` | តារាងវាយសី | `open land (134, -116)` | meng (sunset) | Outdoor community badminton court rest spot with shade tent, bench, cold drinks and lights |

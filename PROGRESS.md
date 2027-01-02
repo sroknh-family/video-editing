@@ -13,6 +13,27 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**Longheng's badminton hall joined on Songha's Mac (Claude Code, 2 January 2027).** Came as `2027-01-02-085049.work.json`. Every changed line was read first. Saved to GitHub main on 2 January 2027, when Songha asked.
+
+- Changed while joining: a board in the hall showed `edu.sroknh.com`, which may not be promoted yet, so it now shows `sroknh.com`. The old outdoor court was removed by hand, as in Longheng's version: `save_story.py --open` keeps removed places.
+- Checked on the Mac: all nine stories with `story.py check`; pictures of the badminton story, the hall by day, sunset and night, the desk, the blue court, four other places and the remork story; the walk page without errors. No full video was made.
+- Open: credit line for the court model in every badminton post (`assets/CREDITS.md`), Khmer on the hall's signs, badminton video `-v2`, and two remork stories (`-b` is Longheng's older version).
+
+**Badminton hall for rent, with TV cameras (Claude Code on Longheng's Windows computer, 2 January 2027).** The person there gave a court model (`badminton_court.glb`, by AwareClock1737, CC BY 4.0) and asked for a professional place that rents courts, like a tournament, with BWF camera work. Not pushed.
+
+- New: `projects/_story-kit/badminton.js` (hall, desk, three courts, judges, crowd, rallies, cameras), `assets/badminton_court.glb`, `assets/CREDITS.md`. Hooks in `map.js`, `player.js`, `places.js`, `world.js`, `walk.js`, `overlay.js` (score, replay band), `sound.py` (hits, crowd), `engine.js` (light `arena`, surface `clean`) and `tools/story.py` (checks). How to use it: kit README, "Badminton".
+- Places: `badminton_hall`, `badminton_desk`, `badminton_rent`, `badminton_court`. The old outdoor court at (134, -116) is removed, and `added-places.json` is empty again.
+- Longheng's badminton story uses it in scene 3. Same spoken lines.
+- Checked on Windows: pictures of all places (hall by day, sunset and night), every camera, a 14-second moving test (`projects/2027-01-01-longheng-japanese-badminton/drafts/badminton-hall-test.mp4`, no sound, only on that computer), the story's 21 pictures, five other places, the walk page, and the check of Longheng's three stories. The new sounds (hits, crowd) are measured, but nobody has listened.
+- Not done: the badminton video v2, Khmer on the signs confirmed by a person, a test on a Mac.
+
+**Longheng's two videos (made on Longheng's Windows computer, Claude Code, 1 to 2 January 2027).** The person at that computer asked to continue them. Nothing is pushed: there is no GitHub login there, so the changes go to Songha with `tools/save_story.py --pack-all`.
+
+- Remork: DONE, `output/2027-01-01-remork-to-the-lotus-pond.mp4` (69 s, 1080x1920, 30 fps, -13.8 LUFS, made in 18 minutes). First full story video made on Windows, so `hyperframes render` works there. FFprobe, black and silence checks passed, and stills were looked at. Three shots were changed in `story.json`. Nobody has listened to it and the Khmer is not confirmed. Caption is in its `note.md`.
+- Badminton: DONE, `output/2027-01-01-longheng-japanese-and-badminton.mp4` (71 s, 1080x1920, 30 fps, -13.9 LUFS, made in 12 minutes after the voices). Same checks passed. New for every story: a 2D `racket` to hold (`people2d.js`). Caption is in its `note.md`.
+- Both videos are only on that computer. One next step: Longheng listens to both and checks the Khmer, then sends the `.work.json` file to Songha.
+- Remork has two versions after the team's update: Songha's in `2027-01-01-remork-lotus-pond`, and the one from this computer in `2027-01-01-remork-lotus-pond-b`.
+
 **Remork video faults fixed, and nobody only stands and talks (Claude Code, 2 January 2027).** Songha sent the first remork video and asked about: people standing and talking, glitches, a remork that did not move at the start, and nothing at the back. Saved to GitHub main on 2 January 2027, when Songha asked.
 
 - Remork: it now drives from the first picture, and the camera comes down over the road. `boing` or `bump` on a ride is a real hole. The driver keeps a hand on the handlebar (`player.js`, `travel.js`).

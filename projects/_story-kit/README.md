@@ -182,6 +182,39 @@ If a story needs a new shop, stall, home or place that is not already on the map
 - `people`: optional `{ "person": { "day"|"sunset"|"night": "doing" } }` so someone lives or works there in future videos and `tools/walk.py`.
 - `tools/story.py add-places projects/NAME` (also run automatically by `look` and `make`) assigns an empty building or verified clear land, saves it permanently to `added-places.json`, adds a line to `../_village-map/MAP.md`, and takes a day/sunset/night picture `pictures/place-NAME.jpg`. Use `preview-place NAME` to take a fresh picture or `remove-place NAME` to remove a grown place.
 
+## Badminton: rent a court, and a match like on TV
+
+Places: `badminton_hall` (the building by the town road), `badminton_desk` (rent a court, rackets, shuttles), `badminton_rent` (a blue court for rent) and `badminton_court` (the green tournament court). Sizes follow the BWF rules for international halls. Code: `badminton.js`.
+
+On `badminton_court`, a scene with `"match": true` is a real match. The first person in `cast` plays near the camera and the second plays far away (with 4 people: 1 and 3 against 2 and 4). They face the net, run, hit and smash, and the crowd cheers. Give them `"hold": "racket"`.
+
+```json
+{ "place": "badminton_court", "match": { "names": ["ឡុងហេង", "អាលាភ"], "score": [19, 20] },
+  "cast": [{ "who": "longheng", "hold": "racket" }, { "who": "leap", "hold": "racket" }],
+  "beats": [
+    { "shot": "bwf_beauty", "sec": 2.4 },
+    { "who": "leap", "say": "...", "shot": "two" },
+    { "rally": true, "winner": "leap", "sec": 7.6 },
+    { "replay": true, "sec": 2.8 },
+    { "shot": "bwf_hand", "sec": 1.3 } ] }
+```
+
+- `rally`: they play for `sec` seconds, and `winner` gets the point. `replay`: the last hit again in slow motion. `names` and `score` draw the score in the corner. Leave them out for no score.
+- Somebody who only watches stands at the left side, for example `"at": [-3.6, 1.7]`. On the right side they block the net camera.
+- Cameras, as in the BWF plan for television. Without `shot`, the kit chooses:
+
+| Camera | What it shows | When |
+|---|---|---|
+| `bwf_main` | High behind the back line. It never moves | Every rally |
+| `bwf_follow` | Closer, follows the shuttle | A rally, for a change |
+| `bwf_net`, `bwf_back`, `bwf_side` | At the net, low behind the back line, from the side | Replays |
+| `bwf_hand` | In the hands, close to the winner | After the point |
+| `bwf_reverse` | High from the other end | For a change |
+| `bwf_beauty` | The crane, the whole hall | The start |
+
+- Keep the order of TV: wide hall, rally in one shot, faces, replay. Never cut during a rally.
+- The court model is by another person (CC BY 4.0). Add the line from `assets/CREDITS.md` to the post.
+
 ## Parts you can use again
 
 Every decoration is a part with a name. The same part is used all over the map and can be used in any story with `props` or `new_places`. No Blender is needed.
