@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { V, U, rng, RIVER } from "./engine.js";
 import { PLACES } from "./places.js";
 import { LIVES, DOING, CROWD_DOING, PASSING, GUESTS } from "./world.js";
-import { makeLife } from "./life.js"; import { makeMarket } from "./market.js"; import { makeGame, makeHallPeople, tvView, autoShot, TV } from "./badminton.js";
+import { makeLife } from "./life.js"; import { makeMarket } from "./market.js"; import { makeGame, makeHallPeople, tvView, autoShot, talkView, TV } from "./badminton.js";
 import { makeFlight } from "./travel.js"; import { CUT } from "./grass.js";
 import { SHUTTER } from "./motion.js";
 import { makeAnimals, ALIASES } from "./animals.js";
@@ -82,6 +82,7 @@ export function makePlayer(world, map, story) {
 
   // ---------- get every scene ready ----------
   const prepare = (sc, si) => {
+    if (PLACES[sc.place].court && !sc.match && sc.cast.length > 1 && !sc.cast.some(c => c.at || c.from || c.enter || c.sit)) sc = { ...sc, match: {} };      // on a court two people stand on the two sides of the net, also when they only talk
     const P = PLACES[sc.place], { p, yaw: yaw0 } = map.spot(P.spot), yaw = P.yaw === undefined ? yaw0 : P.yaw * PI / 180, f = V(sin(yaw), 0, cos(yaw)), r = V(cos(yaw), 0, -sin(yaw)), R = rng(11 + si * 7), m = (!sc.match && P.move) || [0, 0]; p.addScaledVector(r, m[0]).addScaledVector(f, m[1]); { const y = P.room ? null : floorAt(p.x, p.y, p.z); if (y !== null && y > p.y && y - p.y < .25) p.y = y; }
     const spot = (x, z) => p.clone().addScaledVector(r, x).addScaledVector(f, z), time = P.light ? P.light : P.room ? (/night|sunset/.test(sc.time || P.time || "day") ? "insideNight" : "inside") : sc.rain ? "rain" : sc.time || P.time || "day";
     const n = sc.cast.length, gap = n < 3 ? 1.12 : .98, cast = sc.cast.map((c, i) => {
@@ -193,7 +194,7 @@ export function makePlayer(world, map, story) {
   const openAir = (a, b, look) => [0, .12, .25, .4, .55, .7, .85].every(k => { const p = a.clone().lerp(b, k); return !any(p, look.clone().lerp(p, .2)) && [[1.1, 0, 0], [-1.1, 0, 0], [0, 1.1, 0], [0, -1.1, 0], [0, 0, 1.1], [0, 0, -1.1]].every(q => !any(p, p.clone().add(V(...q)))); });
   const headOf = (sc, c, t) => { const q = placeOf(c, sc.game ? sc.game.clock(t) : t); return sc.spot(q.x, q.z).add(V(0, c.a.top * .80 - (c.sit ? .18 : 0) + (c.ride ? c.ride - .17 : 0), 0)); };
   function view(sc, b, i) {
-    { const tv = b.shot || (sc.game && autoShot(sc, b, i)); if (TV.includes(tv)) return tvView(sc, b, tv, sc.game); }
+    { const tv = b.shot || (sc.game && autoShot(sc, b, i)); if (TV.includes(tv)) return tvView(sc, b, tv, sc.game, headOf); const q = sc.game && talkView(sc, b, i, headOf); if (q) return q; }
     const leaves = /_out$/.test(b.acts?.[b.who] || ""), goes = leaves || b.move?.[b.who] || b.runTo?.[b.who], t = leaves ? b.start : min(b.end, b.start + .9), who = sc.cast.find(c => c.who === b.who), all = sc.cast.map(c => placeOf(c, max(t, b.start + .2))), inside = all.filter(q => abs(q.x) < 3.2), xs = (inside.length ? inside : all).map(q => q.x), mid = (min(...xs) + max(...xs)) / 2, span = max(...xs) - min(...xs);
     let shot = b.shot; const prev = sc.beats[i - 1]; if (!shot && goes && !sc.ride && i) shot = "wide"; /* somebody walks or runs: show all of it */
     if (sc.ride && story.camera !== "cut") {
@@ -255,7 +256,7 @@ export function makePlayer(world, map, story) {
         const { s, P, seen } = state(sc, c, t), w = sc.spot(P.x, P.z), y = floorAt(w.x, sc.p.y, w.z); if (abs(P.x) > 4.3 && P.mv < .02) continue;
         const mate = seen && seen !== c.who ? sc.cast.find(q => q.who === seen) : b.to === "camera" ? null : sc.cast.find(q => q.who === b.to) || sc.cast.filter(q => q !== c).sort((m, n) => abs(m.x - c.x) - abs(n.x - c.x))[0], o = mate && placeOf(mate, t), face = o ? clamp(atan2(o.x - P.x, max(.25, o.z - P.z + 1.25)), -.95, .95) : 0;
         let yaw = sc.yaw + face * (v.over ? 1.25 : .62); if (P.mv > .02 && !P.small) { const q = sc.r.clone().multiplyScalar(P.dx).addScaledVector(sc.f, P.dz); let d = atan2(q.x, q.z) - yaw; d = atan2(sin(d), cos(d)); yaw += d * P.mv; } if (s.spin) yaw += s.spin;
-        if (sc.game) yaw = sc.game.act(c, s, t, yaw, P.x);
+        if (sc.game) yaw = sc.game.act(c, s, t, yaw, P.x, P);
         const look = V(sin(yaw), 0, cos(yaw)), k = look.dot(right), toCam = look.dot(cam.position.clone().sub(w).setY(0).normalize()); s.turn = s.turn ?? clamp(k * 1.25, -1, 1); s.dir = P.mv > .02 && !P.small ? k : 0; s.look = o ? clamp(k * 2, -1, 1) * .7 : 0; if (flat && (toCam < -.25 || (v.over === c.who && !(v.glide && t - a < v.glide * .62)))) s.back = true; if (flat && s.fall) s.turn = 0;
         Object.assign(s, { x: w.x + (s.shiver || 0), y: y === null || abs(y - sc.p.y) > .6 ? sc.p.y : y, z: w.z, yaw }); if (s.fall) s.y += .22 * s.fall;
         if (c.walk) { const k = sc.r.dot(right), d = sc.ride.v * (t - sc.start); Object.assign(s, { sit: false, move: 1, step: d / .40 * PI + c.id * 1.3, yaw: atan2(sc.r.x, sc.r.z), dir: k, turn: clamp(k * .9, -1, 1), back: sc.r.dot(cam.position.clone().sub(w).setY(0).normalize()) < -.3 }); c.a.show(s); continue; }

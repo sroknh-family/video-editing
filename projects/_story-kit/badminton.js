@@ -149,7 +149,7 @@ export function makeGame(sc, world) {
     const e = list.at(-1), land = { t: e.t + LAND, x: clamp(-e.x + .6, -2.3, 2.3), z: -e.sgn * R(4.2, 5.6), y: .05 }; rallies.push({ b, list, land, winner, end: b.end });
   }
   // where the players run: to every shuttle, and back to the middle of their half after it
-  const home = c => { const s = team(c) ? -1 : 1, two = players.length > 2, i = players.indexOf(c) > 1; return [two ? (i ? 1.5 : -1.5) * s : 0, s * (two ? 3.9 : 3.7)]; }, chat = c => { const i = players.indexOf(c), s = i % 2 ? -1 : 1; return [(i % 2 ? .62 : -.62) + (i > 1 ? (i % 2 ? .95 : -.95) : 0), 1.7]; };      // between the points they talk on the near side: the net is not in front of a face
+  const home = c => { const s = team(c) ? -1 : 1, two = players.length > 2, i = players.indexOf(c) > 1; return [two ? (i ? 1.5 : -1.5) * s : 0, s * (two ? 3.9 : 3.7)]; }, chat = c => { const i = players.indexOf(c), s = i % 2 ? -1 : 1; return i > 1 ? [-2.3, s * 2.1] : [-1.8, s * 1.25]; };      // between the points they talk ACROSS the net, each on the own side, as in a real match (Songha, 2 January 2027). The cameras for it stand at the end of the net: see talkView
   for (const c of players) {
     const K = [], first = sc.beats[0]?.rally; let here = first ? home(c) : chat(c); K.push([sc.start, ...here]); const go = (a, z, to) => { a = max(a, K.at(-1)[0] + .01); K.push([a, ...here], [max(z, a + .05), ...to]); here = to; }, jump = (t, to) => { const a = max(t - .125, K.at(-1)[0] + .001); K.push([a, ...here], [a + .001, ...to]); here = to; };      // the picture cuts to another camera at this moment, so nobody sees it
     for (const b of sc.beats) {
@@ -160,6 +160,8 @@ export function makeGame(sc, world) {
     }
     c.keys = K;
   }
+  // who only watches stands beside the umpire, not in the net or behind a player
+  sc.cast.filter(c => !players.includes(c) && !c.at && !c.from && !c.enter).forEach((c, i) => { c.keys = [[sc.start, -2.75 - .1 * i, .55 + .85 * i]]; });
   // the time inside the game: a replay shows the last hit again, slowly
   const clock = t => { const b = sc.beats.findLast(q => t >= q.start - .12); if (!b?.replay) return t; const r = rallies.findLast(q => q.end <= b.start + .3); if (!r) return t; const a = r.list.at(-1).t - .75, z = r.land.t + .35; return mix(a, z, clamp((t - b.start) / max(.5, b.end - b.start))); };
   const of_ = T => rallies.find(r => T >= r.b.start - .12 && T < r.end);
@@ -173,8 +175,8 @@ export function makeGame(sc, world) {
   return {
     players, clock, rallies, live: T => !!of_(clock(T)), ball: t => { const p = fly(clock(t)); return p && world_(p); }, joy: t => { const T = clock(t), r = of_(T); return r ? T > r.land.t + .1 : rallies.some(q => t >= q.end && t < q.end + .5); },
     // how a player stands, runs and hits. Gives back where the player looks
-    act(c, s, t, yaw, x) {
-      if (!players.includes(c)) return yaw; const T = clock(t), r = of_(T); if (!r) return yaw; const sgn = team(c) ? -1 : 1, face = atan2(sc.f.x, sc.f.z) + (sgn > 0 ? PI : 0), q = swing(c, T), ready = { L: [-17, 10, 9], R: [19, 2, 10] }; s.hands = { R: c.hold || "racket", rot: .25 }; s.talk = 0; s.turn = undefined; s.pose = ready; s.crouch = .10;
+    act(c, s, t, yaw, x, P) {
+      if (!players.includes(c)) return P && P.mv > .02 ? yaw : atan2(sc.r.x, sc.r.z) - .35; /* watches the court */ const T = clock(t), r = of_(T), sgn = team(c) ? -1 : 1, face = atan2(sc.f.x, sc.f.z) + (sgn > 0 ? PI : 0); if (!r) return P && P.z * sgn > .3 && !(P.mv > .02) ? face : yaw; /* looks at the other player over the net */ const q = swing(c, T), ready = { L: [-17, 10, 9], R: [19, 2, 10] }; s.hands = { R: c.hold || "racket", rot: .25 }; s.talk = 0; s.turn = undefined; s.pose = ready; s.crouch = .10;
       if (q) { const [w, h] = q, low = h.y < 1.5, back_ = low ? { L: [-20, 6, 8], R: [26, 18, 6] } : { L: [-13, -36, 6], R: [15, -24, 15] }, hit = low ? { L: [-20, 8, 8], R: [24, -8, 4] } : { L: [-14, 4, 10], R: [12, -42, 4] }, end = low ? { L: [-16, 10, 9], R: [6, -24, 12] } : { L: [-16, 12, 9], R: [-9, 16, 14] };
         if (w < -.16) { const u = ease(clamp((w + .5) / .34)); s.pose = blend(ready, back_, u); s.hands.rot = mix(.25, low ? 1.7 : -1.0, u); } else if (w < .02) { const u = clamp((w + .16) / .18); s.pose = blend(back_, hit, u); s.hands.rot = mix(low ? 1.7 : -1.0, low ? .8 : .35, u); } else if (w < .2) { const u = (w - .02) / .18; s.pose = blend(hit, end, u); s.hands.rot = mix(low ? .8 : .35, low ? -.6 : 2.1, u); } else { const u = ease(clamp((w - .2) / .3)); s.pose = blend(end, ready, u); s.hands.rot = mix(low ? -.6 : 2.1, .25, u); }
         if (h.smash && abs(w) < .3) s.jump = .42 * (1 - (w / .3) ** 2); s.face = h.smash ? "serious" : "focus"; s.crouch = 0; }
@@ -191,8 +193,17 @@ export function makeGame(sc, world) {
 // 1 main: fixed, high behind the back line, never moves while the shuttle is in play. 2 follow. 3 back line, low. 4 side. 6 hand held. 8 net. 9 reverse. 10 beauty.
 // A replay comes only after the point is over. Between the points: faces, coaches and the crowd.
 export const TV = ["bwf_main", "bwf_follow", "bwf_back", "bwf_side", "bwf_hand", "bwf_net", "bwf_reverse", "bwf_beauty"];
-export const autoShot = (sc, b, i) => { if (b.rally) return "bwf_main"; if (b.replay) return ["bwf_net", "bwf_back", "bwf_side"][sc.beats.filter((q, j) => q.replay && j < i).length % 3]; if (!i) return "bwf_beauty"; return b.who ? null : "bwf_hand"; };
-export function tvView(sc, b, shot, game) {
+export const autoShot = (sc, b, i) => { if (b.rally) return "bwf_main"; if (b.replay) return ["bwf_net", "bwf_back", "bwf_side"][sc.beats.filter((q, j) => q.replay && j < i).length % 3]; if (!i && sc.beats.length > 1 && !b.say) return "bwf_beauty"; return b.who || !sc.beats.slice(0, i).some(q => q.rally) ? null : "bwf_hand"; };
+// Talking across the net. The camera stands at the end of the net, a little to one side and higher than the net: the net is seen between the two players and never in front of a face.
+// For one face it stands on the side of the court of that player.
+export function talkView(sc, b, i, head) {
+  const G = sc.game, at = (x, y, z) => sc.spot(x, z).add(V(0, y, 0)), who = sc.cast.find(c => c.who === b.who), loud = /rage|shock|angry|cry|sob|laugh/.test(b.face || ""), one = /medium|close|low|front|over/, shot = b.shot || (!who ? "two" : loud ? "close" : ["two", "medium"][i % 2]);
+  const view = (shot, fov, pos, look) => ({ shot, tv: true, fov, pos, look, d: pos.distanceTo(look), turn: 0, move: T => ({ pos: pos.clone().addScaledVector(sc.r, -.10 * clamp((T - b.start) / max(1, b.end - b.start))).add(V(0, .006 * sin(T * 1.1), 0)), look }) });
+  if (one.test(shot) && who) return faceView(sc, who, b.start + .6, shot === "medium" || shot === "over" ? "medium" : "close", head, view);
+  const wide = shot !== "two"; return view(wide ? "wide" : "two", (wide ? 74 : 66) + (G.players.length > 2 ? 12 : 0), at(2.8, wide ? 2.40 : 2.05, wide ? .50 : .38), at(-1.8, wide ? 1.10 : 1.02, 0));
+}
+const faceView = (sc, c, T, shot, head, view) => { const H = head(sc, c, T), q = H.clone().sub(sc.p), z = q.dot(sc.f), x = q.dot(sc.r), s = z < 0 ? -1 : 1, near = shot === "close", pos = sc.spot(x + (near ? 1.55 : 2.2), s * max(.16, abs(z) - (near ? .95 : 1.05))).setY(H.y + .06); return view(shot, near ? 46 : 54, pos, H.clone().add(V(0, near ? -.14 : -.30, 0))); };
+export function tvView(sc, b, shot, game, head) {
   const at = (x, y, z) => sc.spot(x, z).add(V(0, y, 0)), view = (fov, pos, look, move) => ({ shot, tv: true, fov, pos, look, d: pos.distanceTo(look), turn: 0, move }), ball = T => game?.ball(T), soft = (T, f) => { let s = V(), n = 0; for (let k = -6; k <= 2; k++) { const q = f(T + k * .07); if (q) { s.add(q); n++; } } return n ? s.multiplyScalar(1 / n) : null; }, mid = at(0, 1.0, 0), len = max(.5, b.end - b.start), u = T => clamp((T - b.start) / len);
   const shake = (T, k) => V(sin(T * 1.9) + .5 * sin(T * 4.3), .8 * sin(T * 2.3 + 1) + .4 * sin(T * 5.1), .5 * sin(T * 1.5)).multiplyScalar(k);
   switch (shot) {
@@ -201,7 +212,7 @@ export function tvView(sc, b, shot, game) {
     case "bwf_side": { const pos = at(7.3, 2.5, 3.9), L = at(-.2, 1.0, -.3); return view(62, pos, L, T => { const q = soft(T, ball); return { pos, look: q ? L.clone().lerp(q, .45) : L }; }); }
     case "bwf_net": { const pos = at(4.9, 1.80, 2.5), L = at(-.1, 1.35, -.7); return view(62, pos, L, T => { const q = soft(T, ball); return { pos, look: q ? L.clone().lerp(q, .42) : L }; }); }
     case "bwf_reverse": return view(50, at(0, 7.4, -18.2), at(0, .4, 1.5));
-    case "bwf_hand": { const w = game?.rallies.findLast(r => r.end <= b.start + .3)?.winner, c = game?.players[w ?? 0] || sc.cast[0], s = sc.cast.indexOf(c) % 2 ? -1 : 1; return view(46, at(1.6, 1.25, 5.6), at(-.3, 1.0, 1.7), T => ({ pos: at(1.9 - 1.1 * u(T), 1.22, 5.9 - .5 * u(T)).add(shake(T, .018)), look: at(mix(c.keys.findLast(k => k[0] <= b.start + .1)?.[1] ?? 0, 0, .55), 1.02, 1.7).add(shake(T + 3, .014)) })); }
+    case "bwf_hand": { const w = game?.rallies.findLast(r => r.end <= b.start + .3)?.winner, c = game?.players[w ?? 0] || sc.cast[0]; return faceView(sc, c, b.start + .2, "medium", head, (_, fov, pos, look) => view(fov, pos, look, T => ({ pos: pos.clone().addScaledVector(sc.r, .25 - .35 * u(T)).add(shake(T, .018)), look: look.clone().add(shake(T + 3, .014)) }))); }
     case "bwf_beauty": { const A = [-9.5, 6.8, 15.5], B = [-3.2, 5.0, 14.6]; return view(56, at(...B), at(0, 1.2, -1.5), T => { const k = ease(u(T)); return { pos: at(...A.map((q, i) => mix(q, B[i], k))), look: at(0, mix(2.6, 1.0, k), mix(-4, -1, k)) }; }); }      // the crane
     default: return view(53, at(0, 7.55, 17.6), at(0, .55, -.9));
   }

@@ -13,6 +13,13 @@ Still waiting from before: User looks at the demo clip (`projects/_village-map/d
 
 ## Recent work
 
+**Badminton players stand on opposite sides of the net (Claude Code, 2 January 2027).** Songha saw both players side by side facing the camera: "why not side on another side? like realistic and logic", and then: "save that rule for every video shoot". Saved to GitHub main on 2 January 2027, when Songha asked.
+
+- Fixed in `badminton.js` and `player.js`: between the points players talk across the net, each on the own side, with new cameras at the end of the net. Automatic on both courts. Watchers stand beside the umpire. `preview-place` uses it too.
+- Longheng's badminton story: only Hour's two positions changed. Same spoken lines.
+- New rule for every video: "Stand where real people stand" (`AGENTS.md`, kit README, daily-video skill), and a note from `story.py check` for courts.
+- Checked with pictures on the Mac: talking, rally, replay, winner, four players, a watcher, both courts. No video was made.
+
 **Longheng's badminton hall joined on Songha's Mac (Claude Code, 2 January 2027).** Came as `2027-01-02-085049.work.json`. Every changed line was read first. Saved to GitHub main on 2 January 2027, when Songha asked.
 
 - Changed while joining: a board in the hall showed `edu.sroknh.com`, which may not be promoted yet, so it now shows `sroknh.com`. The old outdoor court was removed by hand, as in Longheng's version: `save_story.py --open` keeps removed places.

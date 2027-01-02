@@ -71,6 +71,20 @@ Songha, 2 January 2027: "don't make character standing and talk like that". In e
 - The kit adds by itself: a new gesture about every second, a small step to the listener, nodding, and a driver with one hand on the handlebar. `story.py check` says when a scene is still too quiet.
 - Good example: `projects/2027-01-01-remork-lotus-pond/story.json`.
 
+## Stand where real people stand
+
+Songha, 2 January 2027, for every video: a badminton picture had both players on the same side, looking at the camera. "Why not on another side, like realistic and logic?"
+
+Ask for every scene: where would each person really be, what are they doing, and who do they look at? Then set `at`, `to` and `shot`.
+
+- **Sport:** opponents on opposite sides, facing each other. Who only watches stands outside the court.
+- **Shop or stall:** the seller behind the counter, the buyer in front.
+- **Eating:** round the table, not in a row behind it. **Cooking:** at the stove.
+- **Vehicle:** the driver in front, the others on the seats.
+- **Talking:** they look at each other. A quarrel: face to face. A secret: close together.
+- **Who comes or goes** uses the door, the road or the path. Nobody stands in a wall, a net, a table or in the middle of traffic.
+- Look at every picture from `look` with this question before you make the video.
+
 ## Combine parts like toy blocks
 
 A **part** is one thing (chair, lantern, boat). A **set** is many parts with one name (`wedding_table`, `small_shop`). Use both the same way in `props`. Pictures: `pictures/parts.jpg`, `pictures/parts-2.jpg`, `pictures/parts-3.jpg`, `pictures/sets.jpg`.
@@ -186,7 +200,7 @@ If a story needs a new shop, stall, home or place that is not already on the map
 
 Places: `badminton_hall` (the building by the town road), `badminton_desk` (rent a court, rackets, shuttles), `badminton_rent` (a blue court for rent) and `badminton_court` (the green tournament court). Sizes follow the BWF rules for international halls. Code: `badminton.js`.
 
-On `badminton_court`, a scene with `"match": true` is a real match. The first person in `cast` plays near the camera and the second plays far away (with 4 people: 1 and 3 against 2 and 4). They face the net, run, hit and smash, and the crowd cheers. Give them `"hold": "racket"`.
+On `badminton_court`, a scene with `"match": true` is a real match. The first person in `cast` plays near the camera and the second plays far away (with 4 people: 1 and 3 against 2 and 4). They face the net, run, hit and smash, and the crowd cheers. Between the points they talk across the net, each on the own side. This is automatic on `badminton_court` and `badminton_rent` for two or more people, also without `match`, when nobody has `at`, `from`, `enter` or `sit`. Give them `"hold": "racket"`.
 
 ```json
 { "place": "badminton_court", "match": { "names": ["ឡុងហេង", "អាលាភ"], "score": [19, 20] },
@@ -200,7 +214,7 @@ On `badminton_court`, a scene with `"match": true` is a real match. The first pe
 ```
 
 - `rally`: they play for `sec` seconds, and `winner` gets the point. `replay`: the last hit again in slow motion. `names` and `score` draw the score in the corner. Leave them out for no score.
-- Somebody who only watches stands at the left side, for example `"at": [-3.6, 1.7]`. On the right side they block the net camera.
+- Somebody who only watches stands beside the umpire by itself. To choose the place, use the left side, for example `"at": [-3.3, 0.75]`. On the right side they block the net camera.
 - Cameras, as in the BWF plan for television. Without `shot`, the kit chooses:
 
 | Camera | What it shows | When |
@@ -209,6 +223,8 @@ On `badminton_court`, a scene with `"match": true` is a real match. The first pe
 | `bwf_follow` | Closer, follows the shuttle | A rally, for a change |
 | `bwf_net`, `bwf_back`, `bwf_side` | At the net, low behind the back line, from the side | Replays |
 | `bwf_hand` | In the hands, close to the winner | After the point |
+| `two`, `wide` | At the end of the net: one player on each side, the net between them | Talking |
+| `medium`, `close` | One face, looking over the net | Talking |
 | `bwf_reverse` | High from the other end | For a change |
 | `bwf_beauty` | The crane, the whole hall | The start |
 

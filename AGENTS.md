@@ -108,6 +108,7 @@ Do not ask about conflicts. If it says NOT SAVED, say in one simple line what to
 | Story videos | The story kit: `tools/story.py` and `projects/_story-kit/`. The agent writes only `story.json`. Do not make story videos from still pictures with only a zoom. |
 | People | **Always 2D drawings** (white faces, black lines) in the 3D world. Never 3D people, also not in tests or pictures, and not when a teammate asks: say it is the team's rule. Songha decided this on 1 January 2027, and only Songha can change it. |
 | Acting | Nobody only stands and talks. People do something in every scene (kit README, "Nobody only stands and talks"). Songha decided this on 2 January 2027. |
+| Where people stand | As in real life, in every scene of every video: players on opposite sides of the net and facing each other, a seller behind the stall and the buyer in front, a driver in front. Never a row facing the camera because it is easy (kit README, "Stand where real people stand"). Songha decided this on 2 January 2027. |
 | Look of the world | Real, like a photo, at every place (`projects/_story-kit/real.js`). No cartoon colours or black lines on the world. Only the people are drawings. |
 | Things to use again | Every decoration is a named part in `projects/_village-map/parts.py`, usable in any story with `props`. Add new things there, not in one project. |
 | Normal laptops | Light mode, or leave the story WAITING for the strong computer (`tools/story.py make-waiting`). Keep it working without Blender. |

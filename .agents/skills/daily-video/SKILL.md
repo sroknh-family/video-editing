@@ -36,6 +36,7 @@ Read `projects/_story-kit/README.md` once, then replace everything in `projects/
 - One simple wish, it gets worse twice, the last line turns it around. Do not explain the joke.
 - Natural spoken Khmer, as friends and family talk. Numbers and English words in Khmer letters in `say`.
 - **Nobody only stands and talks.** People ride, walk, run, carry or do something in every scene (`walk`, `ride`, `move`, `runTo`, `do`, `hold`, `from`). Read "Nobody only stands and talks" in the kit README. Repair every warning about it from `story.py check`.
+- **People stand where real people stand, in every scene.** Before you write `cast`, ask: where would each person really be, and who do they look at? Read "Stand where real people stand" in the kit README, and check it in the pictures from `look`. If it is not logical, repair it before making the video.
 - Everyone listening reacts. Use faces, actions, sounds and silent moments.
 - Keep each person's home, work and family from `docs/UNIVERSE.md`.
 - **Camera and nature:** for village life or a trip, use the `country_*` places with `"time": "golden"`, and let people talk while they `ride` (`remork`, `oxcart`, `tuktuk_khmer` take up to 4). Leave `shot` out most of the time: the camera glides by itself. Give a scene with talking 4 or more beats, so the camera has time to move.

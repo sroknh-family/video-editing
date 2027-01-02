@@ -36,6 +36,7 @@ EMPTY_SHOPS = ["spot_shop_phone_2", "spot_shop_clothes_2", "spot_shop_mart_2", "
 EMPTY_NIGHT_STALLS = [f"spot_night_stall_{i}" for i in range(1, 5)]      # the other 33 stalls of the big night market are taken
 EMPTY_VILLAGE_STALLS = ["spot_stall_clothes", "spot_stall_fruit_2", "spot_stall_drinks_2"]
 EMPTY_HOMES = [f"spot_house_{i:02d}" for i in range(2, 11)]
+COURTS = ("badminton_court", "badminton_rent")      # two people stand on the two sides of the net here
 TOWN_PLOTS = [(206, -116, 0), (220, -116, 0), (272, -116, 0), (288, -116, 0), (100, 116, 180), (150, 116, 180), (172, 116, 180), (188, 116, 180)]
 VILLAGE_PLOTS = [(-42, -52, 0), (-58, -68, 0), (-34, -84, 0), (-50, -84, 0), (-66, -84, 0), (-74, 104, 0), (14, 118, 180), (30, 118, 180)]
 ACTS = ["walk_in", "run_in", "walk_out", "run_out", "come_close", "step_back", "sit", "stand", "jump", "nod", "shake", "laugh", "tremble", "dance", "steav", "cook", "spill", "splatted", "bow", "spin", "hide", "faint", "fall", "love", "dizzy", "sing", "confused", "idea"]
@@ -197,6 +198,7 @@ def preview_place(name, out_path=None):
     added = added_places(); info = added.get(name, {})
     ppl = list((info.get("people") or {}).keys())
     cast_day = [{"who": ppl[0], "at": [-0.55, 0.0], "face": "happy"}, {"who": ppl[1] if len(ppl) > 1 else ("lina" if ppl[0] != "lina" else "songha"), "at": [0.65, 0.05], "face": "grin"}] if ppl else [{"who": "songha", "at": [-0.55, 0.0], "face": "happy"}, {"who": "lina", "at": [0.65, 0.05], "face": "happy"}]
+    if name in COURTS: cast_day = [{**{k: v for k, v in c.items() if k != "at"}, "hold": "racket"} for c in cast_day]      # one player on each side of the net
     story = {
         "title": "", "end": "", "style": "2d", "music": "none", "length": 12.0, "endAt": 11.8,
         "scenes": [
@@ -344,6 +346,7 @@ def read(project):
         talk = [b for b in sc.get("beats", []) if b.get("say") and b.get("who") != "nar"]; busy = sum(bool(b.get("rally") or b.get("move") or b.get("runTo") or b.get("acts") or b.get("hold")) for b in sc.get("beats", []))
         if len(talk) >= 3 and not (sc.get("ride") or sc.get("walk") or sc.get("still")) and busy * 2 < len(sc["beats"]): warns.append(f"scene {i}: people mostly stand and talk. Give them something to do: \"walk\": true on the scene, or \"move\", \"runTo\", \"do\" or \"hold\" on more beats")
         if sc.get("match") and (sc.get("place") != "badminton_court" or len(sc["cast"]) < 2): bad.append(f"scene {i}: \"match\" works at \"badminton_court\" with two or more people")
+        if sc.get("place") in COURTS and not sc.get("match") and len(sc["cast"]) > 1 and any(isinstance(c, dict) and (c.get("at") or c.get("from")) for c in sc["cast"]): warns.append(f"scene {i}: on a badminton court players stand on opposite sides of the net, facing each other. Leave out \"at\" and \"from\", or use \"match\"")
         if sc.get("walk") and sc.get("ride"): bad.append(f"scene {i}: use \"walk\" or \"ride\", not both")
     if bad: stop("story.json needs fixing:\n - " + "\n - ".join(bad))
     if warns: S["_warns"] = warns
