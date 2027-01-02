@@ -1,4 +1,5 @@
 // Loads the big shared map (_village-map) and dresses it with the engine's materials.
+import { addBeyond } from "./beyond.js";
 import * as THREE from "three";
 import { makeGrass } from "./grass.js";
 import { real, PLAIN_GROUND, smooth, leafSize, makeLeaves, partLeaves, makeTurf } from "./real.js";
@@ -32,7 +33,7 @@ export async function loadMap(world, url = "assets/village.glb") {
     document.fonts.load("60px KKoulen", "ផ្សារ"), document.fonts.load("700 60px KBat", "ផ្សារ"),
     new GLTFLoader().loadAsync(url), fetch("added-places.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ]);
-  const root = unpackMap(gltf.scene), mats = new Map(), glow = [], chunks = new Map(), solid = [], grounds = [], soft = [], hang = [], crowns = []; root.updateMatrixWorld(true);
+  const root = unpackMap(gltf.scene), mats = new Map(), glow = [], chunks = new Map(), solid = [], grounds = [], soft = [], hang = [], crowns = []; addBeyond(root); root.updateMatrixWorld(true);
   const top = o => { while (o.parent && o.parent !== root) o = o.parent; return o; }, all = []; root.traverse(o => { if (o.isMesh) all.push(o); });
   const matOf = (old, sway) => {
     const n = old.name, key = n + sway; if (mats.has(key)) return mats.get(key); let m, map = PLAIN_GROUND.test(n) ? null : old.map; if (map) map.anisotropy = 16; const c = map ? "#fff" : real(n, old.color);

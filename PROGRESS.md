@@ -2,7 +2,7 @@
 
 Every agent reads this first and updates it after each finished step.
 
-**Last updated:** 1 January 2027, by Claude Code
+**Last updated:** 2 January 2027, by Claude Code
 **Stage:** New: the whole world looks real (light, grass, leaves, stones, wood, water) at all 148 places, and the people stay 2D drawings. Saved to GitHub main on 1 January 2027, when the user asked. The user wants no more changes to this look for now.
 
 ## Next step
@@ -12,6 +12,16 @@ User watches `projects/_village-map/drafts/real-look-demo.mp4` (24 s, only on th
 Still waiting from before: User looks at the demo clip (`projects/_village-map/drafts/country-road-demo.mp4`, only on this computer) and `projects/_story-kit/pictures/country-road.jpg` and confirms the Khmer sign «គុយទាវ តាមផ្លូវ». Older signs are still waiting for a yes too (see below). The user did not want the offered story ideas: wait for their own idea.
 
 ## Recent work
+
+**Remork video faults fixed, and nobody only stands and talks (Claude Code, 2 January 2027).** Songha sent the first remork video and asked about: people standing and talking, glitches, a remork that did not move at the start, and nothing at the back. Saved to GitHub main on 2 January 2027, when Songha asked.
+
+- Remork: it now drives from the first picture, and the camera comes down over the road. `boing` or `bump` on a ride is a real hole. The driver keeps a hand on the handlebar (`player.js`, `travel.js`).
+- Empty back: new `projects/_story-kit/beyond.js` (road, palms, houses, rice fields and hills west of the country road).
+- Glitches: stripes on the road (`engine.js`), palms and poles broken beside people (`motion.js`), a tree trunk in front of the camera, a spinning camera before a new place (`travel.js`), flat yellow mountains (`engine.js`).
+- Acting: new gestures while talking, small steps, scene option `walk`, `still` to turn it off, a warning in `story.py check`, and rules in `AGENTS.md`, the kit README and the daily-video skill.
+- Checked with pictures on the Mac: the ride, the pond, walking by day and night, two older stories, light mode, and the walk page. All seven 2027-01-01 stories pass the check. Not tested on Windows.
+- Video made: `output/2027-01-01-remork-to-the-lotus-pond-v2.mp4` (74.5 s, 1080x1920, 30 fps, -13.8 LUFS, no silent or black part in the middle; pictures looked at every 2 seconds). This also tests the last step of Longheng's changed `story.py` on a Mac. Nobody has listened to it yet, and the Khmer is not confirmed. Small weak point: in close side shots the kid covers part of Ah Leap.
+- Next: Songha listens to the video and checks the Khmer before posting. The team gets the newest version, and the first new video on a Windows laptop shows if the fixes work there.
 
 **Windows support and Longheng's two stories (from a teammate's computer, joined by Claude Code, 1 January 2027).** Came as the first real `.work.json` file, so `--pack-all` works on Windows.
 

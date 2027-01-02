@@ -36,6 +36,8 @@ Each item in `scenes`:
 | `extras` | How many people stand behind |
 | `props` | Any reusable part: `{"part": "ducks", "at": [-1.5, 1], "to": [1.5, 1], "turn": 90, "size": 1, "sec": 5}`. `at` is metres right and forward of the middle. `to` makes it move |
 | `ride` | The cast rides and the camera drives with them. 2 people: `true` (old bicycle), `bike_city`, `bike_pink`, `moto_dream`, `moto_scooter`. Up to 4 people, the first one drives: `remork` (motorbike with trailer), `tuktuk_khmer`, `oxcart` (two cows pull it). Best at `country_road`, `country_street` and `field_road` |
+| `walk` | `true`: everybody walks along the road and talks, and the camera walks in front of them. Best at `country_road`, `country_street` and `field_road` |
+| `still` | `true`: nobody takes small steps or changes gestures (a sad or very quiet scene) |
 | `travel` | The camera flies over the village to this place. It works by itself. `false` turns it off, a number such as `4` makes it that many seconds |
 | `beats` | What happens, in order |
 
@@ -48,7 +50,8 @@ Each item in `beats` (everything is optional):
 | `face`, `pose`, `hold`, `do` | How the speaker looks and moves |
 | `react` | What others do: `{"mae": "shock"}` or `{"mae": {"face": "angry", "do": "jump"}}` |
 | `shot` | The camera. New: `chase` (from behind, down the road), `orbit` (round the people), `side` (only for a ride), `away` (back and up, good for the end). `air` shows a big view first (mountain places and the big houses). Leave it out and the kit chooses |
-| `sfx` | A sound |
+| `move`, `runTo` | Somebody walks or runs to a point while the line is spoken: `"runTo": {"kid": [1.2, 0.5]}`. Metres right and forward of the middle. `from` in `cast` is where a person starts: `{"who": "kid", "from": [-2, -1.5], "at": [1, 0]}` walks there when the scene opens |
+| `sfx` | A sound. On a ride, `boing` is a hole in the road: the vehicle and the people fly up. `"bump": true` does it without the sound |
 | `card` | Big words on the screen |
 | `sec` | Length of a moment without words |
 | `wait` | A pause before the line |
@@ -56,6 +59,17 @@ Each item in `beats` (everything is optional):
 ## What makes a good story
 
 8 to 16 short lines, 30 to 60 seconds. One person wants one simple thing, it gets worse twice, and the last line turns it around. Put a moment without words (`"face": "blank"`, `"sfx": "crickets"`) before the joke. Everyone listening should react.
+
+## Nobody only stands and talks
+
+Songha, 2 January 2027: "don't make character standing and talk like that". In every scene people do something while they talk.
+
+- **Scene:** let them `ride`, `walk`, cook, eat, carry or look for something. A row of people facing the camera is the last choice.
+- **Beats:** in at least half of the beats somebody uses `move`, `runTo`, `do` or `hold`. Somebody comes in, runs to the thing they talk about, steps back, hides, leaves.
+- **Show who is talked about.** If the line says "that man wants money", the man walks in with his hand out.
+- **Front and back:** give people different `at` depths, not one straight line.
+- The kit adds by itself: a new gesture about every second, a small step to the listener, nodding, and a driver with one hand on the handlebar. `story.py check` says when a scene is still too quiet.
+- Good example: `projects/2027-01-01-remork-lotus-pond/story.json`.
 
 ## Combine parts like toy blocks
 
@@ -181,7 +195,7 @@ To add a **new** 3D part or custom architecture, use the strong computer with Bl
 
 ## Files
 
-`engine.js` light, surfaces, water, fog, fireflies, fireworks · `real.js` the real look · `map.js` loads the map, its parts and `added-places.json` · `places.js` built-in places · `added-places.json` places added from stories without Blender · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
+`engine.js` light, surfaces, water, fog, fireflies, fireworks · `real.js` the real look · `beyond.js` the land behind the country road · `map.js` loads the map, its parts and `added-places.json` · `places.js` built-in places · `added-places.json` places added from stories without Blender · `people2d.js`, `people3d.js` the cast · `player.js` acting and cameras · `build.js` combines parts · `sets.js` ready sets · `world.js` who lives where · `life.js` waterfall, splashes, smoke · `overlay.js` captions, title, last screen · `voice.py`, `listen.py` voices · `sound.py` music and timing · `shots.mjs` still pictures
 
 To make a person better for every future video, change it here, not in one project.
 

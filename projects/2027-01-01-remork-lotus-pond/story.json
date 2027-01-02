@@ -1,133 +1,382 @@
 {
-  "title": "ហេងឬស៊យ? ជិះរម៉កទៅស្រះឈូក!",
-  "title_en": "Remork to the lotus pond",
-  "style": "2d",
-  "music": "fun",
-  "scenes": [
+ "title": "ហេងឬស៊យ? ជិះរម៉កទៅស្រះឈូក!",
+ "title_en": "Remork to the lotus pond",
+ "style": "2d",
+ "music": "fun",
+ "scenes": [
+  {
+   "place": "country_road",
+   "time": "golden",
+   "ride": "remork",
+   "cast": [
+    "longheng",
+    "kid",
+    "leap"
+   ],
+   "beats": [
     {
-      "place": "country_road",
-      "time": "golden",
-      "ride": "remork",
-      "cast": ["longheng", "leap", "kid"],
-      "beats": [
-        {
-          "who": "longheng",
-          "say": "ចាប់តោងឱ្យជាប់! ថ្ងៃនេះឡុងហេងស៊យបើករម៉កនាំដើរលេងបែបវីអាយភី!",
-          "text": "ចាប់តោងឱ្យជាប់! ថ្ងៃនេះឡុងហេងស៊យបើករម៉កនាំដើរលេងបែប VIP!",
-          "face": "smug",
-          "react": {"leap": "shock", "kid": "laugh"}
-        },
-        {
-          "who": "leap",
-          "say": "ឈ្មោះឡុងហេងមែន តែជិះម្ដងណាក៏រម៉ករលាក់ដល់ស្មាដែរ!",
-          "face": "worry",
-          "react": {"longheng": "pout", "kid": "grin"}
-        },
-        {
-          "who": "kid",
-          "say": "បងឡុង! ជិតដល់ស្រះឈូកនៅ? ខ្ញុំឃ្លានគ្រាប់ឈូកហើយ!",
-          "face": "happy",
-          "react": {"longheng": "smug", "leap": "soft"}
-        },
-        {
-          "who": "longheng",
-          "say": "ទុកចិត្តខ្ញុំចុះ! ផ្លូវនេះខ្ញុំដឹងច្បាស់ គ្មានរន្ធ គ្មានគោ គ្មានស៊យទេ!",
-          "face": "grin",
-          "react": {"leap": "blank", "kid": "happy"}
-        },
-        {
-          "sfx": "boing",
-          "sec": 1.3,
-          "react": {"longheng": "shock", "leap": "shock", "kid": "laugh"}
-        },
-        {
-          "who": "leap",
-          "say": "អូយ! មិញថាគ្មានរន្ធ អាហ្នឹងស្អីគេ លោតដល់មេឃ!",
-          "face": "rage",
-          "react": {"longheng": "worry", "kid": "laugh"}
-        },
-        {
-          "who": "kid",
-          "say": "សប្បាយណាស់បង! ដូចជិះកន្ត្រកវិលអញ្ចឹង!",
-          "face": "laugh",
-          "react": {"leap": "hurt", "longheng": "grin"}
-        }
-      ]
+     "who": "longheng",
+     "say": "ចាប់តោងឱ្យជាប់! ថ្ងៃនេះឡុងហេងស៊យបើករម៉កនាំដើរលេងបែបវីអាយភី!",
+     "text": "ចាប់តោងឱ្យជាប់! ថ្ងៃនេះឡុងហេងស៊យបើករម៉កនាំដើរលេងបែប VIP!",
+     "face": "smug",
+     "react": {
+      "leap": "shock",
+      "kid": "laugh"
+     }
     },
     {
-      "place": "country_pond",
-      "time": "golden",
-      "cast": ["longheng", "leap", "kid"],
-      "props": [
-        {"part": "remork", "at": [-2.8, -2.6], "turn": 28}
-      ],
-      "beats": [
-        {
-          "who": "longheng",
-          "say": "ដល់ហើយ! ទេសភាពស្អាតអញ្ចឹង គួរតែថតស្តូរីអួតគេបន្តិច!",
-          "text": "ដល់ហើយ! ទេសភាពស្អាតអញ្ចឹង គួរតែថត Story អួតគេបន្តិច!",
-          "face": "happy",
-          "pose": "hero",
-          "hold": "phoneCam",
-          "react": {"leap": "smug", "kid": "happy"}
-        },
-        {
-          "who": "leap",
-          "say": "ឈរកាច់រាងបែបប្រូវីមក! ប៉ុន្តែគ្រាប់ឈូកអត់ទាន់បានហូបផង!",
-          "text": "ឈរកាច់រាងបែប Bro V មក! ប៉ុន្តែគ្រាប់ឈូកអត់ទាន់បានហូបផង!",
-          "face": "smug",
-          "do": "steav",
-          "react": {"kid": "grin", "longheng": "soft"}
-        },
-        {
-          "who": "longheng",
-          "say": "កុំភ័យ! ថ្ងៃនេះឡុងហេងសុំម្ចាស់ស្រះហូបហ្វ្រីបាន! ខ្ញុំសំណាងណាស់!",
-          "face": "smug",
-          "pose": "hips",
-          "react": {"leap": "dead", "kid": "hope"}
-        },
-        {
-          "sfx": "crickets",
-          "sec": 1.4,
-          "react": {"longheng": "blank", "leap": "blank", "kid": "soft"}
-        },
-        {
-          "who": "kid",
-          "say": "បងឡុង! អាគាត់នោះហៅទៅបង់លុយផ្ញើរម៉ក ពីរពាន់រៀល!",
-          "text": "បងឡុង! អាគាត់នោះហៅទៅបង់លុយផ្ញើរម៉ក ២,០០០៛!",
-          "face": "grin",
-          "pose": "point",
-          "react": {"longheng": "shock", "leap": "laugh"}
-        },
-        {
-          "who": "leap",
-          "say": "ហើយផ្កាឈូកមួយទង បីពាន់! ឥឡូវហេង ឬស៊យ?",
-          "text": "ហើយផ្កាឈូកមួយទង ៣,០០០៛! ឥឡូវហេង ឬស៊យ?",
-          "face": "laugh",
-          "do": "laugh",
-          "react": {"longheng": "worry", "kid": "grin"}
-        },
-        {
-          "who": "longheng",
-          "say": "អត់អីទេ! បើមានអ្នកចេញលុយឱ្យ ក៏នៅតែហេងដែរ!",
-          "face": "smug",
-          "pose": "shrug",
-          "react": {"leap": "rage", "kid": "shock"}
-        },
-        {
-          "who": "kid",
-          "say": "អញ្ចឹងខ្ញុំរត់ឡើងរម៉កមុនហើយបង!",
-          "face": "laugh",
-          "do": "run_out",
-          "react": {"longheng": "shock", "leap": "worry"}
-        },
-        {
-          "sfx": "wah",
-          "sec": 1.3,
-          "react": {"longheng": "blank", "leap": "cry"}
-        }
-      ]
+     "who": "leap",
+     "say": "ឈ្មោះឡុងហេងមែន តែជិះម្ដងណាក៏រម៉ករលាក់ដល់ស្មាដែរ!",
+     "face": "worry",
+     "react": {
+      "longheng": "pout",
+      "kid": "grin"
+     },
+     "shot": "medium"
+    },
+    {
+     "who": "kid",
+     "say": "បងឡុង! ជិតដល់ស្រះឈូកនៅ? ខ្ញុំឃ្លានគ្រាប់ឈូកហើយ!",
+     "face": "happy",
+     "react": {
+      "longheng": "smug",
+      "leap": "soft"
+     },
+     "shot": "medium"
+    },
+    {
+     "who": "longheng",
+     "say": "ទុកចិត្តខ្ញុំចុះ! ផ្លូវនេះខ្ញុំដឹងច្បាស់ គ្មានរន្ធ គ្មានគោ គ្មានស៊យទេ!",
+     "face": "grin",
+     "react": {
+      "leap": "blank",
+      "kid": "happy"
+     },
+     "shot": "front"
+    },
+    {
+     "sfx": "boing",
+     "sec": 1.7,
+     "react": {
+      "longheng": "shock",
+      "leap": "shock",
+      "kid": "laugh"
+     },
+     "shot": "side"
+    },
+    {
+     "who": "leap",
+     "say": "អូយ! មិញថាគ្មានរន្ធ អាហ្នឹងស្អីគេ លោតដល់មេឃ!",
+     "face": "rage",
+     "react": {
+      "longheng": "grin",
+      "kid": "laugh"
+     },
+     "shot": "medium"
+    },
+    {
+     "who": "kid",
+     "say": "សប្បាយណាស់បង! ដូចជិះកន្ត្រកវិលអញ្ចឹង!",
+     "face": "laugh",
+     "react": {
+      "leap": "hurt",
+      "longheng": "grin"
+     },
+     "shot": "medium",
+     "do": "laugh"
     }
-  ],
-  "end": "ហេង ឬ ស៊យ?"
+   ]
+  },
+  {
+   "place": "country_pond",
+   "time": "golden",
+   "cast": [
+    {
+     "who": "longheng",
+     "from": [
+      -2.0,
+      -1.7
+     ],
+     "at": [
+      -0.95,
+      -0.2
+     ],
+     "hold": "phoneCam"
+    },
+    {
+     "who": "leap",
+     "from": [
+      -2.6,
+      -1.4
+     ],
+     "at": [
+      0.1,
+      -0.45
+     ]
+    },
+    {
+     "who": "kid",
+     "from": [
+      -1.7,
+      -1.3
+     ],
+     "at": [
+      1.05,
+      0
+     ]
+    },
+    {
+     "who": "uncle",
+     "at": [
+      1.95,
+      -0.75
+     ],
+     "face": "soft"
+    }
+   ],
+   "props": [
+    {
+     "part": "remork",
+     "at": [
+      -2.8,
+      -2.6
+     ],
+     "turn": 28
+    }
+   ],
+   "beats": [
+    {
+     "who": "longheng",
+     "say": "ដល់ហើយ! ទេសភាពស្អាតអញ្ចឹង គួរតែថតស្តូរីអួតគេបន្តិច!",
+     "text": "ដល់ហើយ! ទេសភាពស្អាតអញ្ចឹង គួរតែថត Story អួតគេបន្តិច!",
+     "face": "happy",
+     "hold": "phoneCam",
+     "react": {
+      "leap": {
+       "face": "smug"
+      },
+      "kid": {
+       "face": "laugh",
+       "do": "jump"
+      }
+     },
+     "shot": "wide",
+     "runTo": {
+      "kid": [
+       1.15,
+       0.55
+      ]
+     }
+    },
+    {
+     "who": "leap",
+     "say": "ឈរកាច់រាងបែបប្រូវីមក! ប៉ុន្តែគ្រាប់ឈូកអត់ទាន់បានហូបផង!",
+     "text": "ឈរកាច់រាងបែប Bro V មក! ប៉ុន្តែគ្រាប់ឈូកអត់ទាន់បានហូបផង!",
+     "face": "smug",
+     "do": "steav",
+     "react": {
+      "kid": {
+       "face": "grin",
+       "do": "dance"
+      },
+      "longheng": {
+       "face": "grin",
+       "pose": "photo"
+      }
+     },
+     "shot": "two",
+     "move": {
+      "longheng": [
+       -1.25,
+       0.45
+      ]
+     }
+    },
+    {
+     "who": "longheng",
+     "say": "កុំភ័យ! ថ្ងៃនេះឡុងហេងសុំម្ចាស់ស្រះហូបហ្វ្រីបាន! ខ្ញុំសំណាងណាស់!",
+     "face": "smug",
+     "react": {
+      "leap": {
+       "face": "dead"
+      },
+      "kid": {
+       "face": "hope",
+       "do": "jump"
+      }
+     },
+     "shot": "medium",
+     "move": {
+      "longheng": [
+       -0.45,
+       0.55
+      ]
+     },
+     "hold": null
+    },
+    {
+     "sfx": "crickets",
+     "sec": 2.1,
+     "shot": "wide",
+     "do": {
+      "uncle": "walk_in"
+     },
+     "react": {
+      "longheng": "blank",
+      "leap": "blank",
+      "kid": "shock",
+      "uncle": {
+       "face": "serious"
+      }
+     }
+    },
+    {
+     "who": "kid",
+     "say": "បងឡុង! អាគាត់នោះហៅទៅបង់លុយផ្ញើរម៉ក ពីរពាន់រៀល!",
+     "text": "បងឡុង! អាគាត់នោះហៅទៅបង់លុយផ្ញើរម៉ក ២,០០០៛!",
+     "face": "grin",
+     "pose": "point",
+     "react": {
+      "longheng": {
+       "face": "shock",
+       "do": "step_back"
+      },
+      "leap": {
+       "face": "laugh"
+      },
+      "uncle": {
+       "face": "grin",
+       "pose": "offer"
+      }
+     },
+     "shot": "two",
+     "to": "longheng"
+    },
+    {
+     "who": "leap",
+     "say": "ហើយផ្កាឈូកមួយទង បីពាន់! ឥឡូវហេង ឬស៊យ?",
+     "text": "ហើយផ្កាឈូកមួយទង ៣,០០០៛! ឥឡូវហេង ឬស៊យ?",
+     "face": "laugh",
+     "do": "laugh",
+     "react": {
+      "longheng": {
+       "face": "worry"
+      },
+      "kid": "grin",
+      "uncle": {
+       "face": "grin",
+       "pose": "offer",
+       "hold": "flower"
+      }
+     },
+     "shot": "medium"
+    },
+    {
+     "who": "longheng",
+     "say": "អត់អីទេ! បើមានអ្នកចេញលុយឱ្យ ក៏នៅតែហេងដែរ!",
+     "face": "smug",
+     "pose": "shrug",
+     "react": {
+      "leap": {
+       "face": "rage"
+      },
+      "kid": "shock",
+      "uncle": {
+       "face": "serious",
+       "pose": "hips"
+      }
+     },
+     "shot": "close"
+    },
+    {
+     "who": "kid",
+     "say": "អញ្ចឹងខ្ញុំរត់ឡើងរម៉កមុនហើយបង!",
+     "face": "laugh",
+     "react": {
+      "longheng": "shock",
+      "leap": "worry",
+      "uncle": "shock"
+     },
+     "shot": "wide",
+     "runTo": {
+      "kid": [
+       -2.3,
+       -1.7
+      ]
+     }
+    },
+    {
+     "sfx": "wah",
+     "sec": 2.0,
+     "shot": "wide",
+     "runTo": {
+      "longheng": [
+       -2.9,
+       -1.5
+      ],
+      "leap": [
+       -2.0,
+       -1.3
+      ]
+     },
+     "move": {
+      "uncle": [
+       -0.2,
+       -0.5
+      ]
+     },
+     "react": {
+      "longheng": "shock",
+      "leap": "laugh",
+      "kid": "laugh",
+      "uncle": {
+       "face": "angry",
+       "pose": "up"
+      }
+     }
+    }
+   ],
+   "extras": 0
+  },
+  {
+   "place": "country_road",
+   "time": "golden",
+   "ride": "remork",
+   "travel": false,
+   "cast": [
+    "longheng",
+    "kid",
+    "leap"
+   ],
+   "beats": [
+    {
+     "sfx": "whoosh",
+     "sec": 1.9,
+     "shot": "two",
+     "react": {
+      "longheng": {
+       "face": "laugh"
+      },
+      "leap": {
+       "face": "laugh"
+      },
+      "kid": {
+       "face": "laugh"
+      }
+     }
+    },
+    {
+     "sfx": "boing",
+     "sec": 2.2,
+     "shot": "chase",
+     "react": {
+      "longheng": "shock",
+      "leap": "shock",
+      "kid": "laugh"
+     }
+    }
+   ]
+  }
+ ],
+ "end": "ហេង ឬ ស៊យ?"
 }

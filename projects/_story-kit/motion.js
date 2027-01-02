@@ -8,7 +8,7 @@ export class MotionPass extends Pass {
     this.rt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     const D = { value: ink.main.depthTexture }, PV = { value: this.prev }, px = { value: new THREE.Vector2(1 / w, 1 / h) };
     this.mat = new THREE.ShaderMaterial({ side: 2, uniforms: { D, PV, pM: { value: new THREE.Matrix4() }, px }, vertexShader: "uniform mat4 PV,pM;varying vec4 a,b;void main(){a=projectionMatrix*modelViewMatrix*vec4(position,1.);b=PV*pM*vec4(position,1.);gl_Position=a;}",
-      fragmentShader: "uniform sampler2D D;varying vec4 a,b;void main(){vec2 u=a.xy/a.w*.5+.5;float z=texture2D(D,u).r;if(a.z/a.w*.5+.5>z+.00004+.0004*(1.-z))discard;gl_FragColor=vec4((a.xy/a.w-b.xy/b.w)*.5,0.,1.);}" });
+      fragmentShader: "uniform sampler2D D;varying vec4 a,b;void main(){vec2 u=a.xy/a.w*.5+.5;float z=texture2D(D,u).r;float e=.00004+.0004*(1.-z),d=a.z/a.w*.5+.5;if(abs(d-z)>e)discard;      /* in front too: that is the empty part of a person's card */gl_FragColor=vec4((a.xy/a.w-b.xy/b.w)*.5,0.,1.);}" });
     this.q = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { C: { value: null }, W: { value: this.rt.texture }, D, PV, IV: { value: new THREE.Matrix4() }, px }, vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}",
       fragmentShader: `varying vec2 vUv;uniform sampler2D C,W,D;uniform mat4 PV,IV;uniform vec2 px;
 void main(){vec3 c=texture2D(C,vUv).rgb;vec4 o=texture2D(W,vUv);vec4 w=IV*vec4(vec3(vUv,texture2D(D,vUv).r)*2.-1.,1.);vec4 p=PV*(w/w.w);vec2 bg=clamp(vUv-(p.xy/p.w*.5+.5),-.05,.05),v=o.a>.5?clamp(o.xy,-.07,.07):bg;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));

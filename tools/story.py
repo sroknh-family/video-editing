@@ -336,6 +336,10 @@ def read(project):
             for k, a in b["acts"].items(): want(k, who, v, "person in this scene"); want(a, ACTS, v, "action")
             for k in (b.get("move") or {}): want(k, who, v, "person in this scene")
             for k in (b.get("runTo") or {}): want(k, who, v, "person in this scene")
+    for i, sc in enumerate(S.get("scenes", []), 1):      # Songha, 2 January 2027: "don't make character standing and talk like that"
+        talk = [b for b in sc.get("beats", []) if b.get("say") and b.get("who") != "nar"]; busy = sum(bool(b.get("move") or b.get("runTo") or b.get("acts") or b.get("hold")) for b in sc.get("beats", []))
+        if len(talk) >= 3 and not (sc.get("ride") or sc.get("walk") or sc.get("still")) and busy * 2 < len(sc["beats"]): warns.append(f"scene {i}: people mostly stand and talk. Give them something to do: \"walk\": true on the scene, or \"move\", \"runTo\", \"do\" or \"hold\" on more beats")
+        if sc.get("walk") and sc.get("ride"): bad.append(f"scene {i}: use \"walk\" or \"ride\", not both")
     if bad: stop("story.json needs fixing:\n - " + "\n - ".join(bad))
     if warns: S["_warns"] = warns
     return S
